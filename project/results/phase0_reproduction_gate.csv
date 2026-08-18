@@ -1,0 +1,5 @@
+metric,basis,target,tolerance,measured,measured_std,n_seeds,pass
+clean_scratch,3seed_mean,80.87,0.3,80.87666666666667,0.5953430383680764,3,True
+clean_pretrained,3seed_mean,93.89,0.3,93.96333333333332,0.08504900548115472,3,True
+jpeg5_scratch,seed42_only,69.27,1.0,68.99,,1,True
+jpeg5_pretrained,seed42_only,46.22,1.0,46.04,,1,True

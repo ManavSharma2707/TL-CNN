@@ -1,0 +1,20 @@
+# merged_by=kaggle_orch/pull.py at 2026-08-13T05:39:58.226310+00:00
+arch,regime,corruption,mean_conf_on_wrong,n_wrong,n_images
+mobilenetv3,scratch,gaussian_noise,0.6275115609169006,611,1000
+mobilenetv3,scratch,motion_blur,0.5749315023422241,348,1000
+mobilenetv3,scratch,jpeg_compression,0.5957738757133484,233,1000
+mobilenetv3,pretrained,gaussian_noise,0.7975772023200989,556,1000
+mobilenetv3,pretrained,motion_blur,0.7717136144638062,199,1000
+mobilenetv3,pretrained,jpeg_compression,0.7717986106872559,206,1000
+shufflenetv2,scratch,gaussian_noise,0.5225633978843689,522,1000
+shufflenetv2,scratch,motion_blur,0.46233895421028137,435,1000
+shufflenetv2,scratch,jpeg_compression,0.45984214544296265,405,1000
+shufflenetv2,pretrained,gaussian_noise,0.6942567825317383,619,1000
+shufflenetv2,pretrained,motion_blur,0.6743239760398865,343,1000
+shufflenetv2,pretrained,jpeg_compression,0.6868187189102173,236,1000
+mobilevit,scratch,gaussian_noise,0.6675399541854858,626,1000
+mobilevit,scratch,motion_blur,0.5766929388046265,381,1000
+mobilevit,scratch,jpeg_compression,0.5829777717590332,255,1000
+mobilevit,pretrained,gaussian_noise,0.7526426911354065,708,1000
+mobilevit,pretrained,motion_blur,0.7468560338020325,210,1000
+mobilevit,pretrained,jpeg_compression,0.7449312210083008,227,1000

@@ -1,0 +1,20 @@
+# merged_by=kaggle_orch/pull.py at 2026-08-12T14:53:52.574510+00:00
+arch,regime,eval,value,n_images,caveat
+mobilenetv3,scratch,exdark_4class,39.92288818787241,2853,"ExDark is real low-light photography, not our synthetic low_light corruption -- domain gap includes sensor noise, scene composition, object scale/pose beyond illumination alone."
+mobilenetv3,pretrained,exdark_4class,52.40098142306344,2853,"ExDark is real low-light photography, not our synthetic low_light corruption -- domain gap includes sensor noise, scene composition, object scale/pose beyond illumination alone."
+shufflenetv2,scratch,exdark_4class,39.256922537679635,2853,"ExDark is real low-light photography, not our synthetic low_light corruption -- domain gap includes sensor noise, scene composition, object scale/pose beyond illumination alone."
+shufflenetv2,pretrained,exdark_4class,44.759901857693656,2853,"ExDark is real low-light photography, not our synthetic low_light corruption -- domain gap includes sensor noise, scene composition, object scale/pose beyond illumination alone."
+mobilevit,scratch,exdark_4class,42.72695408342096,2853,"ExDark is real low-light photography, not our synthetic low_light corruption -- domain gap includes sensor noise, scene composition, object scale/pose beyond illumination alone."
+mobilevit,pretrained,exdark_4class,53.13704872064493,2853,"ExDark is real low-light photography, not our synthetic low_light corruption -- domain gap includes sensor noise, scene composition, object scale/pose beyond illumination alone."
+mobilenetv3,scratch,pil_jpeg_q5,69.0,500,
+mobilenetv3,scratch,real_mjpeg_codec,78.4,500,"confirms whether the JPEG deficit reproduces under a real MJPEG encode/decode pass, not just PIL JPEG"
+mobilenetv3,pretrained,pil_jpeg_q5,47.8,500,
+mobilenetv3,pretrained,real_mjpeg_codec,85.39999999999999,500,"confirms whether the JPEG deficit reproduces under a real MJPEG encode/decode pass, not just PIL JPEG"
+shufflenetv2,scratch,pil_jpeg_q5,53.800000000000004,500,
+shufflenetv2,scratch,real_mjpeg_codec,56.99999999999999,500,"confirms whether the JPEG deficit reproduces under a real MJPEG encode/decode pass, not just PIL JPEG"
+shufflenetv2,pretrained,pil_jpeg_q5,19.8,500,
+shufflenetv2,pretrained,real_mjpeg_codec,33.4,500,"confirms whether the JPEG deficit reproduces under a real MJPEG encode/decode pass, not just PIL JPEG"
+mobilevit,scratch,pil_jpeg_q5,64.60000000000001,500,
+mobilevit,scratch,real_mjpeg_codec,73.8,500,"confirms whether the JPEG deficit reproduces under a real MJPEG encode/decode pass, not just PIL JPEG"
+mobilevit,pretrained,pil_jpeg_q5,34.599999999999994,500,
+mobilevit,pretrained,real_mjpeg_codec,74.0,500,"confirms whether the JPEG deficit reproduces under a real MJPEG encode/decode pass, not just PIL JPEG"

@@ -1,0 +1,11 @@
+# E9: real-data validation (ExDark 4-class + real MJPEG codec compression). No new
+# training -- evaluates existing models plus the low-light-fine-tuned variant.
+exp_id: e9
+num_classes: 10
+train:
+  resolution: 128
+  batch_size: 256
+data:
+  dataset: cifar10
+  val_split_seed: 42
+  normalize: imagenet

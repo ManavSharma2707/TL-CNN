@@ -1,0 +1,12 @@
+# E7: calibration remedies. Reuses models trained under base.yaml / e5 (for the free
+# deep ensemble across seeds) -- no new training except the label-smoothing arm.
+exp_id: e7
+num_classes: 10
+train:
+  epochs: 12
+  resolution: 128
+  batch_size: 256
+data:
+  dataset: cifar10
+  val_split_seed: 42
+  normalize: imagenet

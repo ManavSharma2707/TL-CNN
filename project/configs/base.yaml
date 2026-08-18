@@ -1,0 +1,47 @@
+# base.yaml -- the FROZEN original CIFAR-10 recipe (Context/CLAUDE.md invariant 3).
+# Every other config inherits this and overrides only what its experiment needs.
+# Do not edit the `train:` block values below unless you are deliberately changing
+# the paper's baseline recipe for every downstream experiment -- that would break
+# reproducibility of all prior results.
+exp_id: base
+arch: mobilenetv3
+regime: pretrained
+seed: 42
+num_classes: 10
+
+train:
+  epochs: 12
+  resolution: 128
+  batch_size: 256
+  optimizer: adamw
+  weight_decay: 0.0001
+  schedule: onecycle
+  peak_lr: 0.001
+  warmup_frac: 0.30
+  amp: true
+  num_workers: 2
+  augment: standard
+
+data:
+  dataset: cifar10
+  train_split: 45000
+  val_split: 5000
+  test_split: 10000
+  val_split_seed: 42
+  normalize: imagenet
+
+paths:
+  checkpoint_dir: /kaggle/working/ckpt
+  results_dir: ./results
+  figures_dir: ./results/figs
+  latex_dir: ./results/latex
+  logs_dir: ./results/logs
+  data_dir: ./data
+  cifar10_root: /kaggle/input/datasets/ibrahimalobaid/the-cifar-10-dataset
+  cifar10c_dir: /kaggle/input/datasets/harshadakhatu/cifar-10-c/CIFAR-10-C
+  cifar100_root: /kaggle/input/datasets/fedesoriano/cifar100
+  tiny_imagenet_root: /kaggle/input/tiny-imagenet/tiny-imagenet-200
+  tiny_imagenet_c_root: /kaggle/input/tiny-imagenet-c
+  exdark_root: /kaggle/input/exdark-dataset
+  svhn_root: /kaggle/input/svhn-dataset
+  dtd_root: /kaggle/input/dtd-dataset

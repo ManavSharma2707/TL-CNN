@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm cache *)",
+      "Bash(pip cache *)",
+      "Bash(docker system *)",
+      "Bash(rm -rf \"/c/Users/manav/AppData/Local/ms-playwright\" \"/c/Users/manav/AppData/Local/ms-playwright-go\" 2>&1 *)",
+      "Bash(rm -rf \"/c/Users/manav/AppData/Local/Android/Sdk/emulator\" \"/c/Users/manav/AppData/Local/Android/Sdk/system-images/android-34\" 2>&1 *)",
+      "Bash(python kaggle_orch/scripts/orchestrate.py pull-ready)",
+      "Bash(python kaggle_orch/scripts/poll.py)"
+    ],
+    "additionalDirectories": [
+      "C:\\Users\\manav\\AppData\\Local\\ms-playwright",
+      "C:\\Users\\manav\\AppData\\Local\\Android\\Sdk\\emulator"
+    ]
+  }
+}

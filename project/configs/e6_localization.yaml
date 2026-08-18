@@ -1,0 +1,16 @@
+# E6: layer-wise localisation. MobileNetV3 only, 1 seed (stated limitation).
+exp_id: e6
+arch: mobilenetv3
+regime: pretrained
+seed: 42
+train:
+  epochs: 12
+  resolution: 128
+  batch_size: 256
+  weight_decay: 0.0001
+  peak_lr: 0.00005   # JPEG fine-tune LR, matches original notebook cell 57
+  amp: true
+data:
+  dataset: cifar10
+  val_split_seed: 42
+  normalize: imagenet

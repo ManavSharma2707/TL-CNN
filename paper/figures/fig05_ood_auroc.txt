@@ -1,0 +1,1 @@
+Figure 5. Out-of-distribution detection AUROC, averaged across OOD sets (cifar100_near, svhn_far, dtd_far), for scratch- vs pretrained-initialized models, per architecture, using Maximum Softmax Probability (MSP) and Energy detection scores. Source: e5_ood.csv (auroc_msp, auroc_energy). No OOD data available for mobilevit.

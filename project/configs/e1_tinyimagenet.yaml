@@ -1,0 +1,18 @@
+# E1: Tiny-ImageNet scale study. Same recipe as base, EXCEPT: 200 classes need more
+# than 12 epochs (raised to 30, SAME count for both regimes per task spec 3.2).
+exp_id: e1
+num_classes: 200
+train:
+  epochs: 30
+  resolution: 128
+  batch_size: 256
+  weight_decay: 0.0001
+  peak_lr: 0.001
+  warmup_frac: 0.30
+  amp: true
+  num_workers: 2
+  augment: standard
+data:
+  dataset: tiny_imagenet
+  val_split_seed: 42
+  normalize: imagenet

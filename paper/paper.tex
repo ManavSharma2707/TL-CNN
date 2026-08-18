@@ -1,0 +1,868 @@
+\documentclass[sigconf, review=true]{acmart}
+%Do not remove the review=true option for papers submitted for review to ICVGIP2026.
+
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{multirow}
+
+\setcopyright{rightsretained}
+
+\acmConference[ICVGIP2026]{17th Indian Conference on Computer Vision, Graphics and Image Processing}{December 21-25, 2026}{Kolkata, India}
+\acmYear{2026}
+\copyrightyear{2026}
+\acmPrice{15.00}
+
+\begin{document}
+
+\title{Photometric Distribution Bias and Calibration Degradation in
+ImageNet-Pretrained Lightweight Vision Models: A Controlled
+Three-Architecture, Three-Seed Study on CIFAR-10-C}
+
+\author{Submission Id XYZW}
+\affiliation{%
+  \institution{XYZ}
+  \city{XYZ}
+  \country{XYZ}
+}
+
+\renewcommand{\shortauthors}{}
+
+\begin{abstract}
+ImageNet pretraining is the default starting point for lightweight vision
+models headed for edge deployment, and it lowers mean corruption error across
+the board. That aggregate benefit hides two specific failure modes. Under heavy
+JPEG compression the pretrained model is consistently the worse choice: at
+quality factor 5 it reaches 46.22 percent on CIFAR-10 against 69.27 percent for
+the same architecture trained from scratch, and the deficit holds for all three
+architectures we test. Pretraining also buys a very large advantage under pure
+dimming, up to 48.7 percentage points, but that advantage vanishes completely
+once sensor noise accompanies the darkness, at which point the pretrained model
+falls slightly below its scratch counterpart. Both failures are learned rather
+than structural. Three epochs of targeted fine-tuning raise low-light accuracy
+from 8.46 percent to 64.45 percent and JPEG accuracy from 46.22 percent to
+78.13 percent, with no change to the source domain or the architecture.
+Calibration follows a matching pattern. Pretrained models carry a larger
+expected calibration error than scratch models on clean data already, and that
+penalty widens by a factor of 2.5 to 16 once inputs are corrupted, measured
+over four corruption categories at two severities each. A pretrained model
+under corruption is simultaneously more accurate and less trustworthy. Weighed
+against this, pretraining reaches 75.32 percent using 2,250 labelled images,
+close to what scratch training reaches with all 45,000, which remains a strong
+practical reason to use it when labels are scarce.
+\end{abstract}
+
+% Please regenerate the CCS concept block using the ACM CCS tool at
+% http://dl.acm.org/ccs.cfm before camera-ready submission.
+\ccsdesc[500]{Computing methodologies~Object recognition}
+\ccsdesc[300]{Computing methodologies~Transfer learning}
+\ccsdesc[300]{Computing methodologies~Neural networks}
+
+\keywords{transfer learning, robustness, model calibration, lightweight
+networks, distribution shift, edge deployment}
+
+\maketitle
+
+% =====================================================================
+\section{Introduction}
+% =====================================================================
+
+Vision models running on phones, drones, dashboard cameras and inspection rigs
+operate under a hard parameter budget. Architectures such as
+MobileNetV3-Small~\cite{howard2019searching}, ShuffleNetV2~\cite{ma2018shufflenet}
+and the hybrid MobileViT~\cite{mehta2022mobilevit} were designed for exactly
+this setting, and in practice almost nobody trains them from random
+initialisation. Loading ImageNet~\cite{deng2009imagenet} weights is faster, it
+converges more reliably, and a substantial body of work says it also produces a
+more robust model~\cite{hendrycks2019pretraining,salman2020adversarially}.
+
+The evidence for that last claim is nearly always aggregate. Mean corruption
+error averages over fifteen corruption types and five severities, so a single
+number says the pretrained model is better on average but nothing about whether
+it is better on every corruption or whether it trades a large win on some for a
+large loss on others. That distinction matters when the deployment environment
+is known in advance. A camera on a compressed video uplink sees JPEG artefacts
+on every frame, not a uniform mixture of fifteen corruptions, and if pretraining
+happens to hurt on exactly that corruption then the aggregate number is actively
+misleading.
+
+A second gap concerns confidence. Calibration is known to collapse under
+distribution shift~\cite{ovadia2019trust}, but the interaction with
+initialisation has not been characterised. If pretrained models are more
+accurate under corruption, are they also more reliable about when they are
+wrong? A practitioner choosing between two models needs both numbers.
+
+We address both gaps with a controlled experiment: three lightweight
+architectures, two initialisation regimes each, three random seeds, everything
+else held fixed. Only the weight initialisation changes, so any difference we
+measure is attributable to that one variable. Our contributions are as follows.
+
+\begin{enumerate}
+\item We decompose the corruption benefit of pretraining per corruption type
+and identify a \emph{photometric distribution bias}. Pretrained lightweight
+models are worse than scratch models under heavy JPEG compression by 23 to 40
+percentage points, consistently across all three architectures. Under low
+light the picture is two-sided: pretraining is far better under pure dimming
+but that advantage disappears entirely once sensor noise co-occurs.
+
+\item We show the failure is a learnable property of the initialisation rather
+than an architectural limit. Three epochs of low-light-augmented fine-tuning
+recover accuracy from 8.46 percent to 64.45 percent, and three epochs of
+JPEG-augmented fine-tuning recover it from 46.22 percent to 78.13 percent.
+
+\item We quantify a calibration-accuracy trade-off under corruption across four
+corruption categories, two severities and three architectures. Pretrained
+models are worse calibrated than scratch models on clean data, and the gap
+widens sharply under corruption, exactly where their accuracy advantage is
+largest.
+
+\item We give a representation-level account of the aggregate benefit using
+data efficiency curves, linear probing, layer-wise CKA and embedding
+separability, and we report the results that did not support our initial
+hypotheses, including a loss-landscape correlation that runs opposite to the
+flat-minima prediction.
+\end{enumerate}
+
+% =====================================================================
+\section{Related Work}
+% =====================================================================
+
+\subsection{Pretraining and robustness transfer}
+Hendrycks, Lee and Mazeika~\cite{hendrycks2019pretraining} established the
+result this paper builds on: models initialised from ImageNet retain
+structurally better robustness than scratch-trained models even after clean
+accuracy converges. Salman et al.~\cite{salman2020adversarially} pushed the
+idea further, showing that adversarially robust source models transfer their
+defensive geometry downstream. We take a narrower question than either. Rather
+than asking whether pretraining helps on average, we ask which corruptions it
+helps on and which it hurts on, in the sub-two-million-parameter regime where
+capacity is too small to absorb both source and target statistics. Vishniakov,
+Shen and Liu~\cite{vishniakov2024convnet} argue at a larger scale that ImageNet
+top-1 accuracy conceals divergent behaviour in calibration and robustness
+between otherwise comparable models, which motivates our multi-metric design.
+
+\subsection{Corruption robustness benchmarks}
+Hendrycks and Dietterich~\cite{hendrycks2019benchmarking} introduced CIFAR-10-C
+and ImageNet-C along with the mean corruption error metric. We use their
+benchmark and their metric, but the decomposition is where our contribution
+lies: the aggregate mCE improvement from pretraining is real and we reproduce
+it, while the per-corruption breakdown shows it is not uniform.
+AugMix~\cite{hendrycks2020augmix} attacks the same problem from the input side
+and improves accuracy and calibration together. Pretraining does not behave that
+way in our data. It improves accuracy under corruption while degrading
+calibration, which suggests the two interventions regularise through different
+mechanisms.
+
+\subsection{Calibration and uncertainty under shift}
+Guo et al.~\cite{guo2017calibration} formalised expected calibration error and
+showed that larger, more accurate networks became systematically overconfident.
+Ovadia et al.~\cite{ovadia2019trust} extended the analysis to distribution
+shift and found that accuracy and calibration decouple as data moves away from
+the training manifold, with post-hoc temperature scaling failing there. We
+adopt their framing and add the variable neither study isolated, the
+initialisation. Our measurements show the calibration collapse under shift is
+markedly steeper for ImageNet-initialised models than for scratch models of
+identical architecture.
+
+\subsection{OOD detection and lightweight benchmarking}
+Hendrycks and Gimpel~\cite{hendrycks2017baseline} established maximum softmax
+probability as a strong, training-free OOD baseline and popularised AUROC for
+the task; Liu et al.~\cite{liu2020energy} showed that a free-energy score over
+unnormalised logits separates in-distribution from OOD data more smoothly than
+the saturating softmax. We report both on a near-OOD CIFAR-100 subset.
+MobileViT~\cite{mehta2022mobilevit} showed transformer blocks can be made to
+behave like convolutions without the data appetite of pure ViTs, and we include
+MobileViT-XXS because its inductive bias differs from the two CNNs. Two recent
+benchmarking studies overlap most directly with our scope. Alsaaran and
+Soudani~\cite{alsaaran2025comparative} compare pretrained against scratch
+variants of lightweight models including MobileNetV3 under memory constraints
+and confirm that pretraining improves accuracy and efficiency. Their evaluation
+axis is hardware cost; ours is structural robustness, and we show the same
+pretraining that improves their metrics imports a photometric failure mode and
+degrades calibration. Zhang, Ding and Liu~\cite{zhang2025beyond} evaluate
+eleven lightweight models across seven datasets and propose a cross-dataset
+score, concluding that ImageNet accuracy is a weak proxy downstream. They
+measure generalisation between datasets; we anatomise failure within one
+dataset at the level of individual corruption types, where the JPEG and
+low-light effects become visible. An aggregate stability score of the kind they
+propose would average both effects away.
+
+\subsection{Representation transfer and texture bias}
+Kornblith, Norouzi, Lee and Hinton~\cite{kornblith2019similarity} introduced
+centred kernel alignment, which compares hidden representations while remaining
+invariant to isotropic scaling and orthogonal transformation. We use it to
+measure how far pretrained and scratch solutions of the same architecture
+diverge internally. Kornblith, Shlens and Le~\cite{kornblith2019better} used
+linear probing and fine-tuning to relate source accuracy to downstream transfer
+accuracy; we reuse their probing protocol but ask what transfers besides clean
+accuracy. Geirhos et al.~\cite{geirhos2019imagenet} showed that ImageNet-trained
+CNNs classify by local texture where humans classify by global shape, and
+Hermann, Chen and Kornblith~\cite{hermann2020origins} traced that bias to the
+ImageNet data distribution and to aggressive random cropping rather than to
+architecture. Together these give the mechanism we appeal to: JPEG at low
+quality removes exactly the high-frequency texture detail that ImageNet features
+are tuned to read, so a model inheriting those features inherits the
+vulnerability.
+
+\subsection{Photometric degradation and loss geometry}
+Ehrlich et al.~\cite{ehrlich2021analyzing} characterised JPEG block artefacts
+as unperceived non-adversarial perturbations and proposed DCT-domain
+architectural changes as a remedy. We add an interaction they did not test,
+that the vulnerability is much larger for pretrained than for scratch models
+and that short targeted fine-tuning recovers most of the loss with no
+architectural change. Spike-RetinexFormer~\cite{zhou2024spike} and
+FoCo~\cite{li2024foco} attack degraded illumination with dedicated enhancement
+networks and foundation model supervision; we instead ask how a standard
+lightweight classifier behaves natively under these conditions, and find the
+choice of initialisation is itself part of the problem. Li et
+al.~\cite{li2018visualizing} provided the filter-normalised visualisation we
+use to probe loss geometry, reported as exploratory in
+Section~\ref{sec:limits}.
+
+% =====================================================================
+\section{Experimental Setup}
+% =====================================================================
+
+\subsection{Design}
+The study varies exactly one factor. For each architecture we train two models
+sharing the same code path, data pipeline, augmentation, optimiser, schedule,
+epoch count, batch size and evaluation protocol, differing only in whether the
+backbone starts from ImageNet-1k weights or from random initialisation. Input
+normalisation uses ImageNet channel statistics for both regimes, deliberately:
+normalising the scratch models differently would make any robustness gap partly
+a preprocessing artefact rather than an effect of initialisation.
+
+\subsection{Architectures}
+Table~\ref{tab:arch} lists the three backbones, with parameter counts measured
+after the ImageNet head is replaced with a ten-way head. The three span a
+useful range: two pure CNNs with strong local priors, one of them under an
+extreme capacity constraint at 352k parameters, and one CNN-transformer hybrid
+whose attention blocks carry a weaker spatial prior.
+
+\begin{table}[t]
+\centering
+\caption{Architectures evaluated. Parameter counts are measured after
+replacing the 1000-way ImageNet head with a 10-way CIFAR-10 head. The
+embedding dimension is the width of the penultimate feature vector used for
+probing and clustering analyses.}
+\label{tab:arch}
+\small
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Model & Params & Embed. dim & Family \\
+\midrule
+MobileNetV3-Small & 1{,}528{,}106 & 576  & CNN \\
+ShuffleNetV2 x0.5 &   352{,}042  & 1024 & CNN \\
+MobileViT-XXS     &   954{,}234  & 320  & CNN + transformer \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Data}
+Training and clean evaluation use CIFAR-10~\cite{krizhevsky2009learning}, split
+into 45,000 training, 5,000 validation and 10,000 test images. Corruption
+robustness uses CIFAR-10-C~\cite{hendrycks2019benchmarking} across all fifteen
+corruptions and five severities, subsampled to 1,000 images per corruption and
+severity. Out-of-distribution evaluation uses a near-OOD CIFAR-100 subset of
+five semantically close classes (wolf, rocket, tiger, pickup truck,
+caterpillar) at ten images each.
+
+Beyond the standard benchmark we apply three parametric corruptions directly to
+raw test tensors, which lets us sweep severity continuously rather than at the
+five fixed CIFAR-10-C levels. Motion blur is a horizontal line kernel of size
+9. Low light multiplies pixel values by a brightness factor and adds zero-mean
+Gaussian noise of a chosen standard deviation. JPEG compression encodes and
+decodes each image at a chosen quality factor. Unless stated otherwise the
+low-light setting is brightness 0.2 with noise standard deviation 0.1, and the
+JPEG setting is quality 5.
+
+\subsection{Training recipe}
+All models train for 12 epochs at 128 by 128 resolution with batch size 256,
+using AdamW~\cite{loshchilov2019decoupled} at weight decay $10^{-4}$ under a
+one-cycle schedule~\cite{smith2019super} with peak learning rate $10^{-3}$ and
+a 30 percent warm-up fraction, in mixed precision. Training augmentation is a
+resize to 128, a random resized crop with scale in $[0.8, 1.0]$, a horizontal
+flip and colour jitter with brightness, contrast and saturation 0.4 and hue
+0.1. Evaluation resizes to 146 and centre-crops to 128. The checkpoint with the
+best validation accuracy is kept. Every configuration is trained under seeds
+42, 123 and 2026, and all reported accuracies are means over those seeds unless
+stated otherwise. Training ran on a single NVIDIA T4.
+
+\subsection{Metrics}
+For a corruption $c$ evaluated at severities $s \in \{1,\dots,5\}$ with
+accuracy $a_{c,s}$, the corruption error and its mean over the corruption set
+$\mathcal{C}$ are
+\begin{equation}
+\mathrm{CE}_c = 1 - \frac{1}{5}\sum_{s=1}^{5} a_{c,s},
+\qquad
+\mathrm{mCE} = \frac{1}{|\mathcal{C}|}\sum_{c \in \mathcal{C}} \mathrm{CE}_c .
+\label{eq:mce}
+\end{equation}
+In plain terms, $\mathrm{CE}_c$ is the average error rate on one corruption
+across all five severity levels, and mCE is that error averaged over all
+fifteen corruptions. Lower is better, and 0.25 means one corrupted image in
+four is misclassified on average. We use the un-normalised form because we have
+no AlexNet reference trained at this resolution and budget. To compare regimes
+we also report relative mCE against the scratch model of the same architecture,
+\begin{equation}
+\mathrm{rel\text{-}mCE} = \frac{1}{|\mathcal{C}|}\sum_{c \in \mathcal{C}}
+\frac{\mathrm{CE}_c}{\mathrm{CE}_c^{\text{scratch}}} ,
+\label{eq:relmce}
+\end{equation}
+the average factor by which the pretrained model's error shrinks relative to
+its scratch counterpart on the same corruption. A value of 0.64 means the
+pretrained model makes about 64 percent as many corruption errors.
+
+Calibration uses expected calibration error. Partitioning $n$ predictions into
+$M=15$ equal-width confidence bins $B_m$,
+\begin{equation}
+\mathrm{ECE} = \sum_{m=1}^{M} \frac{|B_m|}{n}
+\bigl| \mathrm{acc}(B_m) - \mathrm{conf}(B_m) \bigr| ,
+\label{eq:ece}
+\end{equation}
+where $\mathrm{acc}(B_m)$ is the fraction of predictions in bin $m$ that are
+correct and $\mathrm{conf}(B_m)$ is the mean predicted confidence in that
+bin~\cite{guo2017calibration}. ECE measures the average gap between how
+confident a model says it is and how often it turns out to be right. Near zero
+means the confidence score can be taken at face value; 0.15 means the model is
+on average 15 percentage points more confident than its accuracy justifies.
+
+We use a corruption-based proxy for shape reliance rather than a
+Stylized-ImageNet measurement. Writing $\bar{a}(\cdot)$ for accuracy averaged
+over severities,
+\begin{equation}
+S = \frac{\tfrac{1}{2}\bigl[\bar{a}(\text{elastic}) + \bar{a}(\text{pixelate})\bigr]}
+         {\tfrac{1}{2}\bigl[\bar{a}(\text{defocus blur}) + \bar{a}(\text{motion blur})\bigr]} .
+\label{eq:shape}
+\end{equation}
+Elastic transform and pixelation disturb local texture while leaving object
+outlines mostly intact; defocus and motion blur do the reverse, preserving
+coarse texture statistics while destroying edges. A model that survives the
+first pair better than the second is leaning on shape, so a higher $S$ means
+more shape reliance and a value near 1 means the model depends on both cues
+about equally.
+
+Embedding separability uses the Davies-Bouldin index~\cite{davies1979cluster}.
+For $k$ class clusters with within-cluster scatter $\sigma_i$ and
+centroid distance $d_{ij}$,
+\begin{equation}
+\mathrm{DB} = \frac{1}{k}\sum_{i=1}^{k}
+\max_{j \neq i} \frac{\sigma_i + \sigma_j}{d_{ij}} .
+\label{eq:db}
+\end{equation}
+For each class this asks which other class is hardest to tell apart, measured
+as how spread out the two classes are relative to how far apart their centres
+sit, and then averages that worst case over classes. Lower is better, so a low
+DB index means classes occupy compact, well-separated regions of feature space.
+
+Adversarial robustness uses FGSM~\cite{goodfellow2015explaining} and 20-step
+PGD~\cite{madry2018towards} on raw pixels at $\epsilon \in \{0.01, 0.05,
+0.1\}$ over 1,000 test images. OOD detection uses maximum softmax
+probability~\cite{hendrycks2017baseline} and the energy
+score~\cite{liu2020energy}, scored by AUROC and FPR at 95 percent TPR.
+Representation similarity uses linear CKA~\cite{kornblith2019similarity} on
+globally average-pooled activations after every convolutional layer over 500
+test images. Significance uses paired $t$-tests over the three seeds, with $*$
+for $p < 0.05$ and $**$ for $p < 0.01$.
+
+% =====================================================================
+\section{Results}
+% =====================================================================
+
+\subsection{Aggregate robustness and accuracy}
+
+Table~\ref{tab:master} gives the headline numbers. Pretraining improves clean
+top-1 accuracy for every architecture, by 13.02 points on MobileNetV3, 26.86 on
+ShuffleNetV2 and 14.61 on MobileViT, all significant at $p < 0.01$. Seed
+variance drops by an order of magnitude, from 0.71 to 0.07 standard deviation
+on MobileNetV3, so pretrained runs are reproducible in a way scratch runs are
+not at this epoch budget.
+
+Corruption robustness follows. Pretraining cuts mCE from 0.3417 to 0.2259 on
+MobileNetV3, from 0.4566 to 0.3007 on ShuffleNetV2 and from 0.3739 to 0.2487 on
+MobileViT, giving relative mCE values of 0.640, 0.659 and 0.625. The
+consistency of those three ratios is striking: across a four-fold range in
+parameter count and two architectural families, pretraining removes roughly 35
+percent of corruption error. The significance test is more guarded. Using a
+five-corruption subset computed per seed, the mCE improvement is significant
+for MobileNetV3 ($p = 0.0077$) and ShuffleNetV2 ($p = 0.0213$) but \emph{not}
+for MobileViT ($p = 0.1294$), despite a mean improvement of similar size. We
+report that as non-significant. Three seeds gives the test little power, and
+the MobileViT scratch runs varied more across seeds than the other two.
+
+OOD detection improves with pretraining on both scoring functions and all three
+architectures, significant at $p < 0.05$ throughout, and the energy
+score~\cite{liu2020energy} gains more than MSP. On MobileNetV3 energy AUROC
+rises from 0.666 to 0.796 while MSP rises from 0.724 to 0.804, so two scores
+0.058 apart under scratch training end up 0.008 apart. Transferred features
+appear to make logit magnitudes informative in a way they are not in scratch
+models. This evaluation uses only 50 near-OOD images, so FPR95 is coarse.
+
+Adversarial results should be read carefully. FGSM accuracy at $\epsilon = 0.01$
+is higher for pretrained models everywhere, most dramatically on MobileViT
+(25.6 percent to 54.4 percent). PGD-20 accuracy at the same budget is near zero
+for all six models, between 0.6 and 8.6 percent, falling to at most 0.2 percent
+at $\epsilon = 0.05$. This is expected, not an error. None of these models were
+adversarially trained, and an undefended network should collapse under an
+iterative attack. The gap between the FGSM and PGD columns is the standard
+signature that single-step robustness overstates the case, so we read FGSM as a
+measure of local gradient smoothness rather than as adversarial robustness.
+
+\begin{table*}[t]
+\centering
+\caption{Master results across three architectures and two initialisation
+regimes. Clean accuracy is the mean over seeds 42, 123 and 2026 with standard
+deviation. mCE is computed over all fifteen CIFAR-10-C corruptions at five
+severities (Eq.~\ref{eq:mce}); relative mCE (Eq.~\ref{eq:relmce}) compares each
+pretrained model against the scratch model of the same architecture, so lower
+than 1.0 favours pretraining. Adversarial columns are at $\epsilon = 0.01$ on
+1,000 test images. Significance markers come from paired $t$-tests over three
+seeds: $**$ is $p<0.01$, $*$ is $p<0.05$, ns is not significant.}
+\label{tab:master}
+\footnotesize
+\begin{tabular}{@{}llrrrrrrrrccc@{}}
+\toprule
+& & \multicolumn{2}{c}{Clean} & \multicolumn{2}{c}{Corruption} &
+\multicolumn{2}{c}{Adversarial} & \multicolumn{2}{c}{OOD AUROC} &
+\multicolumn{3}{c}{Significance} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(l){11-13}
+Architecture & Regime & Top-1 (\%) & Top-5 (\%) & mCE & rel-mCE &
+FGSM (\%) & PGD-20 (\%) & MSP & Energy & Acc. & mCE & AUROC \\
+\midrule
+\multirow{2}{*}{MobileNetV3-Small} & scratch    & 80.87 $\pm$ 0.71 & 99.04 & 0.3417 & --    & 30.2 & 3.9 & 0.724 & 0.666 & \multirow{2}{*}{$**$} & \multirow{2}{*}{$**$} & \multirow{2}{*}{$*$} \\
+                                   & pretrained & 93.89 $\pm$ 0.07 & 99.91 & 0.2259 & 0.640 & 45.2 & 3.8 & 0.804 & 0.796 & & & \\
+\midrule
+\multirow{2}{*}{ShuffleNetV2 x0.5} & scratch    & 62.30 $\pm$ 0.18 & 95.90 & 0.4566 & --    & 24.4 & 0.6 & 0.630 & 0.585 & \multirow{2}{*}{$**$} & \multirow{2}{*}{$*$}  & \multirow{2}{*}{$*$} \\
+                                   & pretrained & 89.16 $\pm$ 0.05 & 99.73 & 0.3007 & 0.659 & 37.1 & 4.3 & 0.789 & 0.786 & & & \\
+\midrule
+\multirow{2}{*}{MobileViT-XXS}     & scratch    & 80.25 $\pm$ 0.46 & 99.01 & 0.3739 & --    & 25.6 & 5.6 & 0.721 & 0.672 & \multirow{2}{*}{$**$} & \multirow{2}{*}{ns}   & \multirow{2}{*}{$*$} \\
+                                   & pretrained & 94.86 $\pm$ 0.10 & 99.87 & 0.2487 & 0.625 & 54.4 & 8.6 & 0.887 & 0.886 & & & \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{The photometric distribution bias}
+
+The aggregate picture in Table~\ref{tab:master} is uniformly favourable to
+pretraining. The per-corruption picture is not. Table~\ref{tab:photometric}
+breaks out the three parametric corruptions, and the JPEG column inverts.
+
+\begin{table}[t]
+\centering
+\caption{Accuracy (\%) under three parametric corruptions applied to raw test
+tensors, evaluated on 768 images. Low light is brightness 0.3 with noise
+standard deviation 0.1; JPEG is quality factor 5. Pretraining helps
+substantially on motion blur and hurts substantially on JPEG, for every
+architecture.}
+\label{tab:photometric}
+\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Architecture & Regime & Motion blur & Low light & JPEG \\
+\midrule
+\multirow{2}{*}{MobileNetV3} & scratch    & 74.87 & 11.85 & 69.27 \\
+                             & pretrained & \textbf{89.19} & 9.38  & \textbf{46.22} \\
+\multirow{2}{*}{ShuffleNetV2}& scratch    & 60.81 & 11.72 & 58.33 \\
+                             & pretrained & \textbf{82.94} & 11.72 & \textbf{18.36} \\
+\multirow{2}{*}{MobileViT}   & scratch    & 71.88 & 11.72 & 64.45 \\
+                             & pretrained & \textbf{89.19} & 10.03 & \textbf{34.90} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Motion blur behaves as expected, with pretraining worth 14 to 22 points. JPEG
+at quality 5 runs the other way and the margin is large: 46.22 against 69.27 on
+MobileNetV3, 18.36 against 58.33 on ShuffleNetV2, and 34.90 against 64.45 on
+MobileViT, deficits of 23.05, 39.97 and 29.55 points. Three parameter budgets,
+two architectural families, and the sign is the same every time. ShuffleNetV2
+is the extreme case: its pretrained variant retains barely more than
+chance-plus-eight accuracy on heavily compressed input while its scratch
+counterpart, 27 points worse on clean data, holds 58 percent.
+
+The mechanism follows from what ImageNet features are tuned to read. ImageNet
+is a corpus of well-lit, high-quality photographs, and networks trained on it
+learn early filters that respond to fine high-frequency texture rather than to
+global shape~\cite{geirhos2019imagenet,hermann2020origins}. JPEG at quality 5
+destroys exactly that signal, replacing fine detail with 8 by 8 block
+artefacts~\cite{ehrlich2021analyzing}, so a model whose first layers assume a
+photometric distribution that no longer holds is reading a channel that has
+been zeroed out. A scratch model trained only on CIFAR-10 never developed that
+dependency and degrades more gracefully. Our shape-bias proxy
+(Eq.~\ref{eq:shape}) agrees: pretrained models score 0.943, 0.958 and 0.878
+against 1.058, 1.027 and 1.053 for their scratch counterparts, so every
+pretrained model is the more texture-reliant of its pair.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.80\textwidth]{figs/fig06_lowlight_anomaly_heatmap.jpg}
+\caption{Low-light accuracy of MobileNetV3-Small across a severity grid. Rows
+are the brightness multiplier, from 0.05 (very dark) to 0.5; columns are the
+standard deviation of additive Gaussian noise. Left and centre panels give
+accuracy in percent for the scratch and pretrained models, and the right panel
+gives the pretrained minus scratch difference in percentage points, where red
+means pretraining is worse. Notice that the sign depends entirely on the
+column. Without noise the pretrained model leads by 48.7 points at brightness
+0.1 and 36.2 at 0.2; with noise that advantage is gone and the pretrained model
+sits 1.6 to 4.9 points behind at every brightness but one, with both models
+near the 10 percent chance floor.}
+\label{fig:lowlight}
+\end{figure*}
+
+The low-light result is more nuanced and we present it as such.
+Figure~\ref{fig:lowlight} sweeps brightness against noise for MobileNetV3.
+Under pure dimming, pretraining is a decisive win: 63.0 percent against 14.3 at
+brightness 0.1, 87.5 against 51.3 at 0.2, and 95.2 against 80.5 at 0.5. Simply
+making an image darker is a global photometric shift that ImageNet features
+handle well, presumably because ImageNet itself spans a wide range of exposures.
+
+Adding sensor noise erases that advantage completely. At noise standard
+deviation 0.1 the pretrained model scores between 8.5 and 10.2 percent at every
+brightness level, essentially the 10 percent chance floor, and sits 1.6 to 3.3
+points \emph{below} the scratch model. At noise 0.2 the pattern holds, with
+deficits of 1.8 to 4.9 points at four of five brightness levels. The correct
+statement is therefore not that pretrained models are worse in low light. It is
+that pretraining's advantage under darkness is brittle: it survives dimming
+alone and collapses the moment a second photometric perturbation co-occurs, at
+which point pretraining becomes a small net liability. Both models fail in the
+combined regime, so the warning concerns the fragility of the advantage rather
+than a large absolute gap.
+
+\subsection{Recovery via targeted fine-tuning}
+
+If the photometric bias is a property of the learned initialisation rather than
+of the architecture, a short exposure to the missing distribution should fix it.
+Table~\ref{tab:recovery} shows that it does.
+
+\begin{table}[t]
+\centering
+\caption{Recovery of the two photometric failure modes on MobileNetV3-Small.
+Low-light figures use brightness 0.2 with noise 0.1; JPEG figures use quality
+5. Both fine-tuning runs are three epochs on the CIFAR-10 training split with
+the corruption applied to half the samples, starting from the already
+fine-tuned pretrained model. CLAHE is applied at inference time only. Dashes
+mark conditions not run.}
+\label{tab:recovery}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Condition & Pretrained (\%) & Scratch (\%) \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Low light (brightness 0.2, noise 0.1)}} \\
+Original                    & 8.46  & 11.85 \\
+$+$ CLAHE at inference      & 10.03 & 11.46 \\
+$+$ Low-light fine-tuning   & \textbf{64.45} & -- \\
+$+$ Both                    & 50.91 & -- \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{JPEG compression (quality 5)}} \\
+Original                    & 46.22 & 69.27 \\
+$+$ JPEG fine-tuning        & \textbf{78.13} & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three epochs of low-light-augmented fine-tuning at learning rate $10^{-4}$
+raise pretrained accuracy from 8.46 percent to 64.45 percent, a gain of 55.99
+points, taking the model from well below the scratch baseline to more than five
+times above it. Three epochs of JPEG-augmented fine-tuning at learning rate
+$5 \times 10^{-5}$ raise accuracy from 46.22 percent to 78.13 percent, which
+closes the 23-point deficit and overtakes the scratch model by 8.86 points.
+Figure~\ref{fig:photometric} shows both ablations side by side.
+
+CLAHE~\cite{pizer1987adaptive} as an inference-time fix is nearly useless here,
+buying 1.57 points, and combining it with fine-tuning is actively harmful,
+dropping accuracy from 64.45 to 50.91. The fine-tuned model has learned to read
+genuinely dark input, and histogram equalisation then hands it a distribution it
+was not tuned for.
+
+The failure is therefore a fixable distribution mismatch, not an architectural
+ceiling. The catch is that the practitioner has to know which photometric
+regime the model will meet, which is exactly the information an aggregate mCE
+number hides.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.80\textwidth]{figs/fig20_photometric_bias.jpg}
+\caption{Both photometric failure modes and their recovery on
+MobileNetV3-Small. The vertical axis is accuracy in percent in both panels.
+Left: low light at brightness 0.2, noise 0.1, comparing the original models,
+inference-time CLAHE, three epochs of low-light-augmented fine-tuning (LL-FT)
+and the two combined. Right: JPEG at quality 5, original against three epochs
+of JPEG-augmented fine-tuning. Blue is pretrained, red is scratch; red is
+absent for fine-tuned conditions because fine-tuning was applied only to the
+pretrained model. Notice that in both panels the pretrained bar starts below
+scratch and ends well above it, and that stacking CLAHE on top of fine-tuning
+lowers accuracy rather than raising it.}
+\label{fig:photometric}
+\end{figure*}
+
+\subsection{Calibration under corruption}
+
+Accuracy under corruption is only half of what a deployment decision needs. The
+other half is whether the model's confidence can be trusted when it is wrong.
+Table~\ref{tab:ece} reports ECE on clean data and across four CIFAR-10-C
+categories at severities 2 and 4.
+
+\begin{table*}[t]
+\centering
+\caption{Expected calibration error (Eq.~\ref{eq:ece}, 15 bins, lower is
+better). Per-category columns average severities 2 and 4 on 500 images each.
+The corrupted mean and standard deviation are taken over all eight
+corruption-severity combinations. Pretrained models are worse calibrated than
+their scratch counterparts on clean data, and the penalty grows under
+corruption in every architecture. The two exceptions at the individual
+corruption level are both on fog, where the two regimes are within 0.001 of
+each other.}
+\label{tab:ece}
+\footnotesize
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+& & & \multicolumn{4}{c}{ECE by corruption category (mean of severities 2 and 4)} & \\
+\cmidrule(lr){4-7}
+Architecture & Regime & Clean & Gaussian noise & Motion blur & Fog & JPEG & Corrupted mean $\pm$ sd \\
+\midrule
+\multirow{2}{*}{MobileNetV3-Small} & scratch    & \textbf{0.0161} & 0.2909 & 0.0896 & 0.0486 & 0.0395 & \textbf{0.1172} $\pm$ 0.1139 \\
+                                   & pretrained & 0.0312 & 0.3530 & 0.0971 & 0.0583 & 0.1099 & 0.1546 $\pm$ 0.1277 \\
+\midrule
+\multirow{2}{*}{ShuffleNetV2 x0.5} & scratch    & \textbf{0.0147} & 0.0810 & 0.0630 & 0.0621 & 0.0427 & \textbf{0.0622} $\pm$ 0.0215 \\
+                                   & pretrained & 0.0195 & 0.2979 & 0.1146 & \textbf{0.0610} & 0.0827 & 0.1391 $\pm$ 0.1011 \\
+\midrule
+\multirow{2}{*}{MobileViT-XXS}     & scratch    & \textbf{0.0101} & 0.3960 & 0.0845 & 0.0406 & 0.0404 & \textbf{0.1404} $\pm$ 0.1595 \\
+                                   & pretrained & 0.0194 & 0.4011 & 0.1092 & 0.0406 & 0.1254 & 0.1691 $\pm$ 0.1433 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Pretrained models are worse calibrated on clean data: 0.0161 to 0.0312 on
+MobileNetV3, 0.0147 to 0.0195 on ShuffleNetV2 and 0.0101 to 0.0194 on
+MobileViT, so between 1.3 and 1.9 times as miscalibrated on data they were
+fine-tuned on, despite being 13 to 27 points more accurate. Corruption widens
+the gap sharply. Averaged over the eight corruption and severity combinations,
+ECE rises to 0.1546 against 0.1172 on MobileNetV3, 0.1391 against 0.0622 on
+ShuffleNetV2 and 0.1691 against 0.1404 on MobileViT. The absolute penalty
+attributable to pretraining grows from 0.0151 to 0.0374, from 0.0048 to 0.0769
+and from 0.0093 to 0.0287 respectively, a widening by factors of 2.5, 16 and
+3.1.
+
+The pattern is not driven by one corruption. Across the twelve architecture and
+category pairs in Table~\ref{tab:ece}, the pretrained model is worse calibrated
+in eleven. The single exception is ShuffleNetV2 under fog, at 0.0610 against
+0.0621, and MobileViT under fog is a tie to three decimal places. JPEG is where
+the gap is widest in relative terms, with pretrained ECE at 2.8 times the
+scratch value on MobileNetV3 and 3.1 times on MobileViT, which lines up with
+the accuracy collapse in Section 4.2. The model is not merely wrong more often
+on compressed input, it is wrong more confidently.
+
+Direct confidence measurements confirm this. On MobileNetV3 at severity 3 the
+mean softmax confidence assigned to \emph{incorrect} predictions is 0.777 for
+pretrained against 0.651 for scratch under Gaussian noise, 0.775 against 0.595
+under motion blur, and 0.759 against 0.595 under JPEG. The pretrained model
+asserts roughly 76 to 78 percent confidence in answers that are wrong whichever
+corruption is applied, while the scratch model's wrong answers carry 60 to 65
+percent. A confidence threshold tuned on clean validation data will therefore
+reject far fewer bad predictions from the pretrained model, the opposite of
+what the accuracy numbers suggest.
+
+\subsection{Why pretraining helps: representation analysis}
+
+Having isolated where pretraining fails, we turn to why it helps everywhere
+else. Three measurements point at the same explanation.
+
+\textbf{Data efficiency.} Figure~\ref{fig:dataeff} varies the size of the
+training set for MobileNetV3 under an eight-epoch budget. With 2,250 labelled
+images, five percent of the training split, the pretrained model reaches 75.32
+percent validation accuracy. The scratch model at the same budget is stuck at
+10.00 percent, which is chance, and stays there through 4,500 and 9,000 images
+before finally learning at 18,000 (38.96 percent). The scratch model needs the
+full 45,000 images to reach 78.54 percent, which the pretrained model already
+approaches to within 3.22 points using one twentieth of the data. That is the
+strongest practical argument for pretraining in this study and it is
+independent of any robustness claim.
+
+\textbf{Linear probing.} Freezing the backbone and training only the classifier
+head measures how much of the task the features already solve. Frozen ImageNet
+features reach 74.94 percent on MobileNetV3, 72.80 on ShuffleNetV2 and 73.28 on
+MobileViT; frozen random features reach 24.58, 18.44 and 23.08. The gap between
+probing and full fine-tuning is 18.95, 16.36 and 21.58 points for the ImageNet
+backbones against 56.29, 43.86 and 57.17 for the random ones. Pretrained
+backbones arrive with roughly three quarters of CIFAR-10 already solved before
+a single gradient reaches them.
+
+\textbf{Layer-wise similarity and embedding structure.} Linear CKA between the
+pretrained and scratch solutions of the same architecture is low throughout:
+0.076 across 52 convolutional layers on MobileNetV3, 0.096 across 56 layers on
+ShuffleNetV2 and 0.096 across 35 layers on MobileViT. The two regimes never
+converge to similar internal representations at any depth. They solve the same
+task with different machinery, which fits the probing result that pretrained
+features encode transferable structure while scratch features are built from
+target data alone. Davies-Bouldin indices on two-dimensional t-SNE projections
+of the penultimate embeddings favour pretraining in all three architectures, at
+0.849 against 1.387, 0.955 against 4.474 and 0.516 against 1.567, and a UMAP
+projection of the MobileNetV3 embeddings agrees (0.806 against 1.363). On the
+raw high-dimensional embeddings the picture is mixed: pretraining improves the
+index on ShuffleNetV2 (1.398 against 3.716) and MobileViT (0.765 against 1.774)
+but worsens it on MobileNetV3 (2.361 against 1.531). We report that
+inconsistency rather than selecting the projection that agrees.
+
+Per-severity degradation slopes add a caveat. Averaged over the fifteen
+corruptions, accuracy falls by 0.0549 per severity step for pretrained
+MobileNetV3 against 0.0541 for scratch, 0.0595 against 0.0274 for ShuffleNetV2
+and 0.0585 against 0.0548 for MobileViT. Pretrained models degrade at least as
+fast as scratch models, and on ShuffleNetV2 more than twice as fast. Their
+advantage comes from starting much higher, not from falling more slowly, which
+matters at high severity where the curves converge.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig23_data_efficiency.jpg}
+\caption{Data efficiency for MobileNetV3-Small under an eight-epoch budget.
+The horizontal axis is the number of labelled training images on a log scale,
+from 2,250 to 45,000; the vertical axis is the best validation accuracy reached
+during training. The reader should notice that the scratch model is pinned at
+the 10 percent chance level until it is given 18,000 images, while the
+pretrained model already reaches 75.32 percent with 2,250, within 3.22 points
+of what scratch training achieves with the full 45,000.}
+\label{fig:dataeff}
+\end{figure}
+
+% =====================================================================
+\section{Discussion}
+% =====================================================================
+
+These results support a conditional recommendation rather than a blanket one.
+If labels are scarce, pretraining is close to mandatory: 2,250 images against
+45,000 for comparable accuracy is not a margin any regularisation trick will
+close. If the deployment environment is well lit and the pipeline lossless or
+lightly compressed, pretraining also wins on corruption robustness by roughly
+35 percent relative error reduction. If the pipeline compresses aggressively,
+the recommendation reverses unless the practitioner will spend three epochs of
+fine-tuning on compressed data, which is enough to overtake the scratch
+baseline outright.
+
+The calibration finding cuts across all of these. A system that gates on
+confidence, by deferring to a human, triggering a re-capture or falling back to
+a slower model, is calibrated on clean validation data and then meets corrupted
+input in the field. That gate will pass a much larger fraction of confidently
+wrong pretrained predictions than scratch ones. The accuracy advantage of
+pretraining is real, but part of it is purchased with confidence the model has
+not earned.
+
+One architectural result is worth isolating. MobileViT trained from scratch
+reaches mCE 0.3739, worse than pretrained MobileNetV3 at 0.2259, despite having
+attention blocks and therefore weaker hard-wired convolutional priors. Its
+scratch clean accuracy of 80.25 percent also sits below pretrained
+MobileNetV3's 93.89. On both axes the source data dominates the architectural
+prior: what the weights have seen matters more than what the architecture
+assumes. Pretrained MobileViT is nonetheless the best model overall on clean
+accuracy (94.86 percent), OOD AUROC (0.887) and embedding separability
+(Davies-Bouldin 0.765), so the hybrid design is not the problem. It has more to
+gain from pretraining than to give without it, consistent with the known data
+appetite of attention-based models~\cite{mehta2022mobilevit}.
+
+The representation measurements suggest why the photometric bias lands where it
+does. CKA below 0.1 at every depth says the two solutions are not variations on
+a theme but different solutions, and the linear probe says the pretrained one
+arrives largely formed, with an 18.95-point probe-to-fine-tune gap against
+56.29 for random initialisation. A backbone that changes little during
+fine-tuning keeps whatever assumptions it brought, including the assumption
+that fine high-frequency texture is present and informative. That holds on
+clean CIFAR-10 and on blur, which leaves low frequencies intact. It fails under
+JPEG at quality 5, which removes the high-frequency content the features read,
+and under additive sensor noise, which replaces it with structured garbage. The
+shape-bias proxy pointing the same way in all three architectures, 0.878 to
+0.958 against 1.027 to 1.058, is what this account predicts.
+
+% =====================================================================
+\section{Limitations and Future Work}
+\label{sec:limits}
+% =====================================================================
+
+\textbf{Scale and resolution.} Everything here is at CIFAR-10 scale and 128 by
+128 resolution rather than ImageNet scale or 224 by 224, because the study ran
+inside a single-GPU budget of under five hours of training. That limits how far
+the numbers generalise, and larger source or target datasets could change the
+magnitudes. It is not an artificial setting: lightweight models are routinely
+deployed on small inputs in constrained pipelines, and the parameter counts
+here (352k to 1.5M) are representative of what runs on-device. Whether the JPEG
+deficit persists at ImageNet-C scale is a question these runs cannot answer.
+
+\textbf{Adversarial evaluation.} We ran FGSM and PGD-20, the standard pairing,
+but not AutoAttack~\cite{croce2020reliable}, which costs roughly 30 to 60
+minutes per model on this hardware and was disabled for the reported run. Since
+PGD-20 already drives all six models to near zero we do not expect AutoAttack
+to change the qualitative conclusion, but it would give a tighter upper bound
+and confirm that the FGSM advantage reflects gradient smoothness rather than
+gradient masking. That is the natural next experiment with more compute.
+
+\textbf{Loss landscape geometry is exploratory.} We measured filter-normalised
+2D loss slices~\cite{li2018visualizing} and a bounded sharpness score, and the
+Pearson correlation between sharpness and mCE across all six variants is
+$-0.891$. That sign is opposite to the flat-minima prediction: the sharper
+models here are the more corruption-robust ones, since pretrained models score
+6.86 to 8.78 on sharpness against 4.16 to 4.94 for scratch while also having
+lower mCE. We do not claim this refutes the flat-minima hypothesis.
+Two-dimensional filter-normalised slices depend on the random directions
+sampled and on the evaluation batch, and our sharpness measure is capped for
+numerical stability, so the absolute values are not comparable across studies.
+We report the correlation because it contradicted our initial hypothesis and
+omitting it would be worse.
+
+\textbf{The shape-bias metric is a proxy.} Equation~\ref{eq:shape} infers shape
+reliance from a ratio of accuracies on texture-disrupting and edge-disrupting
+corruptions. The established measurement uses Stylized-ImageNet cue-conflict
+images~\cite{geirhos2019imagenet}, which needs a style-transfer rendering pass
+and a matched protocol our budget did not allow. The proxy is defensible
+because it reuses corruption data already computed and separates the two cue
+types in the intended direction, but it is a correlate rather than a
+measurement and its absolute values should not be compared against published
+Stylized-ImageNet scores.
+
+\textbf{Seed count and statistical power.} Three seeds detects the clean
+accuracy effect decisively ($p \le 0.0014$ everywhere) but not smaller effects.
+The mCE improvement for MobileViT came back non-significant at $p = 0.1294$
+despite a mean improvement comparable to the two architectures where it was
+significant, which is a power problem rather than evidence of no effect. Those
+per-seed tests also use a five-corruption subset rather than all fifteen, so
+they do not test exactly the mCE in Table~\ref{tab:master}. The OOD evaluation
+is similarly thin at 50 near-OOD images, making FPR95 a coarse estimate. The
+parametric corruption evaluations use 768 images, and the low-light corruption
+resamples Gaussian noise on every call, so repeated evaluations of the same
+configuration differ by a few tenths of a point.
+
+\textbf{Future work.} Adversarially pretrained ImageNet
+weights~\cite{salman2020adversarially} would test whether a more robust source
+model imports fewer photometric assumptions or merely different ones. Repeating
+the decomposition on ImageNet-C would test whether the JPEG deficit is an
+artefact of CIFAR resolution. Most interesting is whether the bias can be
+prevented rather than repaired, by pretraining on a source corpus that already
+contains low-light and compressed imagery so the early filters never assume a
+clean photometric distribution. Additional figures covering reliability
+diagrams, CKA curves, loss landscape slices, Grad-CAM attributions and
+embedding projections are available in the supplementary material.
+
+% =====================================================================
+\section{Conclusion}
+% =====================================================================
+
+ImageNet pretraining lowers mean corruption error by roughly 35 percent
+relative across three lightweight architectures, and that average conceals two
+costs. Under JPEG compression at quality 5 the pretrained model is 23 to 40
+points worse than the same architecture trained from scratch, every time. Under
+low light, pretraining's large advantage against pure dimming, up to 48.7
+points, disappears once sensor noise co-occurs and the pretrained model falls
+slightly behind. Both failures are learned rather than structural: three epochs
+of targeted fine-tuning lift low-light accuracy from 8.46 to 64.45 percent and
+JPEG accuracy from 46.22 to 78.13 percent, the latter overtaking scratch.
+Calibration carries a parallel cost. Pretrained models are already worse
+calibrated on clean data, and the penalty widens by a factor of 2.5 to 16 under
+corruption, so exactly where pretraining buys the most accuracy it also
+produces the most confidently wrong predictions. Against this sits a decisive
+data efficiency argument, with pretraining reaching 75.32 percent on 2,250
+labels where scratch training needs all 45,000 to reach 78.54. The decision to
+load ImageNet weights should be made against the photometric conditions and
+confidence requirements of the specific deployment, not against an average
+corruption score that hides both.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+
+\end{document}

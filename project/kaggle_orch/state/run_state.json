@@ -1,0 +1,101 @@
+{
+  "phase0": {
+    "account": "you",
+    "kernel_id": "manavsharma2707/tlcnn-phase0-audit",
+    "status": "pulled",
+    "pushed_at": "2026-08-10T07:09:55.347603+00:00",
+    "pulled_at": "2026-08-10T14:42:19.505462+00:00",
+    "error_seen": false,
+    "last_polled_at": "2026-08-10T14:31:52.896322+00:00"
+  },
+  "e4": {
+    "account": "you",
+    "kernel_id": "manavsharma2707/tlcnn-e4",
+    "status": "pulled",
+    "pushed_at": "2026-08-10T14:48:14.099076+00:00",
+    "pulled_at": "2026-08-11T07:37:54.735676+00:00",
+    "error_seen": false,
+    "last_polled_at": "2026-08-11T07:36:13.041266+00:00"
+  },
+  "e1": {
+    "account": "friend2",
+    "kernel_id": "human2706/tlcnn-e1",
+    "status": "pulled",
+    "pushed_at": "2026-08-10T15:56:08.866401+00:00",
+    "pulled_at": "2026-08-11T07:39:55.926164+00:00",
+    "error_seen": false,
+    "last_polled_at": "2026-08-11T07:36:17.260575+00:00"
+  },
+  "e3": {
+    "account": "friend2",
+    "kernel_id": "human2706/tlcnn-e3",
+    "status": "pulled",
+    "pushed_at": "2026-08-10T04:40:07.722540+00:00",
+    "pulled_at": "2026-08-10T07:14:34.851108+00:00",
+    "error_seen": false,
+    "last_polled_at": "2026-08-10T06:50:07.015181+00:00"
+  },
+  "e8": {
+    "account": "friend2",
+    "kernel_id": "human2706/tlcnn-e8",
+    "status": "pulled",
+    "pushed_at": "2026-08-10T07:37:48.693505+00:00",
+    "pulled_at": "2026-08-11T07:43:31.398921+00:00",
+    "error_seen": false,
+    "last_polled_at": "2026-08-11T07:36:21.905121+00:00"
+  },
+  "e9": {
+    "account": "friend3",
+    "kernel_id": "DhwanitShah13/tlcnn-e9",
+    "status": "pulled",
+    "pushed_at": "2026-08-10T16:08:01.814717+00:00",
+    "pulled_at": "2026-08-11T07:43:45.173444+00:00",
+    "error_seen": false,
+    "last_polled_at": "2026-08-11T07:36:26.067443+00:00"
+  },
+  "e5": {
+    "account": "friend1",
+    "kernel_id": "manav0607/tlcnn-e5",
+    "status": "pulled",
+    "pushed_at": "2026-08-10T15:54:27.371353+00:00",
+    "pulled_at": "2026-08-11T08:41:22.893598+00:00",
+    "error_seen": false,
+    "last_polled_at": "2026-08-11T08:29:37.269158+00:00"
+  },
+  "e2": {
+    "account": "you",
+    "kernel_id": "manavsharma2707/tlcnn-e2",
+    "status": "pulled",
+    "pushed_at": "2026-08-10T16:14:17.265036+00:00",
+    "pulled_at": "2026-08-11T08:43:22.092384+00:00",
+    "error_seen": false,
+    "last_polled_at": "2026-08-11T08:29:42.657712+00:00"
+  },
+  "e6": {
+    "account": "friend1",
+    "kernel_id": "manav0607/tlcnn-e6",
+    "status": "complete",
+    "pushed_at": "2026-08-11T20:22:52.176717+00:00",
+    "pulled_at": null,
+    "error_seen": false,
+    "last_polled_at": "2026-08-13T05:36:12.674638+00:00"
+  },
+  "e7": {
+    "account": "friend1",
+    "kernel_id": "manav0607/tlcnn-e7",
+    "status": "pulled",
+    "pushed_at": "2026-08-11T08:43:48.767989+00:00",
+    "pulled_at": "2026-08-11T19:14:50.669738+00:00",
+    "error_seen": false,
+    "last_polled_at": "2026-08-11T19:11:02.849867+00:00"
+  },
+  "e10": {
+    "account": "you",
+    "kernel_id": "manavsharma2707/tlcnn-e10",
+    "status": "pulled",
+    "pushed_at": "2026-08-13T05:08:40.461873+00:00",
+    "pulled_at": "2026-08-13T05:40:46.509051+00:00",
+    "error_seen": false,
+    "last_polled_at": "2026-08-13T05:36:15.088565+00:00"
+  }
+}

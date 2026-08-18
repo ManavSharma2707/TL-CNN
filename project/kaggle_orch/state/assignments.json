@@ -1,0 +1,22 @@
+{
+  "approved_at": "2026-08-10T00:00:00+00:00",
+  "reorganized_at": "2026-08-12T01:20:00+00:00",
+  "reorg_note": "friend3 added (fresh 30h quota). e9 moved off friend2 (9.62h remaining, already at its 2-concurrent limit with e1+e8 running) to friend3 (30h, idle) -- e9 is independent (no checkpoint_group) and had only errored so far, nothing lost by moving accounts. e1/e5/e4/e8 left in place since they're mid-flight with self-checkpoint datasets tied to their current account's username. e6 was originally locked to 'you' by its checkpoint_group=phase0 dependency, but 'you' ran out of GPU quota (0.00h remaining) with e6 stalled ~9.8h into a run that had actually already finished all 36 training combos (only the final CSV write got cut off). Recovered all 36 checkpoints + the phase0 base checkpoint from the cancelled kernel's output, bundled them into a new 'e6-checkpoints' dataset published under friend1 (manav0607, 16.26h quota remaining), and moved e6 off the checkpoint_group mechanism onto the same self-resume-dataset pattern e1/e5 use (see kernel_meta.py SELF_RESUME_DATASETS) -- checkpoint_group set to null since it no longer needs same-account placement with phase0.",
+  "assignments": {
+    "phase0": {"account": "you", "checkpoint_group": null, "est_gpu_h": 1},
+    "e2":     {"account": "you", "checkpoint_group": "phase0", "est_gpu_h": 3},
+    "e6":     {"account": "friend1", "checkpoint_group": null, "est_gpu_h": 1},
+    "e4":     {"account": "you", "checkpoint_group": null, "est_gpu_h": 10},
+
+    "e5":     {"account": "friend1", "checkpoint_group": null, "est_gpu_h": 15},
+    "e7":     {"account": "friend1", "checkpoint_group": "e5", "est_gpu_h": 2},
+
+    "e1":     {"account": "friend2", "checkpoint_group": null, "est_gpu_h": 13},
+    "e3":     {"account": "friend2", "checkpoint_group": null, "est_gpu_h": 1},
+    "e8":     {"account": "friend2", "checkpoint_group": null, "est_gpu_h": 10},
+
+    "e9":     {"account": "friend3", "checkpoint_group": null, "est_gpu_h": 1},
+
+    "e10":    {"account": "you", "checkpoint_group": "phase0", "est_gpu_h": 0}
+  }
+}

@@ -1,0 +1,14 @@
+# merged_by=kaggle_orch/pull.py at 2026-08-13T05:39:58.215890+00:00
+arch,regime,attack,eps,accuracy,n_images
+mobilenetv3,scratch,fgsm,0.03137254901960784,3.3203125,500
+mobilenetv3,scratch,pgd20,0.03137254901960784,0.0,500
+mobilenetv3,pretrained,fgsm,0.03137254901960784,12.6953125,500
+mobilenetv3,pretrained,pgd20,0.03137254901960784,0.0,500
+shufflenetv2,scratch,fgsm,0.03137254901960784,11.5234375,500
+shufflenetv2,scratch,pgd20,0.03137254901960784,0.0,500
+shufflenetv2,pretrained,fgsm,0.03137254901960784,13.0859375,500
+shufflenetv2,pretrained,pgd20,0.03137254901960784,0.0,500
+mobilevit,scratch,fgsm,0.03137254901960784,0.5859375,500
+mobilevit,scratch,pgd20,0.03137254901960784,0.0,500
+mobilevit,pretrained,fgsm,0.03137254901960784,8.984375,500
+mobilevit,pretrained,pgd20,0.03137254901960784,0.0,500

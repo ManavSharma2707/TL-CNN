@@ -1,0 +1,10 @@
+# E3: real shape-bias measurement (AdaIN cue-conflict) + Eq.4 proxy validation.
+exp_id: e3
+num_classes: 10
+train:
+  resolution: 128
+  batch_size: 256
+data:
+  dataset: cifar10
+  val_split_seed: 42
+  normalize: imagenet

@@ -1,0 +1,6 @@
+# merged_by=kaggle_orch/pull.py at 2026-08-11T07:38:29.395067+00:00
+arch,regime,seed,clean_top1,jpeg_q5_acc,mce,tiny_imagenet_c_available,note
+mobilenetv3,scratch,42,38.68,27.52,0.83784,True,TinyImageNet classes subset of ImageNet-1k -- overlap biases toward pretrained; no class-disjoint control built (no WordNet closure attached)
+mobilenetv3,pretrained,42,60.089999999999996,26.25,0.6925733333333335,True,TinyImageNet classes subset of ImageNet-1k -- overlap biases toward pretrained; no class-disjoint control built (no WordNet closure attached)
+shufflenetv2,scratch,42,32.54,14.95,0.8706799999999999,True,TinyImageNet classes subset of ImageNet-1k -- overlap biases toward pretrained; no class-disjoint control built (no WordNet closure attached)
+shufflenetv2,pretrained,42,51.93,9.78,0.7833200000000001,True,TinyImageNet classes subset of ImageNet-1k -- overlap biases toward pretrained; no class-disjoint control built (no WordNet closure attached)

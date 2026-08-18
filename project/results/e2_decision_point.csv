@@ -1,0 +1,5 @@
+# merged_by=kaggle_orch/pull.py at 2026-08-11T08:43:22.090620+00:00
+arch,pretrained_acc_drop_low_to_high_radius,scratch_acc_drop_low_to_high_radius,pretrained_degrades_faster
+mobilenetv3,69.83,53.029999999999994,True
+shufflenetv2,69.97,13.469999999999999,True
+mobilevit,77.16,55.23,True

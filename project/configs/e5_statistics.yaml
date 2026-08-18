@@ -1,0 +1,12 @@
+# E5: statistical power repair. Same recipe as base -- only the SEEDS list and eval
+# sample counts change (handled in experiments/e5_statistics.py, not here, since
+# ExperimentConfig carries one seed at a time; e5 sweeps SEEDS_E5 externally).
+exp_id: e5
+train:
+  epochs: 12
+  resolution: 128
+  batch_size: 256
+data:
+  dataset: cifar10
+  val_split_seed: 42
+  normalize: imagenet

@@ -1,0 +1,16 @@
+2026-08-10T03:58:53.772595+00:00 phase0 ERROR (not retried automatically, see log above)
+2026-08-10T04:43:58.289149+00:00 e8 ERROR (not retried automatically, see log above)
+2026-08-10T07:14:34.866802+00:00 e3 pulled successfully from account 'friend2'
+2026-08-10T14:46:36.030226+00:00 e4 pulled successfully from account 'you'
+2026-08-10T15:46:32.685337+00:00 e5 CANCELLED (9h session timeout) -- partial progress (10 mobilenetv3 seeds + partial shufflenetv2) pulled and published as e5-checkpoints for resume
+2026-08-10T15:47:40.251246+00:00 e1 CANCELLED (9h session timeout) -- partial progress (mobilenetv3 scratch+pretrained seed42) pulled and published as e1-checkpoints for resume
+2026-08-10T16:12:07.376297+00:00 e2 ERROR (not retried automatically, see log above)
+2026-08-11T07:37:54.744570+00:00 e4 pulled successfully from account 'you'
+2026-08-11T07:39:55.935960+00:00 e1 pulled successfully from account 'friend2'
+2026-08-11T07:43:31.429017+00:00 e8 pulled successfully from account 'friend2'
+2026-08-11T07:43:45.181129+00:00 e9 pulled successfully from account 'friend3'
+2026-08-11T08:41:22.903597+00:00 e5 pulled successfully from account 'friend1'
+2026-08-11T08:43:22.096968+00:00 e2 pulled successfully from account 'you'
+2026-08-11T19:14:50.672423+00:00 e7 pulled successfully from account 'friend1'
+2026-08-13T05:05:58.726459+00:00 e10 ERROR (not retried automatically, see log above)
+2026-08-13T05:40:46.509051+00:00 e10 pulled successfully from account you (manual finalize, all 8 CSVs merged)

@@ -1,0 +1,21 @@
+# Kaggle account credentials -- full account control, never commit.
+kaggle_orch/accounts/
+*.kaggle.json
+kaggle.json
+
+# Local caches / artifacts
+__pycache__/
+*.pyc
+.pytest_cache/
+/data/
+/results/logs/*.log
+
+# Large local checkpoints (these live on Kaggle / get published as Kaggle Datasets,
+# not committed to git)
+/results/*.pt
+ckpt/
+*.pt
+*.ckpt
+
+# Kaggle kernel run metadata/outputs (multi-GB, regenerated per run, never commit)
+kaggle_orch/kernel_meta/

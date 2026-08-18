@@ -1,0 +1,5 @@
+# merged_by=kaggle_orch/pull.py at 2026-08-11T08:43:22.082487+00:00
+arch,q_star,ci_low,ci_high
+mobilenetv3,8.251290877796901,,
+shufflenetv2,16.62040510127532,,
+mobilevit,12.155797101449275,,

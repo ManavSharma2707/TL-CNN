@@ -1,0 +1,12 @@
+# E2: frequency-domain mechanism. No new training -- evaluates the 6 models already
+# trained under base.yaml. This config only carries eval-time knobs.
+exp_id: e2
+num_classes: 10
+train:
+  epochs: 12
+  resolution: 128
+  batch_size: 256
+data:
+  dataset: cifar10
+  val_split_seed: 42
+  normalize: imagenet

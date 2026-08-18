@@ -1,0 +1,21 @@
+# E8: photometric-aware pretraining (the Q1 lever). Two source-pretraining regimes
+# (standard / photometric) trained on Tiny-ImageNet from random init, then BOTH
+# transferred to CIFAR-10 with the identical (base.yaml) fine-tuning recipe.
+exp_id: e8
+arch: mobilenetv3
+num_classes: 200   # pretraining stage trains on Tiny-ImageNet-200; transfer stage
+                    # rebuilds the head for num_classes=10, see e8_prevention.py
+train:
+  epochs: 30        # pretraining-stage epoch count, matches e1_tinyimagenet.yaml
+  resolution: 128
+  batch_size: 256
+  weight_decay: 0.0001
+  peak_lr: 0.001
+  warmup_frac: 0.30
+  amp: true
+  num_workers: 2
+  augment: standard   # regime (A); regime (B) overrides to photometric at run time
+data:
+  dataset: tiny_imagenet
+  val_split_seed: 42
+  normalize: imagenet

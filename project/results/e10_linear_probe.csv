@@ -1,0 +1,8 @@
+# merged_by=kaggle_orch/pull.py at 2026-08-13T05:39:58.230800+00:00
+arch,probe_source,probe_acc,epochs
+mobilenetv3,pretrained_frozen,93.89999999999999,6
+mobilenetv3,random_frozen,15.559999999999999,6
+shufflenetv2,pretrained_frozen,89.64,6
+shufflenetv2,random_frozen,19.12,6
+mobilevit,pretrained_frozen,94.74000000000001,6
+mobilevit,random_frozen,23.119999999999997,6

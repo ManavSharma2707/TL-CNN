@@ -1,0 +1,8 @@
+# merged_by=kaggle_orch/pull.py at 2026-08-11T08:43:22.079500+00:00
+arch,regime,eps,grid,mean_error_rate,max_error_rate,file
+mobilenetv3,scratch,0.3,32,0.18683934211730957,0.19550000131130219,/kaggle/working/results/e2b_fourier_heatmap_mobilenetv3_scratch.npz
+mobilenetv3,pretrained,0.3,32,0.058204591274261475,0.06800000369548798,/kaggle/working/results/e2b_fourier_heatmap_mobilenetv3_pretrained.npz
+shufflenetv2,scratch,0.3,32,0.38694238662719727,0.39500001072883606,/kaggle/working/results/e2b_fourier_heatmap_shufflenetv2_scratch.npz
+shufflenetv2,pretrained,0.3,32,0.1252729594707489,0.1469999998807907,/kaggle/working/results/e2b_fourier_heatmap_shufflenetv2_pretrained.npz
+mobilevit,scratch,0.3,32,0.19764843583106995,0.2134999930858612,/kaggle/working/results/e2b_fourier_heatmap_mobilevit_scratch.npz
+mobilevit,pretrained,0.3,32,0.046085938811302185,0.05849999934434891,/kaggle/working/results/e2b_fourier_heatmap_mobilevit_pretrained.npz

@@ -1,0 +1,1 @@
+Figure 13. Mean softmax confidence assigned to INCORRECT predictions, scratch vs pretrained, faceted by corruption type (severity 3, 1000 CIFAR-10-C test images per cell), per architecture. Higher bars indicate more confidently-wrong predictions (worse calibration on errors). Recomputed from the phase0 checkpoints on CPU -- see project/results/e10_confidence_on_wrong.csv.

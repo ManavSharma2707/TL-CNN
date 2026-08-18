@@ -1,0 +1,1 @@
+Figure 1. Clean CIFAR-10 Top-1 accuracy for scratch- and ImageNet-pretrained-initialized models, per architecture. Bars show the mean over 3 random seeds (42, 123, 2026); error bars show one standard deviation across seeds. Source: e0_baseline.csv (clean_top1).

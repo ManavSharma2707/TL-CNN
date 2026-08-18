@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0"
+       demote-non-dropping-particle="never" default-locale="en-GB">
+  <info>
+    <title>Numeric (ICVGIP/ACM-like)</title>
+    <id>http://local/numeric-icvgip</id>
+    <updated>2026-01-01T00:00:00+00:00</updated>
+  </info>
+  <macro name="author">
+    <names variable="author">
+      <name initialize-with="." and="text" delimiter=", "/>
+      <substitute>
+        <names variable="editor"/>
+        <text variable="title"/>
+      </substitute>
+    </names>
+  </macro>
+  <macro name="issued">
+    <date variable="issued">
+      <date-part name="year"/>
+    </date>
+  </macro>
+  <citation collapse="citation-number">
+    <sort>
+      <key variable="citation-number"/>
+    </sort>
+    <layout prefix="[" suffix="]" delimiter=", ">
+      <text variable="citation-number"/>
+    </layout>
+  </citation>
+  <bibliography entry-spacing="0" second-field-align="flush">
+    <sort>
+      <key macro="author"/>
+      <key macro="issued"/>
+    </sort>
+    <layout suffix=".">
+      <text variable="citation-number" prefix="[" suffix="]"/>
+      <text macro="author" suffix=". "/>
+      <text macro="issued" suffix=". "/>
+      <text variable="title" suffix=". "/>
+      <choose>
+        <if type="paper-conference chapter" match="any">
+          <text term="in" text-case="capitalize-first" suffix=" "/>
+          <text variable="container-title"/>
+          <text variable="page" prefix=", " suffix=""/>
+        </if>
+        <else-if type="article-journal">
+          <text variable="container-title"/>
+          <text variable="volume" prefix=" "/>
+          <text variable="issue" prefix=", "/>
+          <text variable="page" prefix=", "/>
+        </else-if>
+        <else>
+          <text variable="container-title"/>
+          <text variable="publisher" prefix=" "/>
+        </else>
+      </choose>
+    </layout>
+  </bibliography>
+</style>
