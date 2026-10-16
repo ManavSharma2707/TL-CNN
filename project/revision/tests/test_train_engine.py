@@ -252,3 +252,16 @@ def test_preflight_lists_weights_and_phase0():
     assert any(n.startswith('tlcnn-weights') for n in names) and any('phase0' in n for n in names)
     jl7 = jobs.load_manifest(os.path.join(REV, 'jobs', 'R07a.jsonl'))
     assert not any(r[0].startswith('tlcnn-weights') for r in preflight.requirements_for_jobs(jl7))   # scratch only
+
+
+def test_lane_assignment_uses_lanes_1_to_n():
+    from revcore import runner
+    jl = jobs.load_manifest(os.path.join(REV, 'jobs', 'R02a.jsonl'))
+    for n in (1, 2):
+        lanes = runner.assign_lanes(jl, n)
+        assert set(lanes.values()) == set(range(1, n + 1))
+        # every job is selected by exactly one lane
+        picked = [j['job_id'] for k in range(1, n + 1) for j in jl if lanes[j['job_id']] == k]
+        assert sorted(picked) == sorted(j['job_id'] for j in jl)
+    dep = [{'job_id': 'a'}, {'job_id': 'b'}, {'job_id': 'c', 'after': 'a'}]
+    assert runner.assign_lanes(dep, 2) == {'a': 1, 'b': 2, 'c': 1}

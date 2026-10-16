@@ -102,9 +102,10 @@ def import_resume_state(log, base=None, max_depth=6):
 
 
 def assign_lanes(job_list, n_lanes):
+    """job_id -> lane number in 1..n_lanes (round robin; a job with `after` joins its lane)."""
     lane = {}
     for i, j in enumerate(job_list):
-        lane[j['job_id']] = lane[j['after']] if j.get('after') else i % n_lanes
+        lane[j['job_id']] = lane[j['after']] if j.get('after') else i % n_lanes + 1
     return lane
 
 
