@@ -1,0 +1,2 @@
+{"arch": "mobilevit", "aug": "base", "dataset": "c10", "epochs": 60, "eval_profile": "traj", "img_size": 128, "job_id": "R07b__train__mvit__scr__s42__long60", "log_traj": true, "regime": "scr", "seed": 42, "type": "train", "variant": "long60"}
+{"arch": "mobilevit", "aug": "base", "dataset": "c10", "epochs": 60, "eval_profile": "traj", "img_size": 128, "job_id": "R07b__train__mvit__scr__s123__long60", "log_traj": true, "regime": "scr", "seed": 123, "type": "train", "variant": "long60"}
