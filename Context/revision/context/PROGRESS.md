@@ -12,7 +12,7 @@ Always update the "Updated" column with the date and session ID.
 | S-DS | Dataset audit, upload plan (private) | – | done | 2026-10-16 S-DS | tracked: DATASETS_REQUIRED.md (+ context pack docs); logistics in private notes only |
 | S00 | Bootstrap, v1 port, tests, R00 | S-DS (recommended) | done | 2026-10-16 S00 | revcore (v1 port, runner, 5 job types), tools, 50 tests green, R00 built + self-contained |
 | S01 | Cache builders R01a/R01b | S00 | done | 2026-10-16 S01 | revcore codecs/cache/conditions (965 ids, 12 profiles), 11 cache builders, R01a/R01b built + self-contained |
-| S02 | Training engine, R02a/b/c, R07a/b | S00, R00 gate (passed) | done | 2026-10-16 S02 | `train` + `import_ckpt` job types, stages() for shuf/mvit, 6 manifests, 12 notebooks (6 single-GPU + 6 `_x2`) self-contained; found and fixed a 2-GPU lane bug; not pushed (see section 5) |
+| S02 | Training engine, R02a/b/c, R07a/b | S00, R00 gate (passed) | done | 2026-10-16 S02 | `train` + `import_ckpt` job types, stages() for shuf/mvit, 6 manifests, 12 notebooks (6 single-GPU + 6 `_x2`) self-contained; found and fixed a 2-GPU lane bug; pushed at wrap-up (single-GPU versions), all running |
 | S03 | Bank engine, metrics, R03, budget gate | S01, S02, R00 ingested | todo | | |
 | S04 | Generalisation R04–R06 | S02, S03, R01b ingested | todo | | |
 | S05 | Layer-wise R08a/b/c | S02, S03 | todo | | |
@@ -38,9 +38,9 @@ Status per vocabulary above. Run logistics live only in the private notes.
 | R00 | 1 | gate, env, timing, determinism, import check, weights export | S00 | ✔ (2026-10-16) | ingested+validated | 34 / 34 | PASS (validate.py) | 2026-10-16 INGEST | gate must pass before any other GPU run; internet ON; 34 = 1 import_check + 1 weights_export + 18 gate_eval + 3 gate_train + 11 timing |
 | R01a | 1 (CPU) | C10 caches, C̄, C10.1, fractals | S01 | ✔ (2026-10-16) | running | 0 / 7 |  | 2026-10-16 S01 | internet ON; 7 build_cache jobs; output -> `tlcnn-cache-c10`; ~3-5 h CPU |
 | R01b | 1 (CPU) | ext prep | S01 | ✔ (2026-10-16) | running | 0 / 7 |  | 2026-10-16 S01 | internet ON; 7 build_cache jobs; output -> `tlcnn-cache-ext`; ~3-4 h CPU |
-| R02a | 1 | X1 mnv3 | S02 | ✔ (2026-10-16) | built | 0 / 17 |  | 2026-10-16 S02 | 14 train + 3 import; also `_x2` (2 lanes); ~4.3 h on one T4; needs tlcnn-weights, CIFAR-10, phase0 ckpts; tlcnn-cache-c10 not needed (D-030) |
-| R02b | 1 | X1 shuf | S02 | ✔ (2026-10-16) | built | 0 / 17 |  | 2026-10-16 S02 | as R02a; also `_x2` |
-| R02c | 2 | X1 mvit | S02 | ✔ (2026-10-16) | built | 0 / 17 |  | 2026-10-16 S02 | two notebooks `R02c_s1` (seeds 0-3 + 3 imports, 11 jobs, ~2.6 h) and `R02c_s2` (seeds 4-6, 6 jobs, ~1.9 h); also `_x2` |
+| R02a | 1 | X1 mnv3 | S02 | ✔ (2026-10-16) | running | 0 / 17 |  | 2026-10-16 S02 | 14 train + 3 import; also `_x2` (2 lanes); ~4.3 h on one T4; needs tlcnn-weights, CIFAR-10, phase0 ckpts; tlcnn-cache-c10 not needed (D-030) |
+| R02b | 1 | X1 shuf | S02 | ✔ (2026-10-16) | running | 0 / 17 |  | 2026-10-16 S02 | as R02a; also `_x2` |
+| R02c | 2 | X1 mvit | S02 | ✔ (2026-10-16) | running | 0 / 17 |  | 2026-10-16 S02 | two notebooks `R02c_s1` (seeds 0-3 + 3 imports, 11 jobs, ~2.6 h) and `R02c_s2` (seeds 4-6, 6 jobs, ~1.9 h); also `_x2` |
 | R03a | 1 | bank mnv3 core/ext/mcdrop |  |  | todo | 0 / 3 |  |  |  |
 | R03b | 1 | bank shuf |  |  | todo | 0 / 2 |  |  |  |
 | R03c | 2 | bank mvit |  |  | todo | 0 / 2 |  |  |  |
@@ -51,8 +51,8 @@ Status per vocabulary above. Run logistics live only in the private notes.
 | R06a | 1 | X6c mnv3/shuf |  |  | todo |  |  |  |  |
 | R06b | 1 | X6c mvit part 1 |  |  | todo |  |  |  |  |
 | R06c | 1 | X6c mvit part 2 |  |  | todo |  |  |  |  |
-| R07a | 1 | X7 long scratch mnv3/shuf | S02 | ✔ (2026-10-16) | built | 0 / 6 |  | 2026-10-16 S02 | 60-epoch runs; projected ~8.6 h on one T4 (above the 8 h guard: the last job may stop and need a resume run) -> prefer `_x2` (~4.3 h); needs CIFAR-10 only |
-| R07b | 1 | X7 long scratch mvit | S02 | ✔ (2026-10-16) | built | 0 / 2 |  | 2026-10-16 S02 | 2 train jobs (~3.1 h); the `bank` job over the 8 long models is added by S03 (D-031); also `_x2` |
+| R07a | 1 | X7 long scratch mnv3/shuf | S02 | ✔ (2026-10-16) | running | 0 / 6 |  | 2026-10-16 S02 | 60-epoch runs; projected ~8.6 h on one T4 (above the 8 h guard: the last job may stop and need a resume run) -> prefer `_x2` (~4.3 h); needs CIFAR-10 only |
+| R07b | 1 | X7 long scratch mvit | S02 | ✔ (2026-10-16) | running | 0 / 2 |  | 2026-10-16 S02 | 2 train jobs (~3.1 h); the `bank` job over the 8 long models is added by S03 (D-031); also `_x2` |
 | R08a | 2 | X8a mnv3 ladders, X8b single-stage |  |  | todo | 0 / 59 |  |  |  |
 | R08b | 2 | X8a shuf/mvit, X8e |  |  | todo | 0 / 45 |  |  |  |
 | R08c | 1 | X8c stitch, X8d probes, X8f |  |  | todo |  |  |  | needs R02 outputs |
@@ -98,4 +98,3 @@ Status per vocabulary above. Run logistics live only in the private notes.
 
 | Date | Item | Description | Owner | Resolved |
 |---|---|---|---|---|
-| 2026-10-16 | S02 push | S02 notebooks not pushed to the CLI: push metadata for the new notebooks is not prepared and publication of `tlcnn-weights` is unconfirmed (R02* need it). R07a/R07b need neither weights nor phase0 and can be pushed first (S-PUSH). | human / S-PUSH | |

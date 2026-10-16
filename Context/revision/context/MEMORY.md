@@ -345,8 +345,10 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
   trajectory evaluation: R02a/b ~4.3 h, R02c ~2.6 + 1.9 h, R07a ~8.6 h (over the 8 h guard on one GPU), R07b
   ~3.1 h; S03's budget gate should look at R07a. (3) The local disk was 100 % full during the session (pytest and
   self-contained temp dirs run to ~1 GB); one check run crashed for that reason and was repeated.
-- Blockers: notebooks not pushed (push metadata not prepared; `tlcnn-weights` publication
-  unconfirmed). Logged in PROGRESS section 5.
+- Blockers: none. After `tlcnn-weights` was published the six single-GPU notebooks (R02a, R02b, R02c_s1, R02c_s2,
+  R07a, R07b) were pushed via the CLI and were running at wrap-up; the `_x2` variants are built but not pushed (F6
+  quota question open). Next: fetch outputs, publish `tlcnn-out-R02a`, `-R02b`, `-R02c-s1`, `-R02c-s2`, `-R07a`,
+  `-R07b`, INGEST each (S09).
 
 ## F. Open questions (resolve and strike through)
 
