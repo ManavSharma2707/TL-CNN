@@ -9,7 +9,7 @@ Always update the "Updated" column with the date and session ID.
 | Session | Purpose | Prereqs | Status | Updated | Output / notes |
 |---|---|---|---|---|---|
 | S-DS | Dataset audit, upload plan (private) | – | done | 2026-10-16 S-DS | tracked: DATASETS_REQUIRED.md (+ context pack docs); logistics in private notes only |
-| S00 | Bootstrap, v1 port, tests, R00 | S-DS (recommended) | todo | | |
+| S00 | Bootstrap, v1 port, tests, R00 | S-DS (recommended) | done | 2026-10-16 S00 | revcore (v1 port, runner, 5 job types), tools, 50 tests green, R00 built + self-contained |
 | S01 | Cache builders R01a/R01b | S00 | todo | | |
 | S02 | Training engine, R02a/b/c, R07a/b | S00, R00 gate | todo | | |
 | S03 | Bank engine, metrics, R03, budget gate | S01, S02, R00 ingested | todo | | |
@@ -34,7 +34,7 @@ Status per vocabulary above. Run logistics live only in the private notes.
 
 | Notebook | Shards | Blocks | Built (session) | Self-contained ✔ | Status | Jobs done / total | Validation | Updated | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| R00 | 1 | gate, env, timing, determinism |  |  | todo | 0 / 27 |  |  | gate must pass before any other GPU run |
+| R00 | 1 | gate, env, timing, determinism, import check, weights export | S00 | ✔ (2026-10-16) | built | 0 / 34 |  | 2026-10-16 S00 | gate must pass before any other GPU run; internet ON; 34 = 1 import_check + 1 weights_export + 18 gate_eval + 3 gate_train + 11 timing |
 | R01a | 1 (CPU) | C10 caches, C̄, C10.1, fractals |  |  | todo | 0 / 6 |  |  |  |
 | R01b | 1 (CPU) | ext prep |  |  | todo | 0 / 8 |  |  |  |
 | R02a | 1 | X1 mnv3 |  |  | todo | 0 / 17 |  |  | 14 train + 3 import |

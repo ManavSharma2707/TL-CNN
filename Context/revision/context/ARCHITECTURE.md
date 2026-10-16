@@ -81,13 +81,17 @@
 ## 3. Job manifest format (`jobs/Rxx*.jsonl`, one JSON object per line)
 
 Common keys: `job_id` (unique, prefix = notebook id), `type`, `arch`, `seed`,
-`notes`. Unknown keys are an error.
+`notes`, `after` (job_id that must run first; the 2-GPU runner keeps both in one lane).
+Unknown keys are an error. Job types as implemented are defined in `revcore/jobs.py`
+(`SCHEMA`) -- that file is authoritative.
 
 | type | Required keys | Optional keys |
 |---|---|---|
-| `gate_eval` | `ckpt_glob`, `conditions` | |
-| `gate_train` | `arch`, `regime`, `seed`, `repeat` | |
-| `timing` | `arch`, `regime`, `epochs`(=1) | `img_size` |
+| `gate_eval` | `arch`, `regime`, `seed`, `ckpt_name`, `conditions`, `expected`, `tolerance` | `reeval` (evaluate twice, must be identical) |
+| `gate_train` | `arch`, `regime`, `seed`, `repeat`, `expected`, `tolerances` | |
+| `timing` | `arch`, `regime`, `epochs`(=1) | `img_size`, `synthetic`, `src_size`, `num_classes`, `n_images` |
+| `import_check` | `libs` | `encoders` (ffmpeg encoders to look for) |
+| `weights_export` | `archs` | |
 | `build_cache` | `cache` (`c10_jpeg`, `c10_codecs`, `c10_cbar`, `c101`, `fractals`, `ext_*`) | `subset` |
 | `train` | `dataset`, `arch`, `regime` (`pre`/`scr`/`init:<model_id or path>`), `seed`, `epochs`, `img_size`, `aug` (`base` or policy), `eval_profile` | `steps`, `subset_n`, `subset_seed`, `intervention` {`reinit_first`,`reinit_last`,`reinit_only`,`freeze_first`,`lr_mult`,`shrink_perturb`,`transplant_from`}, `start_ckpt`, `log_traj`, `snapshots`, `num_classes`, `class_subset` |
 | `pretrain` | `dataset` (`tin200`, `tinA`), `arch`, `seed`, `epochs`(30), `aug` | |
@@ -122,11 +126,11 @@ Model ID convention: `{ds}__{arch}__{regime}__s{seed}__{variant}`
    `EMBEDDED_SHA` constant (guards against a truncated/edited notebook), prints it.
 4. **Embedded manifest cell:** writes `/kaggle/working/manifest.jsonl` from a Python
    string (the exact JSONL for this notebook/shard).
-5. **Preflight cell:** `revcore.preflight.check(REQUIRED_INPUTS)` — resolves each fragment,
+5. **Env capture then preflight cell** (CLAUDE.md section 3 order): `revcore.preflight.check(REQUIRED_INPUTS)` — resolves each fragment,
    verifies the sentinel files inside (e.g. `base_mobilenetv3_pretrained_42.pt` count ==
    6 per arch), prints a table, and raises `MissingInputs` listing every problem at once
    with the producer notebook for each. Runs in < 1 min, before any compute.
-6. `revcore.env.capture_env()` → `env.json` (prints it).
+6. `revcore.env.capture_env()` → `env.json` (prints it); runs before the preflight cell.
 7. `revcore.runner.run("/kaggle/working/manifest.jsonl", shard=..., gpus=...)`.
 8. Final cell: summary — list jobs done/skipped/failed, disk usage, and zip small outputs
    (`out/**/*.csv`, `done.json`, `env.json`, `run_log.txt`) into `summary.zip` for quick

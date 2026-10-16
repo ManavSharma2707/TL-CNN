@@ -36,8 +36,24 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
   which is 4:2:0 in Pillow), from a tensor converted via ToPILImage (mul(255) → byte,
   i.e. truncation, not rounding). The cache must reproduce this byte-for-byte.
 - v1 low-light: `x*b + N(0,σ²)` clamped, noise keyed by sha256 of
-  (image_idx, b, σ, seed). **S00 must read the v1 code and record here the exact key
-  tuple and the default `seed` value used at evaluation.**
+  (image_idx, b, σ, seed). **Resolved in S00 (F1):** the key is
+  `deterministic_rng('low_light', image_idx, brightness, sigma, seed)` (parts joined with
+  `|` via `str()`, so floats print like `0.2`); the function default is `seed=0`. v1 E8
+  evaluated with `seed=<training seed>` and `image_idx=0` for every batch (so the noise
+  tensor depends only on the batch shape, and is identical for every batch of that shape);
+  v1 E10's noise grid used `SEED=42` with `image_idx` = the
+  running image position in the test loader, so per-image noise differs there. The revision
+  bank must use per-image indices (`low_light_batch`) and record the seed in the condition id.
+- `revcore` ports (S00): `seeding`, `corruptions` (jpeg, motion_blur, low_light(_batch),
+  fft_filter), `transforms`, `data` (CIFAR-10 split, loaders, CIFAR-10-C reader), `models.build_model`,
+  `checkpoint`, `train.train_model`, `evaluate` -- all bit-identical to v1 (tests/test_bit_identity.py).
+  Phase0 checkpoints hold the best-val weights under key `best_model` (read with
+  `checkpoint.best_state_of`).
+- Pretrained weights path: `build_model(pretrained=True)` loads `imagenet__{arch}.pt`
+  (1000-class state_dicts exported by R00) with a freshly built model and then replaces the head,
+  which consumes the init RNG exactly like the v1 library path; mobilevit loads with the
+  classifier keys filtered (fresh head). Equality with the v1 library download is asserted by
+  the tests and again inside R00's `weights_export` job.
 - Kaggle: notebooks must be resumable (session wall limit); inputs are mounted under
   `/kaggle/input/<slug>/` and the slug contains a stable fragment we search for.
 
@@ -149,6 +165,23 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
   (`imageclasslist.txt`, 7,363 rows) is published as a small extra dataset (fragment
   `imageclasslist`, deliberately not containing `exdark` to avoid a `find_input` collision).
 
+- **D-020** Smoke semantics: `REVCORE_SMOKE=1` runs the first job of each type (plus jobs that
+  depend on it), on a synthetic CIFAR-10 (1,024 train / 256 test, val split 128) with 1 epoch;
+  `pretrained` weights become a loudly announced random init and `weights_export` is skipped.
+  Smoke never applies to real runs and gate results are not enforced in it. All other failures
+  (any failed job) still raise at the end of the notebook.
+- **D-021** Notebook cell order follows CLAUDE.md section 3: embedded code, sha check, manifest,
+  env capture, preflight, run, summary (ARCHITECTURE section 4 updated). A failed job does not stop
+  the remaining jobs; the run cell records it and the last cell raises after `summary.zip` is written.
+  A failed R00 gate also raises (outside smoke) so the run is visibly red.
+- **D-022** R00 job set: 1 import_check + 1 weights_export + 18 gate_eval (clean top-1/top-5 and
+  JPEG q5 at tolerance 0.01 against `e0_baseline.csv`; the first one evaluates twice and must be
+  identical) + 3 gate_train (mnv3 pre s42 r0, r1 `after` r0, mnv3 scr s42 r0; tolerances clean 0.3,
+  JPEG 1.5) + 11 timing (6 CIFAR at 128 px, 2 synthetic 224 px, 3 synthetic Tiny-IN 64 to 128).
+  34 jobs total (the 27 in the earlier plan did not count import / export / the extra timing runs).
+- **D-023** Source hash definition (`revcore.env.compute_sha`, `tools/bundle_sha.py`): sha256 over
+  `relpath NUL bytes NUL` for every `*.py` in the package, sorted, CRLF to LF, exactly one trailing LF.
+
 ## E. Session log (append below; newest last)
 
 <!-- template:
@@ -170,13 +203,46 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
   MNv3+Shuffle only (no MobileViT); v1 e5/e6 checkpoint datasets were not found.
 - Blockers: none. Remaining human work is in the private actions file.
 
+### 2026-10-16 — S00 — Bootstrap: revcore, v1 port, tests, R00
+- Done: `project/revision/` tree; `revcore` (config/find_input with aliases + exclusions, seeding,
+  transforms, data, corruptions, models, checkpoint, train, evaluate, env, jobs, preflight, runner,
+  jobtypes); tools (build_notebook, check_selfcontained, bundle_sha, ingest, validate, make_R00,
+  extract_v1, smoke_env); 50 pytest tests green; `jobs/R00.jsonl` (34 jobs) and
+  `notebooks/rev_R00.ipynb` built, `check_selfcontained` PASS; embedded sha
+  `59601ef7787ae2e197b2d544d7e2cdb49f59fc2eaed8f2b052460d499ff90389`.
+- Decisions: D-020 (smoke semantics), D-021 (cell order, failure handling), D-022 (R00 job set),
+  D-023 (sha definition). F1 resolved (section A).
+- Verified bit-identical to v1: seeding / `deterministic_rng`, jpeg q 1/5/50, motion_blur,
+  low_light + low_light_batch (seeds 0, 42), fft_filter, eval + train transforms (same torch seed),
+  split indices (5,000 / seed 42 on 50,000), scratch weights for all 3 archs under one seed, pretrained
+  weights for all 3 archs via (v1 library download) == (revcore download path) == (exported-file path),
+  and a 2-epoch ShuffleNetV2 training run (weights, losses, val acc) on CPU. Local versions:
+  torch 2.13.0, torchvision 0.28.0, timm 1.0.28 (the param-count asserts fail loudly on drift).
+- Surprises: (1) **resume is not bit-identical in v1 either**: the DataLoader shuffle generator is
+  re-created from its seed on restart, so a run interrupted and resumed follows a different batch order
+  than an uninterrupted run (state, optimiser, scheduler and global RNG are restored correctly). Kept
+  as is (v1 semantics); determinism claims (X15) apply to uninterrupted jobs, and R00's determinism
+  jobs are uninterrupted by design. (2) The v1 core block's dataset-mount resolver names dataset owners,
+  so `tests/_v1_core_block.py` is generated without it (and without `import_upstream_checkpoints`).
+  (3) The v1 notebooks have no stored outputs and phase0's `train_model` returns the best-val weights
+  but the on-disk checkpoint keeps them under `best_model` (last-epoch weights under `model`).
+- Numbers worth remembering: smoke run of the R00 notebook (CPU, 6 jobs) takes about 1 minute;
+  CPU mnv3 fwd+bwd at 224 px batch 256 takes about 30 s (why smoke timing uses batch 32).
+- Blockers: none. R00 itself must be run by the human (internet ON) before S02.
+
 ## F. Open questions (resolve and strike through)
+
+- F13 First real R00: does re-evaluating on a T4 reproduce `e0_baseline.csv` to 0.01 points? (the
+  v1 values were produced on GPU; tolerance is exactly one test image). If not, S-FIX R00 decides
+  between a tolerance change (documented) and investigating the device difference.
+- F14 `weights_export` records the timm tag for mobilevit_xxs in `weights_manifest.json` (this is
+  also F7); copy it into section A after R00 is ingested.
 
 - F11 S00: `find_input` must support exclusion/alias lists (see DATASETS_REQUIRED N1).
 - F12 R01b: confirm Tiny-IN-C public mirror == v1 upload (file count per corruption/severity)
   and GTSRB/Food-101 internal layouts before writing loaders.
 
-- F1 Exact v1 low-light RNG key tuple and default eval seed? (S00)
+- ~~F1 Exact v1 low-light RNG key tuple and default eval seed?~~ **Answered (S00):** see section A.
 - F2 Does the Kaggle ffmpeg MJPEG encoder accept qscale > 31 with `-qmax` raised, and does
   bpp keep dropping? Record achieved bpp per setting. (S01/R01a)
 - F3 Is libx265 available in Kaggle's ffmpeg? (R01a) If not, x265 conditions are dropped
