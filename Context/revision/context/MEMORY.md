@@ -233,7 +233,9 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
   but the on-disk checkpoint keeps them under `best_model` (last-epoch weights under `model`).
 - Numbers worth remembering: smoke run of the R00 notebook (CPU, 6 jobs) takes about 1 minute;
   CPU mnv3 fwd+bwd at 224 px batch 256 takes about 30 s (why smoke timing uses batch 32).
-- Blockers: none. R00 itself must be run by the human (internet ON) before S02.
+- Blockers: none. R00 pushed via the CLI at the end of S00 (GPU T4, internet ON, inputs CIFAR-10 +
+  phase0 checkpoints attached) and was running at wrap-up; next: fetch its output, publish `weights/` as
+  `tlcnn-weights`, INGEST R00 (P04). S02 must wait for the R00 gate.
 
 ## F. Open questions (resolve and strike through)
 

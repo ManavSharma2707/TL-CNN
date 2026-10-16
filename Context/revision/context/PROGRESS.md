@@ -35,7 +35,7 @@ Status per vocabulary above. Run logistics live only in the private notes.
 
 | Notebook | Shards | Blocks | Built (session) | Self-contained ✔ | Status | Jobs done / total | Validation | Updated | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| R00 | 1 | gate, env, timing, determinism, import check, weights export | S00 | ✔ (2026-10-16) | built | 0 / 34 |  | 2026-10-16 S00 | gate must pass before any other GPU run; internet ON; 34 = 1 import_check + 1 weights_export + 18 gate_eval + 3 gate_train + 11 timing |
+| R00 | 1 | gate, env, timing, determinism, import check, weights export | S00 | ✔ (2026-10-16) | running | 0 / 34 |  | 2026-10-16 S00 | gate must pass before any other GPU run; internet ON; 34 = 1 import_check + 1 weights_export + 18 gate_eval + 3 gate_train + 11 timing |
 | R01a | 1 (CPU) | C10 caches, C̄, C10.1, fractals |  |  | todo | 0 / 6 |  |  |  |
 | R01b | 1 (CPU) | ext prep |  |  | todo | 0 / 8 |  |  |  |
 | R02a | 1 | X1 mnv3 |  |  | todo | 0 / 17 |  |  | 14 train + 3 import |
