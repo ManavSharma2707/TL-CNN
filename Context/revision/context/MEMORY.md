@@ -184,7 +184,8 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
 
 - **D-024** (revised) Any session may use the Kaggle CLI via `_private/tools/` helpers only to push/start
   its built runner notebooks, check their status and download their outputs for INGEST; credentials for
-  that purpose only (CLAUDE.md 4.3). Build sessions push at the end, INGEST sessions fetch first.
+  that purpose only (CLAUDE.md 4.3). Build sessions push at the end, INGEST sessions fetch first and, after
+  validation, publish the planned output dataset (private; sharing by the human).
   `git push` remains the human's job.
 
 - **D-025** Pinned third-party assets in the internet-on cache notebooks (R01a/R01b). Fetched at run time
@@ -221,6 +222,26 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
   go through Resize146 -> CenterCrop128 (the frozen eval geometry), Food-disjoint test images through
   Resize256 -> CenterCrop224, then `imagecorruptions` with numpy re-seeded per image from sha256(`cstyle|set|
   corruption|severity|index`); the clean subset is stored next to the corrupted PNGs.
+
+- **D-030** Trajectory JPEG-q5@128 (X1/X7) is computed once per process with the v1 `jpeg()` on the raw test
+  images and kept as uint8 (lossless: v1 output is exactly k/255, asserted per batch); accuracy from it equals
+  `evaluate_under_corruption` exactly (tested). The R01a cache holds the same pixels, so R02*/R07* do not need
+  `tlcnn-cache-c10` attached (SESSIONS allowed this fallback). Per-epoch test logging is logging only: a test
+  proves the callback leaves weights bit-identical. Extras returned by the epoch callback are stored in the
+  checkpoint history, so trajectories survive resume.
+- **D-031** S02 scope calls. (1) The `bank` job over the 8 long models listed under R07b needs the S03 bank
+  engine, so R07a/R07b hold only train jobs now; S03 adds the bank job. (2) R02c is two manifests
+  (`R02c_s1` seeds 0-3 + the 3 phase0 imports, `R02c_s2` seeds 4-6) instead of one manifest with `--shard`, so each
+  shard holds complete seed pairs; their outputs are published as `tlcnn-out-R02c-s1` / `-s2`. (3) `train`
+  jobs accept only dataset c10, regime pre/scr, aug base, 128 px, eval_profile traj; anything else is a
+  `JobSpecError` at manifest load (later sessions widen it). `epochs != 12` requires a named variant (`long60`).
+  (4) Final model files are slim (`best_model`, `model` = last epoch, history, spec); the optimiser-carrying
+  resume file is deleted when a job completes. Snapshots are `c10__<arch>__<regime>__s<seed>__ep<e>.pt` (fp16)
+  with their own `models.csv` rows (source `snapshot`). `REVCORE_SMOKE_EPOCHS` (default 1) lets tests run more
+  than one smoke epoch.
+- **D-032** Stage partitions (F8): shuf = conv1, stage2, stage3, stage4, conv5 (maxpool has no parameters; head
+  `fc`); mvit = stem, stages.0-4, final_conv (head `head`); mnv3 = features.0-12 (head avgpool + classifier). A
+  test asserts that stages + head cover every parameter and buffer exactly once.
 
 ## E. Session log (append below; newest last)
 
@@ -311,6 +332,22 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
   1518 img/s. Whole R00 took 1.08 h of job time. The budget gate (S03) must use these.
 - Blockers: none. Human step pending: publish `weights/` as the `tlcnn-weights` dataset.
 
+### 2026-10-16 — S02 — Training engine, X1 / X7 manifests, notebooks
+- Done: `revcore/trainjobs.py` (`train`, `import_ckpt`), epoch-callback extras in `train_model`, `stages()` /
+  `head_module()` for all archs, preflight for weights and phase0, `tools/make_R02.py`; manifests R02a (17 jobs),
+  R02b (17), R02c_s1 (11), R02c_s2 (6), R07a (6), R07b (2); 12 notebooks (6 + `_x2`), all `check_selfcontained`
+  PASS, embedded sha `8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff`. 25 new tests; full suite
+  before the lane fix: 99 passed, 8 skipped; after: the runner/engine/build/config subset (50) passed.
+- Decisions: D-030, D-031, D-032. F8 resolved.
+- Surprises / numbers: (1) **S00 bug**: `assign_lanes` numbered lanes from 0 while lanes are selected 1..n, so
+  `--gpus 2` ran only half the jobs on lane 1 and none on lane 2; caught by the `_x2` self-contained check and
+  fixed (R00/R01 were single-lane, unaffected). (2) Projected times from R00 epoch times plus ~11 s/epoch of
+  trajectory evaluation: R02a/b ~4.3 h, R02c ~2.6 + 1.9 h, R07a ~8.6 h (over the 8 h guard on one GPU), R07b
+  ~3.1 h; S03's budget gate should look at R07a. (3) The local disk was 100 % full during the session (pytest and
+  self-contained temp dirs run to ~1 GB); one check run crashed for that reason and was repeated.
+- Blockers: notebooks not pushed (push metadata not prepared; `tlcnn-weights` publication
+  unconfirmed). Logged in PROGRESS section 5.
+
 ## F. Open questions (resolve and strike through)
 
 - ~~F13~~ **Answered (INGEST R00): yes, bit-exact (max diff 1.4e-14).** First real R00: does re-evaluating on a T4 reproduce `e0_baseline.csv` to 0.01 points? (the
@@ -344,8 +381,7 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
   **Answered (S-DS):** No. Kaggle CLI 2.2.4 `datasets` subcommands: list, files, download,
   create, version, init, metadata, status, delete, topics — no access-management command.
   Access changes are done in the web UI (checklist in the private actions file).
-- F8 Which stage partition of timm mobilevit_xxs to use for re-init (proposed: stem,
-  stages.0 … stages.4, final_conv = 7 units). Confirm module names in S05.
+- ~~F8~~ **Answered (S02):** mvit = stem, stages.0-4, final_conv (7 units); see D-032.
 
 ## G. v1 reference numbers (for gates; from project/results)
 

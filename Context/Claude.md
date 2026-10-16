@@ -146,9 +146,11 @@ Refs: S<session-id>[, X#, R##, B##]
 - **Kaggle CLI exception (any session).** A session may use the Kaggle CLI through the helper
   scripts in `_private/tools/`, and only for: (1) pushing/starting the runner notebooks that
   session built (or that the prompt names) from `project/revision/notebooks/`; (2) checking the run
-  status of notebooks it pushed; (3) downloading the outputs of those notebooks for INGEST. Credentials
-  are used for these purposes only: no dataset creation/versioning/sharing, no access changes, no
-  deleting, no other downloads, no other use. A notebook is pushed only after it passed
+  status of notebooks it pushed; (3) downloading the outputs of those notebooks for INGEST; (4) publishing the planned output datasets
+  (`tlcnn-weights`, `tlcnn-cache-*`, `tlcnn-out-*`, see DATASETS_REQUIRED.md) from verified, ingested
+  outputs, as private datasets, creating a new version when one exists. Credentials are used for these
+  purposes only: no sharing/collaborator or access changes (done by the human in the web UI), no
+  deleting, no other downloads, no publishing of anything not listed, no other use. A notebook is pushed only after it passed
   `check_selfcontained` and is marked "Self-contained ✔". Push metadata is generated into
   `_private/push/` (git-ignored), never tracked. S-PUSH (SESSIONS.md) is the stand-alone form.
 - Do not configure remotes, do not change branches the human is on without being asked.

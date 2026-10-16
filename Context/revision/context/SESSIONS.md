@@ -19,6 +19,9 @@ checklist. Paths are relative to `project/revision/` unless they start with `<re
 - **Every build session ends by pushing its notebooks** with the Kaggle CLI (CLAUDE.md §4.3, S-PUSH
   steps 1-4) once they are "Self-contained ✔", unless the prompt says "build only" or a prerequisite
   output is not yet available (then list them as blocked). Mark pushed notebooks `running` in PROGRESS.
+- **INGEST sessions also publish the notebook's planned output dataset** (the fragments named in
+  DATASETS_REQUIRED.md section 2) via the CLI after validation passes, using the metadata prepared in the
+  private upload folder; sharing stays with the human.
 - **Every INGEST session first fetches the output** of the notebook with the CLI (status must be
   complete; download into a fresh directory) unless the prompt gives a local path, then runs S09.
 
