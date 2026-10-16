@@ -35,6 +35,21 @@ META = {
                       'STL-10 style pool + AdaIN weights, C-style corruption caches',
              'accelerator': 'CPU (no GPU)', 'internet': True, 'hours': 4, 'pip': ['imagecorruptions', 'PyWavelets'],
              'publish': 'the output as a dataset whose name contains `tlcnn-cache-ext`'},
+    'R02a': {'title': 'X1 core grid, MobileNetV3-Small: seeds 0-6 trained (pretrained + scratch) with trajectories and epoch snapshots; phase0 seeds 42/123/2026 imported',
+             'accelerator': 'GPU T4 x1', 'internet': False, 'hours': 4.3,
+             'publish': 'the output as a dataset whose name contains `tlcnn-out-R02a`'},
+    'R02b': {'title': 'X1 core grid, ShuffleNetV2 x0.5: seeds 0-6 trained (pretrained + scratch) with trajectories and epoch snapshots; phase0 seeds 42/123/2026 imported',
+             'accelerator': 'GPU T4 x1', 'internet': False, 'hours': 4.3,
+             'publish': 'the output as a dataset whose name contains `tlcnn-out-R02b`'},
+    'R02c': {'title': 'X1 core grid, MobileViT-XXS: trained (pretrained + scratch) with trajectories and epoch snapshots (shard 1: seeds 0-3 + phase0 import; shard 2: seeds 4-6)',
+             'accelerator': 'GPU T4 x1', 'internet': False, 'hours': '2.6 (shard 1) / 1.9 (shard 2)',
+             'publish': 'the output as a dataset whose name contains `tlcnn-out-R02c-s1` (shard 1) or `tlcnn-out-R02c-s2` (shard 2)'},
+    'R07a': {'title': 'X7 long scratch runs (60 epochs), MobileNetV3-Small and ShuffleNetV2 x 3 seeds',
+             'accelerator': 'GPU T4 x1', 'internet': False, 'hours': 8.6,
+             'publish': 'the output as a dataset whose name contains `tlcnn-out-R07a`'},
+    'R07b': {'title': 'X7 long scratch runs (60 epochs), MobileViT-XXS x seeds 42, 123',
+             'accelerator': 'GPU T4 x1', 'internet': False, 'hours': 3.1,
+             'publish': 'the output as a dataset whose name contains `tlcnn-out-R07b`'},
 }
 
 
