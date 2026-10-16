@@ -10,3 +10,8 @@ dataset-metadata.json
 # note: generated notebooks under project/revision/notebooks/ ARE tracked (outputs cleared)
 *.npz
 !project/revision/results/merged/*.npz
+project/revision/dist/
+project/revision/results/raw/**/out/**/*.pt
+__pycache__/
+.pytest_cache/
+project/revision/work/
