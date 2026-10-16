@@ -187,6 +187,41 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
   that purpose only (CLAUDE.md 4.3). Build sessions push at the end, INGEST sessions fetch first.
   `git push` remains the human's job.
 
+- **D-025** Pinned third-party assets in the internet-on cache notebooks (R01a/R01b). Fetched at run time
+  and verified against sha256 constants embedded in `revcore/thirdparty.py`: the official CIFAR-10-C-bar code
+  (7 files at a fixed commit), CIFAR-10.1 v6 arrays (fixed commit), the AdaIN weights (release files).
+  `imagecorruptions` and `PyWavelets` are installed with `--no-deps`. `tools/check_selfcontained.py` allows the
+  one import of the fetched C-bar module (`transform_finder`) only when those pins are in the notebook's own
+  sources; its pip rule now also catches `'pip', 'install'` argument lists. The official C-bar script's `--seed`
+  flag is never used (it draws from the unseeded numpy global RNG), so the released arrays cannot be
+  reproduced bit for bit. R01a re-seeds numpy per image from sha256(`cbar|name|severity|index`) (deterministic,
+  independent of the worker count) and shims the numpy aliases the 2020 code needs (`np.int`, ... and an int64
+  default for `np.random.randint`, the Linux behaviour).
+- **D-026** x265 is encoded with `-x265-params keyint=1:log-level=error:no-info=1` (CONDITIONS says
+  `keyint=1`). Without `no-info=1` libx265 repeats its ~2.3 KB version/options SEI in every all-intra frame,
+  which would be 70-90 % of the bytes of a 32x32 frame and falsifies bpp. x264 / MJPEG are as specified.
+  Per-frame sizes of ffmpeg streams are read with `ffmpeg -c copy -f framecrc` (no ffprobe needed); they must
+  sum to the stream size and equal the frame count.
+- **D-027** Cache layout and statistics: `cache/<group>/<cond_id>.npz` + `.json` (JSON written last = complete),
+  `cache_meta.csv` and `findings.json` next to them; bpp = 8 x mean bytes / (H x W) at the *encoded* resolution
+  (headers included); PSNR vs the uint8 source at the encoded resolution (capped at 100 dB); SSIM averaged over
+  the first 1,000 images only (cost control); the 4:2:0 / 4:4:4 chroma subsampling is asserted from every JPEG
+  header; OpenCV conditions are decoded with OpenCV. Optional MJPEG levels (qscale 40/60/90/120) are built only if
+  the F2 probe finds each level >2 % lower in bpp than the previous (rule recorded in `findings.json`).
+- **D-028** Tiny-IN A/B split (X6b): every synset takes its deepest hypernym path; classes are clustered by the
+  hypernym at path index d; **d\* = the shallowest d with >= 20 clusters and |A|-|B| <= 10 % of the classes**
+  (the spec's "deepest level" is ambiguous; the shallowest such depth gives the strongest disjointness); whole
+  clusters go greedily (largest first) to the smaller side. A and B then share no ancestor deeper than index
+  d\*-1 (asserted and reported in `tin_split.json`).
+- **D-029** Food-disjoint: a Food-101 class is excluded if one of its WordNet noun synsets equals, is an
+  ancestor of or a descendant of an ImageNet-1k synset, or is on the conservative manual list (hot_dog, pizza,
+  hamburger, ice_cream, frozen_yogurt, guacamole, spaghetti_carbonara, breakfast_burrito, chocolate_mousse,
+  bread_pudding, french_toast); every exclusion and its reason is stored. On the 101 real class names this
+  excludes 11 and keeps 90 (36,000 train / 4,500 val / 22,500 test images). C-style geometry: GTSRB test images
+  go through Resize146 -> CenterCrop128 (the frozen eval geometry), Food-disjoint test images through
+  Resize256 -> CenterCrop224, then `imagecorruptions` with numpy re-seeded per image from sha256(`cstyle|set|
+  corruption|severity|index`); the clean subset is stored next to the corrupted PNGs.
+
 ## E. Session log (append below; newest last)
 
 <!-- template:
@@ -237,6 +272,23 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
   phase0 checkpoints attached) and was running at wrap-up; next: fetch its output, publish `weights/` as
   `tlcnn-weights`, INGEST R00 (P04). S02 must wait for the R00 gate.
 
+### 2026-10-16 — S01 — Cache builders R01a / R01b
+- Done: `revcore` codecs, cache, conditions (965 ids, all CONDITIONS profiles), thirdparty, adain, fractals,
+  loaders for every external dataset, `build_cache` job type with 11 builders; manifests `R01a.jsonl` (7 jobs)
+  and `R01b.jsonl` (7 jobs); both notebooks built, `check_selfcontained` PASS (sha `228623f60c6e...`); full
+  pytest green (disk filled once mid-run; the affected tests were re-run and passed). Both notebooks pushed
+  via the CLI at the end of the session (CPU, internet ON) and running.
+- Decisions: D-025 to D-029.
+- Surprises / numbers: (1) Pillow quality 1 and 2 give identical bitstreams (quantisation tables saturate), so the
+  44-level JPEG grid has a duplicated first point; (2) libx265 repeats a ~2.3 KB SEI per all-intra frame unless
+  `no-info=1` (D-026); (3) the official C-bar script never uses its seed and its code needs numpy < 1.24 aliases
+  (D-025); (4) C-bar generation costs ~0.23 s/image for `sparkles`, ~6.6 CPU-h in total, ~1.7 h with 4 workers;
+  (5) real Food-101 names give 11 excluded / 90 kept classes; a 200-class stand-in for Tiny-IN splits at d*=6
+  (35 clusters); (6) AdaIN weights load strictly and stylise correctly (checked on natural images);
+  (7) imagecorruptions / skimage `estimate_sigma` need PyWavelets (installed with `--no-deps` in R01b).
+- Blockers: none. R01a / R01b outputs must be fetched, published as `tlcnn-cache-c10` / `tlcnn-cache-ext` and
+  ingested (S09) before S02-S04 use the caches.
+
 ## F. Open questions (resolve and strike through)
 
 - F13 First real R00: does re-evaluating on a T4 reproduce `e0_baseline.csv` to 0.01 points? (the
@@ -246,6 +298,8 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
   also F7); copy it into section A after R00 is ingested.
 
 - F11 S00: `find_input` must support exclusion/alias lists (see DATASETS_REQUIRED N1).
+- F15 R01b: STL-10 public copy layout is unknown (binary release or class folders); the loader accepts both and
+  the preflight fails with a clear message otherwise. Check at the R01b run.
 - F12 R01b: confirm Tiny-IN-C public mirror == v1 upload (file count per corruption/severity)
   and GTSRB/Food-101 internal layouts before writing loaders.
 

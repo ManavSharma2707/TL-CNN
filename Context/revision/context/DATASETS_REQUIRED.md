@@ -60,3 +60,20 @@ dataset is result files only — not an input.
   Train/Val/Test) is therefore required as one extra small data input, fragment
   `imageclasslist` (kept free of the substring `exdark`), consumed by R01b/R03a/b/c for the
   X12 stratification.
+
+## 4. Notes for R01a / R01b (S01)
+
+- **N4 — internet and libraries.** R01a and R01b run with internet ON. R01a fetches, from pinned
+  commits and verified against sha256 constants embedded in the notebook: the official CIFAR-10-C-bar
+  corruption code, and CIFAR-10.1 v6. R01b fetches the AdaIN weights (release files, sha256-verified) and
+  installs two third-party libraries without dependencies (`imagecorruptions`, `PyWavelets`); the WordNet
+  corpus is downloaded by `nltk` inside the notebook. No code of ours is ever fetched.
+- **N5 — layouts the loaders expect** (checked by the preflight cell, which fails in under a minute and
+  lists what is missing): CIFAR-10 folder holding `cifar-10-batches-py`; Tiny-ImageNet folder holding
+  `wnids.txt`, `train/<wnid>/images/`, `val/images/` + `val/val_annotations.txt`; Food-101 folder holding
+  `meta/classes.txt`, `meta/train.txt`, `meta/test.txt` and `images/<class>/<id>.jpg`; GTSRB root holding
+  `Train.csv` and `Test.csv` (columns `ClassId`, `Path`); ExDark images in any sub-folder layout (matched by
+  file name against `imageclasslist.txt`); STL-10 as the binary release (`test_X.bin`, `test_y.bin`) or as
+  class folders under a `test*` folder.
+- **N6 — size.** R01a writes about 8 GB (bitstream caches, CIFAR-10-C-bar, fractals), R01b about 10 GB
+  (mostly the PNG folders of the C-style corruptions). Both are below the 18 GB output limit.
