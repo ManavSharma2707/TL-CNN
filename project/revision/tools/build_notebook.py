@@ -28,6 +28,13 @@ META = {
     'R00': {'title': 'Gate, environment capture, timing, determinism, library check, ImageNet weights export',
             'accelerator': 'GPU T4 x1', 'internet': True, 'hours': 1.5,
             'publish': 'the `weights/` folder of the output as a dataset whose name contains `tlcnn-weights`'},
+    'R01a': {'title': 'CIFAR-10 caches: JPEG / WebP / MJPEG / H.264 / H.265 bitstreams, CIFAR-10-C-bar, CIFAR-10.1, fractals',
+             'accelerator': 'CPU (no GPU)', 'internet': True, 'hours': 5, 'pip': [],
+             'publish': 'the output as a dataset whose name contains `tlcnn-cache-c10`'},
+    'R01b': {'title': 'External-dataset preparation: Tiny-IN A/B split, Food-disjoint, GTSRB index, ExDark sigma-hat, '
+                      'STL-10 style pool + AdaIN weights, C-style corruption caches',
+             'accelerator': 'CPU (no GPU)', 'internet': True, 'hours': 4, 'pip': ['imagecorruptions', 'PyWavelets'],
+             'publish': 'the output as a dataset whose name contains `tlcnn-cache-ext`'},
 }
 
 
@@ -45,7 +52,7 @@ def md_cell(src):
     return {'cell_type': 'markdown', 'metadata': {}, 'source': src.splitlines(keepends=True)}
 
 
-def build(manifest_path, shard=None, gpus=1, internet=None, accelerator=None, hours=None):
+def build(manifest_path, shard=None, gpus=1, internet=None, accelerator=None, hours=None, out_dir=None):
     from revcore import jobs as jobs_mod, preflight
 
     stem = os.path.splitext(os.path.basename(manifest_path))[0]
@@ -84,6 +91,14 @@ source, the job manifest and the source hash below; no code is imported from any
 (`summary.zip` has the small result files) for ingestion.
 """
     cells = [md_cell(header)]
+    pip_libs = meta.get('pip') or []
+    if pip_libs:
+        # third-party library only (no code of ours); --no-deps keeps the preinstalled numpy / opencv stack
+        cells.append(code_cell(
+            "import os, subprocess, sys\n"
+            "if os.environ.get('REVCORE_SMOKE') != '1':\n"
+            f"    for lib in {pip_libs!r}:\n"
+            "        subprocess.run([sys.executable, '-m', 'pip', 'install', '--quiet', '--no-deps', lib], check=True)\n"))
     cells.append(code_cell(
         "import os, sys, json, hashlib\n"
         f"SRC_ROOT = '{SRC_ROOT}'\n"
@@ -165,7 +180,7 @@ source, the job manifest and the source hash below; no code is imported from any
         suffix += '_s' + shard.split('/')[0]
     if gpus == 2:
         suffix += '_x2'
-    out = os.path.join(REV, 'notebooks', f'rev_{stem}{suffix}.ipynb')
+    out = os.path.join(out_dir or os.path.join(REV, 'notebooks'), f'rev_{stem}{suffix}.ipynb')
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(nb, f, indent=1, ensure_ascii=False)
@@ -181,6 +196,7 @@ if __name__ == '__main__':
     ap.add_argument('--internet', action='store_true', default=None)
     ap.add_argument('--accelerator')
     ap.add_argument('--hours')
+    ap.add_argument('--out-dir')
     a = ap.parse_args()
-    path, sha = build(a.manifest, a.shard, a.gpus, a.internet, a.accelerator, a.hours)
+    path, sha = build(a.manifest, a.shard, a.gpus, a.internet, a.accelerator, a.hours, a.out_dir)
     print(f'built {path}\nembedded revcore_sha {sha}')

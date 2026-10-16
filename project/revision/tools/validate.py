@@ -23,7 +23,8 @@ from revcore import jobs as jobs_mod  # noqa: E402
 RES = os.environ.get('REVCORE_RESULTS', os.path.join(REV, 'results'))
 
 # CSV columns that are legitimately empty / NaN
-NAN_OK = {'best_val_acc', 'max_abs_weight_diff_vs_repeat0', 'seed', 'best_epoch'}
+NAN_OK = {'best_val_acc', 'max_abs_weight_diff_vs_repeat0', 'seed', 'best_epoch',
+          'mean_bytes', 'median_bytes', 'mean_bpp', 'mean_psnr', 'mean_ssim'}   # cache_meta rows of non-codec caches
 
 
 def manifests_for(nb_id, explicit):
@@ -119,7 +120,124 @@ def r00(raw):
     return problems, info
 
 
-SPECIFIC = {'R00': r00}
+def _cache_rows(raw):
+    fs = glob.glob(os.path.join(raw, 'out', '*', 'cache_meta.csv'))
+    return pd.concat([pd.read_csv(f) for f in fs], ignore_index=True) if fs else pd.DataFrame()
+
+
+def _monotone(df, fam, res, direction, slack):
+    """bpp of one codec family at one resolution is monotone in its level (up = rises with level)."""
+    sub = df[(df.family == fam) & (df.resolution_encoded == res)].sort_values('level')
+    if len(sub) < 2:
+        return None
+    d = np.diff(sub.mean_bpp.values) / sub.mean_bpp.values[:-1]
+    return bool((d >= -slack).all()) if direction == 'up' else bool((d <= slack).all())
+
+
+def r01a(raw):
+    """R01a (cache builder): all registry conditions cached, F2/F3 recorded, bpp ordered."""
+    from revcore import conditions as C
+    problems, info = [], {}
+    rows = _cache_rows(raw)
+    if rows.empty:
+        return ['no cache_meta.csv found'], info
+    fnd = glob.glob(os.path.join(raw, 'out', '*', 'findings.json'))
+    if not fnd:
+        problems.append('findings.json (F2, F3) missing')
+        f2 = x265 = None
+    else:
+        j = json.load(open(fnd[0]))
+        f2, x265 = j['F2']['keeps_falling'], j['F3']['libx265_available']
+        info['F2'] = j['F2']
+        info['F3'] = j['F3']
+        info['ffmpeg_version'] = j['ffmpeg_version']
+    expected = {c.cond_id for c in C.cache_conditions('c10')
+                if not (c.optional and not f2) and not (c.family == 'x265' and x265 is False)}
+    expected.add('fractals_ifs128')
+    have = set(rows.cond_id)
+    missing = sorted(expected - have)
+    if missing:
+        problems.append(f'{len(missing)} cache conditions missing, e.g. {missing[:6]}')
+    info['conditions_cached'] = len(have)
+    codec = rows[rows.family.isin(['jpeg', 'mjpeg', 'webp', 'x264', 'x265'])]
+    if len(codec) and not (codec.n == 10000).all():
+        problems.append(f'codec caches with n != 10000: {codec[codec.n != 10000].cond_id.tolist()[:5]}')
+    jp = rows[(rows.family == 'jpeg')]
+    for res, lib_sub in ((128, 'jpeg_pil_420'), (32, 'jpeg_pil_420')):
+        sub = jp[(jp.resolution_encoded == res) & (jp.codec == lib_sub)].sort_values('level')
+        if len(sub) and not (np.diff(sub.mean_bpp.values) >= 0).all():
+            problems.append(f'JPEG bpp not non-decreasing in quality at {res} px')
+    for fam, direction in (('mjpeg', 'down'), ('webp', 'up'), ('x264', 'down'), ('x265', 'down')):
+        for res in (128, 32):
+            ok = _monotone(rows, fam, res, direction, 0.02)
+            if ok is False:
+                problems.append(f'{fam}{res}: bpp not monotone in level (tolerance 2%)')
+    key = {}
+    for cid in ('jpeg128_pil420_q005', 'jpeg128_pil420_q010', 'jpeg128_pil420_q050', 'mjpeg128_qv31', 'mjpeg128_qv02',
+                'webp128_q000', 'x264128_crf51', 'x265128_crf51'):
+        r = rows[rows.cond_id == cid]
+        if len(r):
+            key[cid] = {'bpp': round(float(r.mean_bpp.iloc[0]), 4), 'psnr': round(float(r.mean_psnr.iloc[0]), 2)}
+    info['operating_points'] = key
+    return problems, info
+
+
+def r01b(raw):
+    """R01b (external-dataset preparation): counts / disjointness / assets as specified in X6, X9e, X12."""
+    problems, info = [], {}
+    out = os.path.join(raw, 'out')
+
+    def load(name, loader):
+        fs = glob.glob(os.path.join(out, '*', name))
+        if not fs:
+            problems.append(f'{name} missing')
+            return None
+        return loader(fs[0])
+    sp = load('tin_split.json', lambda f: json.load(open(f)))
+    if sp:
+        info['tin_split'] = {'d_star': sp['d_star'], 'n_A': len(sp['A']), 'n_B': len(sp['B']),
+                             'max_shared_depth': sp['overlap_report']['max_shared_ancestor_depth']}
+        if sp['n_classes'] != 200 or abs(len(sp['A']) - len(sp['B'])) > 20 or set(sp['A']) & set(sp['B']):
+            problems.append(f"tin_split: bad class counts {len(sp['A'])}/{len(sp['B'])} of {sp['n_classes']}")
+        if sp['overlap_report']['max_shared_ancestor_depth'] > sp['d_star'] - 1:
+            problems.append('tin_split: A and B share a hypernym below d*')
+    fc = load('food_disjoint_classes.json', lambda f: json.load(open(f)))
+    if fc:
+        info['food'] = {'kept': fc['n_kept'], 'excluded': fc['n_excluded'], 'splits': fc['split_sizes']}
+        if fc['n_kept'] + fc['n_excluded'] != 101:
+            problems.append('food: kept + excluded != 101')
+        if not {'hot_dog', 'pizza', 'ice_cream', 'guacamole'} <= set(fc['excluded']):
+            problems.append('food: known ImageNet-overlapping classes are not excluded')
+        exp = {'train': 400 * fc['n_kept'], 'val': 50 * fc['n_kept'], 'test': 250 * fc['n_kept']}
+        if fc['split_sizes'] != exp:
+            problems.append(f"food: split sizes {fc['split_sizes']} != {exp}")
+    gi = load('gtsrb_index.csv', pd.read_csv)
+    if gi is not None:
+        vc = gi.split.value_counts().to_dict()
+        info['gtsrb'] = vc
+        if vc.get('test') != 12630 or vc.get('train', 0) + vc.get('val', 0) != 39209 or gi.label.nunique() != 43:
+            problems.append(f'gtsrb: unexpected sizes {vc} / classes {gi.label.nunique()}')
+    ex = load('exdark4_index.csv', pd.read_csv)
+    if ex is not None:
+        info['exdark'] = {'n': len(ex), 'counts': ex.class_name.value_counts().to_dict(),
+                          'sigma_hat_median': round(float(ex.sigma_hat.median()), 5)}
+        if len(ex) != 2853 or ex.sigma_hat.isna().any() or (ex.sigma_hat <= 0).any():
+            problems.append(f'exdark: n={len(ex)} or invalid sigma_hat')
+    ad = load('adain_manifest.json', lambda f: json.load(open(f)))
+    if ad is not None:
+        info['adain'] = ad
+        if not ad.get('check_ok'):
+            problems.append('adain: sanity check not ok')
+    rows = _cache_rows(raw)
+    for p in ('gt', 'fd'):
+        n = int(rows.cond_id.str.startswith(f'{p}cstyle_').sum()) if len(rows) else 0
+        info[f'{p}cstyle_conditions'] = n
+        if n != 75:
+            problems.append(f'{p}cstyle: {n} conditions cached, expected 75')
+    return problems, info
+
+
+SPECIFIC = {'R00': r00, 'R01a': r01a, 'R01b': r01b}
 
 
 def main(argv):

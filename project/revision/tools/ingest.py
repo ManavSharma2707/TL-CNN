@@ -21,7 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REV = os.path.dirname(HERE)
 RES = os.environ.get('REVCORE_RESULTS', os.path.join(REV, 'results'))
 BIG = 5 * 1024 * 1024
-SKIP_DIRS = {'bank', 'ckpt', 'revcore_src', '__pycache__'}
+SKIP_DIRS = {'bank', 'ckpt', 'cache', 'third_party', 'revcore_src', '__pycache__'}   # caches stay on Kaggle (job dirs hold their metadata)
 
 
 def find_root(path):

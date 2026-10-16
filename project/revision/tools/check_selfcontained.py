@@ -30,8 +30,12 @@ sys.path.insert(0, HERE)
 from bundle_sha import bundle_sha  # noqa: E402
 
 THIRD_PARTY = {'torch', 'torchvision', 'timm', 'numpy', 'pandas', 'scipy', 'sklearn', 'statsmodels',
-               'skimage', 'cv2', 'nltk', 'PIL', 'matplotlib', 'tqdm'}
+               'skimage', 'cv2', 'nltk', 'PIL', 'matplotlib', 'tqdm', 'imagecorruptions'}
 PIP_ALLOWED_IN = ('R01a', 'R01b')
+# Third-party reference code fetched at run time by R01a from a pinned commit and verified against
+# sha256 constants embedded in revcore/thirdparty.py (D-025). Allowed as an import only when those
+# pins are present in the notebook's own sources.
+PINNED_FETCHED = {'transform_finder': 'CBAR_COMMIT = '}
 FORBIDDEN_RE = [
     (re.compile(r'git\s+clone'), 'git clone'),
     (re.compile(r'/kaggle/input/[^\'"\s]*revcore', re.I), 'revcore code-dataset path'),
@@ -39,6 +43,8 @@ FORBIDDEN_RE = [
     (re.compile(r'K' r'GAT_|api[_-]?key|access[_-]?token|\bpassword\b', re.I), 'credential-like token'),
     (re.compile(r'kaggle\.json|KAGGLE_(USERNAME|KEY|API)', re.I), 'kaggle credential reference'),
 ]
+
+PIP_RE = re.compile(r"pip\s+install|['\"]pip['\"]\s*,\s*['\"]install['\"]")
 
 results = []
 
@@ -84,6 +90,8 @@ def check_b(raw, nb_name):
     mods = module_cells(raw)
     bad = []
     allowed = stdlib_names() | THIRD_PARTY | {'revcore'}
+    pinned_src = ''.join(mods.values())
+    allowed |= {m for m, pin in PINNED_FETCHED.items() if pin in pinned_src and 'CBAR_FILES = {' in pinned_src}
     for c in raw['cells']:
         if c['cell_type'] != 'code':
             continue
@@ -106,7 +114,7 @@ def check_b(raw, nb_name):
         for rx, what in FORBIDDEN_RE:
             if rx.search(s):
                 bad.append(what)
-        if 'pip install' in s and not any(k in nb_name for k in PIP_ALLOWED_IN):
+        if PIP_RE.search(s) and not any(k in nb_name for k in PIP_ALLOWED_IN):
             bad.append('pip install outside R01a/R01b')
         for m in re.finditer(r'sys\.path\.(insert|append)\(([^)]*)\)', s):
             if 'SRC_ROOT' not in m.group(2) and not s.startswith('%%writefile'):

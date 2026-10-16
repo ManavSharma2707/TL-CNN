@@ -15,14 +15,16 @@ sys.path.insert(0, REV)
 import check_selfcontained as cs  # noqa: E402
 from smoke_env import make_smoke_env  # noqa: E402
 
-NB = os.path.join(REV, 'notebooks', 'rev_R00.ipynb')
 
 
 @pytest.fixture(scope='module')
-def nb():
+def nb(tmp_path_factory):
+    # built into a temp dir: the committed notebooks are the ones that were pushed and must not change
+    out = tmp_path_factory.mktemp('nb')
     subprocess.run([sys.executable, os.path.join(TOOLS, 'build_notebook.py'),
-                    os.path.join(REV, 'jobs', 'R00.jsonl'), '--internet'], check=True, capture_output=True)
-    return json.load(open(NB, encoding='utf-8'))
+                    os.path.join(REV, 'jobs', 'R00.jsonl'), '--internet', '--out-dir', str(out)],
+                   check=True, capture_output=True)
+    return json.load(open(out / 'rev_R00.ipynb', encoding='utf-8'))
 
 
 def _fresh():
@@ -95,3 +97,23 @@ def test_ingest_and_validate_smoke_output(tmp_path):
                        capture_output=True, text=True)
     assert p.returncode == 1                                   # smoke is a partial, failing-gate run
     assert 'missing jobs' in p.stdout and 'GATE FAIL' in p.stdout
+
+
+@pytest.mark.parametrize('name,pip', [('R01a', False), ('R01b', True)])
+def test_r01_notebooks_build_and_pass_static_rules(tmp_path, name, pip):
+    subprocess.run([sys.executable, os.path.join(TOOLS, 'build_notebook.py'),
+                    os.path.join(REV, 'jobs', f'{name}.jsonl'), '--out-dir', str(tmp_path)],
+                   check=True, capture_output=True)
+    raw = json.load(open(tmp_path / f'rev_{name}.ipynb', encoding='utf-8'))
+    _fresh()
+    mods = cs.check_b(raw, f'rev_{name}.ipynb')
+    cs.check_d(raw, mods)
+    assert all(cs.results), cs.results
+    code = ''.join(''.join(c['source']) for c in raw['cells'] if c['cell_type'] == 'code')
+    head = ''.join(raw['cells'][0]['source'])
+    assert ('pip' in code and "'--no-deps'" in code) == pip
+    assert 'CPU (no GPU)' in head and '**ON**' in head and 'tlcnn-cache-' in head
+    # the same notebook may not use pip when it is called R00 (rule is name based)
+    _fresh()
+    cs.check_b(raw, 'rev_R00.ipynb')
+    assert cs.results == [not pip]

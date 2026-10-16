@@ -1,6 +1,7 @@
 """Job specs: validation (unknown keys are an error), manifest I/O and model ids.
 
 Job types defined in S00: gate_eval, gate_train, timing, import_check, weights_export.
+S01 adds build_cache (R01a / R01b).
 Later sessions add their types here and in jobtypes.py (ARCHITECTURE section 3).
 """
 import json
@@ -16,7 +17,11 @@ SCHEMA = {
                {'img_size', 'synthetic', 'src_size', 'num_classes', 'n_images'}),
     'import_check': ({'libs'}, {'encoders'}),
     'weights_export': ({'archs'}, set()),
+    'build_cache': ({'cache'}, {'subset'}),
 }
+
+CACHE_KINDS = {'c10_jpeg', 'c10_codecs', 'c10_cbar', 'c101', 'fractals',
+               'ext_tin_split', 'ext_food', 'ext_gtsrb', 'ext_exdark', 'ext_style', 'ext_cstyle'}
 
 
 class JobSpecError(ValueError):
@@ -35,6 +40,8 @@ def validate_job(job):
     missing = ({'job_id', 'type'} | req) - set(job)
     if missing:
         raise JobSpecError(f"job {job.get('job_id')!r} ({t}): missing keys {sorted(missing)}")
+    if t == 'build_cache' and job['cache'] not in CACHE_KINDS:
+        raise JobSpecError(f"job {job.get('job_id')!r}: unknown cache {job['cache']!r}")
     return job
 
 

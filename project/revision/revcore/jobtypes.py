@@ -324,10 +324,18 @@ def weights_export(spec, ctx):
         [_write_csv(ctx, 'weights_check.csv', checks), 'weights_manifest.json']
 
 
+def build_cache(spec, ctx):
+    """Dispatch a build_cache job to its builder (R01a: cachebuild, R01b: extbuild)."""
+    from . import cachebuild, extbuild
+    table = {**cachebuild.HANDLERS, **extbuild.HANDLERS}
+    return table[spec['cache']](spec, ctx)
+
+
 HANDLERS = {
     'gate_eval': gate_eval,
     'gate_train': gate_train,
     'timing': timing,
     'import_check': import_check,
     'weights_export': weights_export,
+    'build_cache': build_cache,
 }

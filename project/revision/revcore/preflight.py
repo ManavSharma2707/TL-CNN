@@ -29,6 +29,58 @@ def _phase0(names):
     return resolve
 
 
+def _tin():
+    from .data import tin_layout
+    return tin_layout()
+
+
+def _food():
+    from .data import food101_layout
+    return food101_layout()[0]
+
+
+def _gtsrb():
+    from .data import gtsrb_tables
+    return gtsrb_tables()[0]
+
+
+def _exdark():
+    from .data import exdark_image_index
+    return f'{len(exdark_image_index())} images'
+
+
+def _imageclasslist():
+    from .data import _unique_dir
+    return _unique_dir(config.find_input('imageclasslist'), 'imageclasslist.txt', 'ExDark annotation list')
+
+
+def _stl10():
+    return config.find_input('stl10')
+
+
+def _cache_requirements(jobs):
+    """Data inputs of build_cache jobs (R01a / R01b)."""
+    reqs = []
+    caches = {j['cache'] for j in jobs if j['type'] == 'build_cache'}
+    subsets = {j.get('subset') for j in jobs if j['type'] == 'build_cache' and j['cache'] == 'ext_cstyle'}
+    if caches & {'c10_jpeg', 'c10_codecs', 'c10_cbar'}:
+        reqs.append(('cifar10 (folder name contains cifar-10 / cifar10, holds cifar-10-batches-py)', _cifar10,
+                     'public CIFAR-10 dataset'))
+    if 'ext_tin_split' in caches:
+        reqs.append(('tiny-imagenet (holds wnids.txt)', _tin, 'public Tiny-ImageNet dataset'))
+    if 'ext_food' in caches or 'food' in subsets:
+        reqs.append(('food-101 (holds meta/classes.txt and images/)', _food, 'public Food-101 dataset'))
+    if 'ext_gtsrb' in caches or 'gtsrb' in subsets:
+        reqs.append(('gtsrb (holds Train.csv, Test.csv)', _gtsrb, 'public GTSRB dataset'))
+    if 'ext_exdark' in caches:
+        reqs.append(('exdark images', _exdark, 'public ExDark dataset'))
+        reqs.append(('imageclasslist (holds imageclasslist.txt)', _imageclasslist,
+                     'small annotation dataset (official ExDark list)'))
+    if 'ext_style' in caches:
+        reqs.append(('stl10', _stl10, 'public STL-10 dataset'))
+    return reqs
+
+
 def requirements_for_jobs(jobs):
     """List of (name, resolver, producer) needed by a job list."""
     reqs = []
@@ -36,6 +88,7 @@ def requirements_for_jobs(jobs):
     if types & {'gate_eval', 'gate_train', 'timing'}:
         reqs.append(('cifar10 (folder name contains cifar-10 / cifar10, holds cifar-10-batches-py)',
                      _cifar10, 'public CIFAR-10 dataset'))
+    reqs += _cache_requirements(jobs)
     ck = sorted({j['ckpt_name'] for j in jobs if j['type'] == 'gate_eval'})
     if ck:
         reqs.append(('phase0 checkpoints base_*.pt', _phase0(ck),
