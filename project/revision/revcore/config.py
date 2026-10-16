@@ -38,6 +38,13 @@ CIFAR10C_CORRUPTIONS = [
 ]
 
 SMOKE = os.environ.get('REVCORE_SMOKE', '0') == '1'
+
+
+def allow_download():
+    """Network use (weights, third-party code, corpora) is permitted in real runs; in SMOKE
+    mode only when REVCORE_ALLOW_DOWNLOAD=1 (the self-containment check blocks the network)."""
+    return (not SMOKE) or os.environ.get('REVCORE_ALLOW_DOWNLOAD') == '1'
+
 TIME_BUDGET_H = float(os.environ.get('TIME_BUDGET_H', '8.0'))
 
 # In SMOKE mode the validation split shrinks with the synthetic dataset; the real value
@@ -78,6 +85,25 @@ def bank_dir():
 
 def weights_dir():
     return os.path.join(work_dir(), 'weights')
+
+
+def cache_dir(group):
+    """Where a cache-building notebook writes its output: <work>/cache/<group> (group is
+    `c10` for R01a, `ext` for R01b). The notebook output is later published as a dataset
+    whose folder name contains `tlcnn-cache-<group>`; consumers read it with
+    `find_cache(group)`."""
+    return os.path.join(work_dir(), 'cache', group)
+
+
+def find_cache(group, must_contain=None):
+    """Root of an attached cache dataset (`tlcnn-cache-<group>`): its `cache/<group>` folder
+    when the dataset holds a notebook output, else the dataset folder itself."""
+    base = find_input(f'tlcnn-cache-{group}')
+    nested = os.path.join(base, 'cache', group)
+    root = nested if os.path.isdir(nested) else base
+    if must_contain and not os.path.exists(os.path.join(root, must_contain)):
+        raise InputNotFound(f'{root} does not contain {must_contain}')
+    return root
 
 
 class InputNotFound(RuntimeError):

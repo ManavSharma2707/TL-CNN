@@ -140,3 +140,235 @@ class CIFAR10C(Dataset):
         if self.transform:
             img = self.transform(img)
         return img, int(self.labels[i])
+
+
+# ======================================================================================
+# S01 additions: raw-array readers for the cache builders and the external datasets.
+# These return plain numpy arrays / file tables (the eval transform is applied later);
+# every reader fails with a message that lists what it looked for (layouts differ between
+# the public copies of the datasets).
+# ======================================================================================
+IMG_EXT = ('.png', '.jpg', '.jpeg', '.ppm', '.bmp', '.webp')
+
+
+def _walk_find(root, filename, max_depth=6):
+    """Directories below `root` (inclusive) that contain a file called `filename`."""
+    hits = []
+    for r, dirs, files in os.walk(root):
+        if r[len(root):].count(os.sep) >= max_depth:
+            dirs[:] = []
+        if filename in files:
+            hits.append(r)
+    return sorted(hits)
+
+
+def _unique_dir(root, filename, what):
+    hits = _walk_find(root, filename)
+    if len(hits) != 1:
+        raise config.InputNotFound(f'{what}: expected exactly one folder containing {filename!r} under '
+                                   f'{root}, found {hits}')
+    return hits[0]
+
+
+def list_images(root, exts=IMG_EXT):
+    """Sorted paths of all image files below root (extension match is case-insensitive)."""
+    out = []
+    for r, _d, files in os.walk(root):
+        out += [os.path.join(r, f) for f in files if f.lower().endswith(tuple(exts))]
+    return sorted(out)
+
+
+def cifar10_test_arrays(root=None):
+    """CIFAR-10 test set as uint8 [10000,32,32,3] + labels (torchvision's own arrays)."""
+    ds = CIFAR10(root=root or cifar10_root(), train=False, download=False)
+    return np.asarray(ds.data), np.asarray(ds.targets, dtype=np.int64)
+
+
+def load_cifar101(directory):
+    """CIFAR-10.1 v6 (data + labels npy) -> uint8 [2000,32,32,3], int64 labels."""
+    d = _unique_dir(directory, 'cifar10.1_v6_data.npy', 'CIFAR-10.1')
+    x = np.load(os.path.join(d, 'cifar10.1_v6_data.npy'))
+    y = np.load(os.path.join(d, 'cifar10.1_v6_labels.npy')).astype(np.int64)
+    if x.shape != (2000, 32, 32, 3) or y.shape != (2000,):
+        raise ValueError(f'unexpected CIFAR-10.1 shapes {x.shape} {y.shape}')
+    return x, y
+
+
+def load_cifar100_test(root=None):
+    """CIFAR-100 test images (uint8 [10000,32,32,3]) and fine labels; labels are only used
+    for bookkeeping (CIFAR-100 is an OOD set)."""
+    root = root or config.find_input('cifar-100', aliases=('cifar100',))
+    d = _unique_dir(root, 'test', 'CIFAR-100')
+    with open(os.path.join(d, 'test'), 'rb') as f:
+        b = pickle.load(f, encoding='latin1')
+    x = np.asarray(b['data']).reshape(-1, 3, 32, 32).transpose(0, 2, 3, 1)
+    return np.ascontiguousarray(x), np.asarray(b['fine_labels'], dtype=np.int64)
+
+
+def load_svhn_test(root=None):
+    """SVHN test split (26,032 images) -> uint8 [N,32,32,3], labels 0-9."""
+    from scipy.io import loadmat
+    root = root or config.find_input('svhn')
+    d = _unique_dir(root, 'test_32x32.mat', 'SVHN')
+    m = loadmat(os.path.join(d, 'test_32x32.mat'))
+    x = np.ascontiguousarray(m['X'].transpose(3, 0, 1, 2))
+    y = m['y'].reshape(-1).astype(np.int64) % 10
+    return x, y
+
+
+def dtd_image_paths(root=None):
+    """All DTD images (5,640) sorted by path."""
+    root = root or config.find_input('dtd')
+    paths = list_images(root, exts=('.jpg', '.jpeg'))
+    if len(paths) != 5640:
+        raise ValueError(f'DTD: expected 5640 images under {root}, found {len(paths)}')
+    return paths
+
+
+EXDARK_CLASSES = ['Bicycle', 'Boat', 'Bottle', 'Bus', 'Car', 'Cat', 'Chair', 'Cup', 'Dog', 'Motorbike',
+                  'People', 'Table']
+EXDARK_LIGHT = ['Low', 'Ambient', 'Object', 'Single', 'Weak', 'Strong', 'Screen', 'Window', 'Shadow', 'Twilight']
+EXDARK_TO_CIFAR = {'Boat': 'ship', 'Car': 'automobile', 'Cat': 'cat', 'Dog': 'dog'}
+
+
+def read_imageclasslist(path):
+    """Official ExDark list (Name | Class | Light | In/Out | Train/Val/Test) -> DataFrame with
+    class / lighting names added."""
+    import pandas as pd
+    rows = []
+    with open(path, encoding='utf-8', errors='replace') as f:
+        for line in f:
+            parts = line.split()
+            if len(parts) < 5 or not parts[0].lower().endswith(IMG_EXT):
+                continue                               # header line or blank
+            rows.append((parts[0], int(parts[1]), int(parts[2]), int(parts[3]), int(parts[4])))
+    df = pd.DataFrame(rows, columns=['name', 'class_id', 'light_id', 'inout_id', 'split_id'])
+    df['class_name'] = [EXDARK_CLASSES[c - 1] for c in df.class_id]
+    df['light_name'] = [EXDARK_LIGHT[c - 1] for c in df.light_id]
+    df['inout'] = np.where(df.inout_id == 1, 'indoor', 'outdoor')
+    df['split'] = df.split_id.map({1: 'train', 2: 'val', 3: 'test'})
+    return df
+
+
+def exdark_image_index(root=None):
+    """lower-case file name -> path for every ExDark image (names are unique)."""
+    root = root or config.find_input('exdark')
+    idx = {}
+    for p in list_images(root):
+        k = os.path.basename(p).lower()
+        if k in idx:
+            raise ValueError(f'ExDark: duplicate file name {k} ({idx[k]} and {p})')
+        idx[k] = p
+    return idx
+
+
+STL10_CLASSES = ['airplane', 'bird', 'car', 'cat', 'deer', 'dog', 'horse', 'monkey', 'ship', 'truck']
+
+
+def stl10_test(root=None):
+    """STL-10 test images -> (uint8 [N,96,96,3], int labels 0-9 in STL class order, class names).
+    Supports the binary release (test_X.bin / test_y.bin) and class-folder image layouts
+    (a `test*` folder holding one sub-folder per class)."""
+    root = root or config.find_input('stl10')
+    bins = _walk_find(root, 'test_X.bin')
+    if bins:
+        d = bins[0]
+        x = np.fromfile(os.path.join(d, 'test_X.bin'), dtype=np.uint8).reshape(-1, 3, 96, 96).transpose(0, 3, 2, 1)
+        y = np.fromfile(os.path.join(d, 'test_y.bin'), dtype=np.uint8).astype(np.int64) - 1
+        return np.ascontiguousarray(x), y, list(STL10_CLASSES)
+    imgs, labels = [], []
+    for p in list_images(root):
+        parts = p[len(root):].replace('\\', '/').split('/')[:-1]
+        cls = parts[-1].lower() if parts else ''
+        if cls in STL10_CLASSES and any(q.lower().startswith('test') for q in parts[:-1]):
+            imgs.append(np.array(Image.open(p).convert('RGB').resize((96, 96))))
+            labels.append(STL10_CLASSES.index(cls))
+    if not imgs:
+        raise config.InputNotFound(f'STL-10: neither test_X.bin nor test*/<class>/ images found under {root}')
+    return np.stack(imgs), np.asarray(labels, dtype=np.int64), list(STL10_CLASSES)
+
+
+def tin_layout(root=None):
+    """Locate the Tiny-ImageNet-200 folder (the one holding wnids.txt)."""
+    root = root or config.find_input('tiny-imagenet', exclude=('tiny-imagenet-c',))
+    return _unique_dir(root, 'wnids.txt', 'Tiny-ImageNet')
+
+
+def tin_wnids(base):
+    return [l.strip() for l in open(os.path.join(base, 'wnids.txt')) if l.strip()]
+
+
+def tin_train_files(base, wnids=None):
+    """[(path, wnid)] of the train split (`train/<wnid>/images/*.JPEG`)."""
+    out = []
+    for w in (wnids or tin_wnids(base)):
+        d = os.path.join(base, 'train', w, 'images')
+        out += [(os.path.join(d, f), w) for f in sorted(os.listdir(d)) if f.lower().endswith(IMG_EXT)]
+    return out
+
+
+def tin_val_reorg(base):
+    """Tiny-IN `val` is one flat folder plus val_annotations.txt; returns [(path, wnid)] sorted by
+    file name (the official validation set serves as the Tiny-IN test set)."""
+    out = []
+    for line in open(os.path.join(base, 'val', 'val_annotations.txt')):
+        p = line.split()
+        if len(p) >= 2:
+            out.append((os.path.join(base, 'val', 'images', p[0]), p[1]))
+    return sorted(out)
+
+
+def tinc_index(root=None):
+    """Tiny-ImageNet-C file table: dict (corruption, severity) -> sorted image paths."""
+    root = root or config.find_input('tiny-imagenet-c')
+    idx = {}
+    for corr in sorted(os.listdir(root)):
+        cdir = os.path.join(root, corr)
+        if not os.path.isdir(cdir):
+            continue
+        for sev in sorted(os.listdir(cdir)):
+            if sev.isdigit():
+                idx[(corr, int(sev))] = list_images(os.path.join(cdir, sev))
+    return idx
+
+
+def gtsrb_tables(root=None):
+    """(root, train DataFrame, test DataFrame) from Train.csv / Test.csv; columns ClassId and
+    Path (relative to root)."""
+    import pandas as pd
+    root = root or config.find_input('gtsrb', must_contain='Train.csv')
+    tr, te = pd.read_csv(os.path.join(root, 'Train.csv')), pd.read_csv(os.path.join(root, 'Test.csv'))
+    for name, df in (('Train.csv', tr), ('Test.csv', te)):
+        if not {'ClassId', 'Path'} <= set(df.columns):
+            raise ValueError(f'GTSRB {name}: columns {list(df.columns)} lack ClassId/Path')
+    return root, tr, te
+
+
+def food101_layout(root=None):
+    """(images_dir, meta_dir) of Food-101."""
+    root = root or config.find_input('food-101', aliases=('food101',))
+    meta = _unique_dir(root, 'classes.txt', 'Food-101')
+    images = os.path.join(os.path.dirname(meta), 'images')
+    if not os.path.isdir(images):
+        raise config.InputNotFound(f'Food-101: no images/ folder next to {meta}')
+    return images, meta
+
+
+def stratified_subset(labels, n, seed):
+    """Sorted indices of an n-image subset with class counts proportional to the class
+    frequencies (largest-remainder rounding); the choice within a class is a keyed random
+    draw (`deterministic_rng('subset', class, seed)`), so the subset is reproducible."""
+    from .seeding import deterministic_rng
+    labels = np.asarray(labels)
+    classes, counts = np.unique(labels, return_counts=True)
+    n = min(n, len(labels))
+    exact = counts * n / counts.sum()
+    take = np.floor(exact).astype(int)
+    order = np.argsort(-(exact - take), kind='stable')
+    take[order[:n - take.sum()]] += 1
+    idx = []
+    for c, k in zip(classes, take):
+        members = np.flatnonzero(labels == c)
+        pick = deterministic_rng('subset', int(c), int(seed)).permutation(len(members))[:k]
+        idx.extend(members[pick].tolist())
+    return np.asarray(sorted(idx), dtype=np.int64)
