@@ -197,6 +197,16 @@ same kernel with its previous output attached (it resumes), INGEST.
 
 ---
 
+### P-PUSH — upload built notebooks with the Kaggle CLI (instead of uploading by hand)
+```
+Session S-PUSH. Read project/revision/context/CLAUDE.md and follow it; do S-PUSH from SESSIONS.md
+exactly. Notebooks: rev_R00.ipynb. Upload and start.
+```
+Claude uses the CLI helpers only to upload/start those notebooks and does nothing else with the
+credentials. **You do next:** attach/verify inputs if it reports any blocked, then INGEST when finished.
+
+---
+
 ## Quick reference — which prompt unlocks which notebook
 
 | Prompt | Builds (all self-contained) | Launch when |

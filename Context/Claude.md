@@ -139,9 +139,14 @@ Refs: S<session-id>[, X#, R##, B##]
   other trailers or sign-offs. Never put the words "claude", "AI-generated" or
   emoji in the summary line.
 
-### 4.3 Never push
+### 4.3 Never push (git)
 - **Do not run `git push`** (or `git push --force`, `gh pr create`, `gh repo …`,
-  or anything that publishes). Pushing is the human's job.
+  or anything that publishes code). Pushing to git is the human's job.
+- **Single exception: session S-PUSH** (SESSIONS.md). Only when the prompt names S-PUSH may the
+  Kaggle CLI be used, and only to upload/start the already-built runner notebooks from
+  `project/revision/notebooks/` through the helper scripts in `_private/tools/`. Credentials are
+  used for that purpose only: no dataset creation, no access changes, no deleting, no reading other
+  data, no other use. Push metadata is generated into `_private/push/` (git-ignored), never tracked.
 - Do not configure remotes, do not change branches the human is on without being asked.
   Work on the current branch; if the current branch is `main`/`master`, create and switch
   to `revision/<session-id>-<short-topic>` before the first commit and tell the human.

@@ -20,7 +20,7 @@ checklist. Paths are relative to `project/revision/` unless they start with `<re
 Index: S-DS dataset audit (first) · S00 bootstrap · S01 caches · S02 training engine · S03 bank engine + budget ·
 S04 generalisation · S05 layer-wise · S06 augmentation · S07 data-eff + prevention ·
 S08 frequency/shape/repr · S09 INGEST (template) · S10 A01 · S11 A02 · S12 A03 ·
-S13 A04 · S14 A05 · S15 audit + reproducibility · S-FIX · S-STATUS.
+S13 A04 · S14 A05 · S15 audit + reproducibility · S-FIX · S-PUSH · S-STATUS.
 
 ---
 
@@ -538,6 +538,34 @@ X8, X9, X16.
 4. Release bundle manifest `release/MANIFEST.md` listing what goes to GitHub vs Zenodo
    (CSVs, bank archives, checkpoints) with sizes and sha256.
 5. Final PROGRESS/MEMORY/REVIEWER_MAP update; commit.
+
+---
+
+## S-PUSH — upload built notebooks with the Kaggle CLI (template)
+
+**Goal.** Put the already-built runner notebooks on Kaggle and start them. Nothing else.
+
+**Input from prompt:** the notebook file name(s), e.g. `rev_R00.ipynb`; optionally "start" (run) or "upload only".
+
+**Rules.** Use only the helper scripts in `_private/tools/` (credentials stay in `_private/creds/`,
+never printed). Allowed CLI actions: push/upload the named notebook(s) and check their run status.
+Forbidden: creating or changing datasets, changing sharing/access, deleting anything, downloading
+data, any other use of the credentials. Never modify notebooks (rebuild them via a build session instead).
+
+**Steps.**
+1. Confirm each named notebook exists under `project/revision/notebooks/` and that `PROGRESS.md` shows
+   "Self-contained ✔" and that its embedded sha equals `python tools/bundle_sha.py`; otherwise STOP.
+2. Read the notebook header for accelerator, internet setting and required data inputs; generate the
+   push metadata into `_private/push/<notebook>/` (git-ignored) with those settings and the inputs attached
+   by dataset reference as listed in the private notes.
+3. Push with the helper; report the resulting status. Do not wait for completion unless asked.
+4. Update `PROGRESS.md` notebook row (status `running`, date, neutral notes) and add a MEMORY §E line.
+   Commit (`docs(context): ...`); no Kaggle identifiers in tracked text; run `_private/tools/hygiene.sh`.
+
+**Exit checklist.** each named notebook pushed or reported blocked (with reason) · no other CLI
+action taken · hygiene clean · PROGRESS updated · nothing pushed to git.
+
+**Human next.** Watch the run; when finished, download the output and run the INGEST prompt.
 
 ---
 
