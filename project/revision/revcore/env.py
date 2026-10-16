@@ -25,7 +25,7 @@ def compute_sha(pkg_dir=None):
                 entries.append((rel, full))
     h = hashlib.sha256()
     for rel, full in sorted(entries):
-        data = open(full, 'rb').read().replace(b'\r\n', b'\n')
+        data = open(full, 'rb').read().replace(b'\r\n', b'\n').rstrip(b'\n') + b'\n'
         h.update(rel.encode('utf-8') + b'\0' + data + b'\0')
     return h.hexdigest()
 

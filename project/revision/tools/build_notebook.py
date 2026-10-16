@@ -1,0 +1,186 @@
+"""Generate a self-contained runner notebook from a job manifest (CLAUDE.md section 3).
+
+usage: python tools/build_notebook.py jobs/R00.jsonl [--shard i/n] [--gpus 2] [--internet]
+                                      [--accelerator "GPU T4 x1"] [--hours 1.5]
+
+The notebook embeds every revcore module (one `%%writefile` cell per module), the job
+manifest, and the sha256 of the embedded sources, which it re-verifies when it runs.
+Nothing is imported from outside the notebook; only data is attached as input. Outputs are
+cleared and the notebook contains no account / dataset-owner identifiers.
+"""
+import argparse
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REV = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+sys.path.insert(0, REV)
+
+from bundle_sha import bundle_sha  # noqa: E402
+
+SRC_ROOT = '/kaggle/working/revcore_src'
+WORK = '/kaggle/working'
+
+# Notebook-level metadata shown in the header (neutral text only).
+META = {
+    'R00': {'title': 'Gate, environment capture, timing, determinism, library check, ImageNet weights export',
+            'accelerator': 'GPU T4 x1', 'internet': True, 'hours': 1.5,
+            'publish': 'the `weights/` folder of the output as a dataset whose name contains `tlcnn-weights`'},
+}
+
+
+def module_files():
+    d = os.path.join(REV, 'revcore')
+    return sorted(f for f in os.listdir(d) if f.endswith('.py'))
+
+
+def code_cell(src):
+    return {'cell_type': 'code', 'execution_count': None, 'metadata': {}, 'outputs': [],
+            'source': src.splitlines(keepends=True)}
+
+
+def md_cell(src):
+    return {'cell_type': 'markdown', 'metadata': {}, 'source': src.splitlines(keepends=True)}
+
+
+def build(manifest_path, shard=None, gpus=1, internet=None, accelerator=None, hours=None):
+    from revcore import jobs as jobs_mod, preflight
+
+    stem = os.path.splitext(os.path.basename(manifest_path))[0]
+    nb_id = stem.split('_')[0]
+    meta = META.get(nb_id, {})
+    internet = meta.get('internet', False) if internet is None else internet
+    accelerator = accelerator or meta.get('accelerator', 'GPU T4 x1')
+    hours = hours or meta.get('hours', '?')
+    job_list = jobs_mod.load_manifest(manifest_path)
+    if shard:
+        i, n = (int(v) for v in shard.split('/'))
+        job_list = [j for k, j in enumerate(job_list) if k % n == i - 1]
+    manifest_text = jobs_mod.dump_manifest(job_list)
+    sha = bundle_sha(os.path.join(REV, 'revcore'))
+
+    reqs = preflight.requirements_for_jobs(job_list)
+    req_lines = '\n'.join(f'- {name} -- {producer}' for name, _r, producer in reqs) or '- (none)'
+    header = f"""# {nb_id}{'' if not shard else ' (shard ' + shard + ')'} -- {meta.get('title', stem)}
+
+Self-contained runner notebook generated from `jobs/{os.path.basename(manifest_path)}`.
+**Do not edit** -- regenerate with `tools/build_notebook.py`. It embeds the complete `revcore`
+source, the job manifest and the source hash below; no code is imported from anywhere else.
+
+| | |
+|---|---|
+| jobs in this notebook | {len(job_list)} |
+| accelerator | {accelerator}{' (two lanes, one per GPU)' if gpus == 2 else ''} |
+| internet | {'**ON**' if internet else 'off'} |
+| expected runtime | ~{hours} h (time guard: no new job after 8 h, resumable) |
+| embedded revcore_sha | `{sha}` |
+
+**Required data inputs** (attached as input data; located by folder-name fragment):
+{req_lines}
+
+**After the run:** {('publish ' + meta['publish'] + '. ') if meta.get('publish') else ''}Download the output
+(`summary.zip` has the small result files) for ingestion.
+"""
+    cells = [md_cell(header)]
+    cells.append(code_cell(
+        "import os, sys, json, hashlib\n"
+        f"SRC_ROOT = '{SRC_ROOT}'\n"
+        f"WORK = '{WORK}'\n"
+        "os.makedirs(SRC_ROOT + '/revcore', exist_ok=True)\n"
+        "os.makedirs(WORK, exist_ok=True)\n"
+        "os.environ.setdefault('REVCORE_WORK', WORK)\n"
+        "print('writing embedded revcore sources to', SRC_ROOT)\n"))
+    for fn in module_files():
+        text = open(os.path.join(REV, 'revcore', fn), encoding='utf-8').read().replace('\r\n', '\n')
+        text = text.rstrip('\n') + '\n'
+        cells.append(code_cell(f'%%writefile {SRC_ROOT}/revcore/{fn}\n{text}'))
+    cells.append(code_cell(
+        f"EMBEDDED_SHA = '{sha}'\n"
+        "sys.path.insert(0, SRC_ROOT)\n"
+        "import revcore.env as _env\n"
+        "assert os.path.abspath(_env.__file__).startswith(os.path.abspath(SRC_ROOT)), "
+        "('revcore imported from outside the notebook', _env.__file__)\n"
+        "_sha = _env.revcore_sha()\n"
+        "print('revcore_sha (recomputed over the written files):', _sha)\n"
+        "assert _sha == EMBEDDED_SHA, 'embedded sources were truncated or edited: sha mismatch'\n"))
+    cells.append(code_cell(f"%%writefile {WORK}/manifest.jsonl\n{manifest_text}"))
+    setup = ["import os", f"os.chdir(WORK)"]
+    if internet:
+        setup.append("if os.environ.get('REVCORE_SMOKE') != '1':   # internet-on notebook: library weight download permitted\n"
+                     "    os.environ['REVCORE_ALLOW_DOWNLOAD'] = '1'")
+    setup += ["from revcore import env, config, jobs, preflight, runner",
+              "env_info = env.write_env_json(os.path.join(config.work_dir(), 'env.json'))",
+              "print(json.dumps(env_info, indent=2, default=str))"]
+    cells.append(code_cell('\n'.join(setup) + '\n'))
+    cells.append(code_cell(
+        "MANIFEST = os.path.join(config.work_dir(), 'manifest.jsonl')\n"
+        "JOBS = jobs.load_manifest(MANIFEST)\n"
+        "preflight.check(preflight.requirements_for_jobs(JOBS))\n"))
+    shard_arg = repr(shard)
+    cells.append(code_cell(
+        "run_error = None\n"
+        "try:\n"
+        f"    result = runner.run(MANIFEST, shard={shard_arg}, gpus={gpus})\n"
+        "except runner.JobsFailed as e:\n"
+        "    run_error, result = e, None\n"
+        "    print('JOBS FAILED:', e)\n"))
+    cells.append(code_cell(
+        "import glob, shutil, zipfile\n"
+        "out = config.out_dir()\n"
+        "done = sorted(glob.glob(os.path.join(out, '*', 'done.json')))\n"
+        "failed = sorted(os.path.dirname(p) for p in glob.glob(os.path.join(out, '*', 'error.txt')))\n"
+        "print(f'done jobs: {len(done)} / {len(JOBS)}; failed: {len(failed)}')\n"
+        "total = sum(os.path.getsize(os.path.join(r, f)) for r, _d, fs in os.walk(config.work_dir()) for f in fs)\n"
+        "print(f'disk usage of working dir: {total/1e9:.2f} GB')\n"
+        "with zipfile.ZipFile(os.path.join(config.work_dir(), 'summary.zip'), 'w', zipfile.ZIP_DEFLATED) as z:\n"
+        "    for pat in ('out/*/*.csv', 'out/*/done.json', 'out/*/error.txt', 'out/*/*.json', 'summary/*.csv',\n"
+        "                'env.json', 'run_log*.txt', 'manifest.jsonl', 'weights/weights_manifest.json'):\n"
+        "        for p in glob.glob(os.path.join(config.work_dir(), pat)):\n"
+        "            z.write(p, os.path.relpath(p, config.work_dir()))\n"
+        "print('wrote summary.zip')\n"))
+    cells.append(code_cell(
+        "gate_failed = [os.path.basename(os.path.dirname(p)) for p in done\n"
+        "               if json.load(open(p)).get('summary', {}).get('gate_pass') is False]\n"
+        "if gate_failed:\n"
+        "    print('GATE FAILED:', gate_failed)\n"
+        "if run_error is not None:\n"
+        "    raise RuntimeError(f'failed jobs: {run_error}')\n"
+        "if config.SMOKE:\n"
+        "    print('SMOKE mode: gate results are not enforced (random stand-in weights)')\n"
+        "elif gate_failed:\n"
+        "    raise RuntimeError(f'gate failures: {gate_failed}')\n"
+        "print('ALL DONE')\n"))
+
+    nb = {'cells': cells,
+          'metadata': {'kernelspec': {'display_name': 'Python 3', 'language': 'python', 'name': 'python3'},
+                       'language_info': {'name': 'python'}},
+          'nbformat': 4, 'nbformat_minor': 5}
+    # nbformat 4.5 requires cell ids
+    for k, c in enumerate(nb['cells']):
+        c['id'] = f'cell{k:03d}'
+    suffix = ''
+    if shard:
+        suffix += '_s' + shard.split('/')[0]
+    if gpus == 2:
+        suffix += '_x2'
+    out = os.path.join(REV, 'notebooks', f'rev_{stem}{suffix}.ipynb')
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(nb, f, indent=1, ensure_ascii=False)
+        f.write('\n')
+    return out, sha
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument('manifest')
+    ap.add_argument('--shard')
+    ap.add_argument('--gpus', type=int, default=1, choices=(1, 2))
+    ap.add_argument('--internet', action='store_true', default=None)
+    ap.add_argument('--accelerator')
+    ap.add_argument('--hours')
+    a = ap.parse_args()
+    path, sha = build(a.manifest, a.shard, a.gpus, a.internet, a.accelerator, a.hours)
+    print(f'built {path}\nembedded revcore_sha {sha}')

@@ -1,0 +1,97 @@
+"""build_notebook / check_selfcontained negative checks, and ingest + validate on smoke output."""
+import json
+import os
+import subprocess
+import sys
+
+import pytest
+
+TESTS = os.path.dirname(os.path.abspath(__file__))
+REV = os.path.dirname(TESTS)
+TOOLS = os.path.join(REV, 'tools')
+sys.path.insert(0, TOOLS)
+sys.path.insert(0, REV)
+
+import check_selfcontained as cs  # noqa: E402
+from smoke_env import make_smoke_env  # noqa: E402
+
+NB = os.path.join(REV, 'notebooks', 'rev_R00.ipynb')
+
+
+@pytest.fixture(scope='module')
+def nb():
+    subprocess.run([sys.executable, os.path.join(TOOLS, 'build_notebook.py'),
+                    os.path.join(REV, 'jobs', 'R00.jsonl'), '--internet'], check=True, capture_output=True)
+    return json.load(open(NB, encoding='utf-8'))
+
+
+def _fresh():
+    cs.results.clear()
+
+
+def test_clean_notebook_passes_static_rules(nb):
+    _fresh()
+    mods = cs.check_b(nb, 'rev_R00.ipynb')
+    cs.check_d(nb, mods)
+    assert all(cs.results), cs.results
+    assert len(mods) >= 15
+
+
+def test_truncated_module_is_detected(nb):
+    _fresh()
+    bad = json.loads(json.dumps(nb))
+    tampered = False
+    for c in bad['cells']:
+        s = ''.join(c['source'])
+        if s.startswith('%%writefile') and s.split('\n', 1)[0].endswith('revcore/train.py'):
+            c['source'] = [s.replace('import torch\n', 'import torch\nTAMPER = 1\n', 1)]
+            tampered = True
+    assert tampered
+    mods = cs.check_b(bad, 'rev_R00.ipynb')
+    cs.check_d(bad, mods)
+    # constant still equals the repo sha, but the notebook's own module cells no longer hash to it
+    assert cs.results[-2:] == [True, False]
+
+
+@pytest.mark.parametrize('snippet', ['import requests', 'git clone https://x/y', 'import mylib',
+                                     "sys.path.insert(0, '/kaggle/input/code')"])
+def test_forbidden_content_is_detected(nb, snippet):
+    _fresh()
+    bad = json.loads(json.dumps(nb))
+    bad['cells'].append({'cell_type': 'code', 'metadata': {}, 'outputs': [], 'execution_count': None,
+                         'id': 'zz', 'source': [snippet]})
+    cs.check_b(bad, 'rev_R00.ipynb')
+    assert cs.results == [False]
+
+
+def test_pip_only_allowed_in_cache_notebooks(nb):
+    _fresh()
+    bad = json.loads(json.dumps(nb))
+    bad['cells'].append({'cell_type': 'code', 'metadata': {}, 'outputs': [], 'execution_count': None,
+                         'id': 'zz', 'source': ['import subprocess\nsubprocess.run(["pip install foo"])']})
+    cs.check_b(bad, 'rev_R00.ipynb')
+    assert cs.results == [False]
+    _fresh()
+    cs.check_b(bad, 'rev_R01a.ipynb')
+    assert cs.results == [True]
+
+
+def test_ingest_and_validate_smoke_output(tmp_path):
+    env = make_smoke_env(str(tmp_path))
+    e = dict(os.environ, **env, PYTHONPATH=REV)
+    code = f"from revcore import runner; runner.run({os.path.join(REV, 'jobs', 'R00.jsonl')!r})"
+    p = subprocess.run([sys.executable, '-c', code], env=e, cwd=str(tmp_path), capture_output=True, text=True)
+    assert p.returncode == 0, p.stderr[-2000:]
+    res = tmp_path / 'results'
+    e2 = dict(os.environ, REVCORE_RESULTS=str(res))
+    p = subprocess.run([sys.executable, os.path.join(TOOLS, 'ingest.py'), 'R00', env['REVCORE_WORK']],
+                       env=e2, capture_output=True, text=True)
+    assert p.returncode == 0, p.stdout + p.stderr
+    rep = json.load(open(res / 'raw' / 'R00' / 'ingest_report.json'))
+    assert len(rep['revcore_shas']) == 1 and rep['problems'] == []
+    assert (res / 'merged' / 'R00_gate.csv').exists() and (res / 'merged' / 'R00_timing.csv').exists()
+    assert not list((res / 'raw' / 'R00').rglob('*.pt'))
+    p = subprocess.run([sys.executable, os.path.join(TOOLS, 'validate.py'), 'R00'], env=e2,
+                       capture_output=True, text=True)
+    assert p.returncode == 1                                   # smoke is a partial, failing-gate run
+    assert 'missing jobs' in p.stdout and 'GATE FAIL' in p.stdout
