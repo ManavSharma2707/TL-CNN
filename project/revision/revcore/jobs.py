@@ -1,7 +1,7 @@
 """Job specs: validation (unknown keys are an error), manifest I/O and model ids.
 
 Job types defined in S00: gate_eval, gate_train, timing, import_check, weights_export.
-S01 adds build_cache (R01a / R01b).
+S01 adds build_cache (R01a / R01b). S02 adds train and import_ckpt (R02*, R07*).
 Later sessions add their types here and in jobtypes.py (ARCHITECTURE section 3).
 """
 import json
@@ -18,7 +18,14 @@ SCHEMA = {
     'import_check': ({'libs'}, {'encoders'}),
     'weights_export': ({'archs'}, set()),
     'build_cache': ({'cache'}, {'subset'}),
+    # S02: base-recipe CIFAR-10 training; later sessions widen the allowed values (see validate_job)
+    'train': ({'dataset', 'arch', 'regime', 'seed', 'epochs', 'img_size', 'aug', 'eval_profile'},
+              {'variant', 'log_traj', 'snapshots'}),
+    # S02: copy a v1 phase0 checkpoint pair (pre + scr) of one arch/seed into the revision registry
+    'import_ckpt': ({'arch', 'seed'}, set()),
 }
+
+ARCH_NAMES = {'mobilenetv3', 'shufflenetv2', 'mobilevit'}
 
 CACHE_KINDS = {'c10_jpeg', 'c10_codecs', 'c10_cbar', 'c101', 'fractals',
                'ext_tin_split', 'ext_food', 'ext_gtsrb', 'ext_exdark', 'ext_style', 'ext_cstyle'}
@@ -42,7 +49,42 @@ def validate_job(job):
         raise JobSpecError(f"job {job.get('job_id')!r} ({t}): missing keys {sorted(missing)}")
     if t == 'build_cache' and job['cache'] not in CACHE_KINDS:
         raise JobSpecError(f"job {job.get('job_id')!r}: unknown cache {job['cache']!r}")
+    if t == 'train':
+        _validate_train(job)
+    if t == 'import_ckpt':
+        if job['arch'] not in ARCH_NAMES or job['seed'] not in (42, 123, 2026):
+            raise JobSpecError(f"job {job.get('job_id')!r}: import_ckpt needs a long arch name and a "
+                               f"phase0 seed (42/123/2026), got {job['arch']!r}/{job['seed']!r}")
     return job
+
+
+def _validate_train(job):
+    jid = job.get('job_id')
+
+    def bad(msg):
+        raise JobSpecError(f'job {jid!r} (train): {msg}')
+    if job['dataset'] != 'c10':
+        bad(f"dataset {job['dataset']!r} is not implemented yet (only 'c10')")
+    if job['arch'] not in ARCH_NAMES:
+        bad(f"arch {job['arch']!r} must be one of {sorted(ARCH_NAMES)}")
+    if job['regime'] not in ('pre', 'scr'):
+        bad(f"regime {job['regime']!r} is not implemented yet (only 'pre' / 'scr')")
+    if job['aug'] != 'base':
+        bad(f"aug {job['aug']!r} is not implemented yet (only 'base')")
+    if job['img_size'] != 128:
+        bad('img_size must be 128 (frozen recipe)')
+    if job['eval_profile'] != 'traj':
+        bad("eval_profile must be 'traj' (the core / extended banks are separate bank jobs)")
+    if not isinstance(job['epochs'], int) or job['epochs'] < 1:
+        bad('epochs must be a positive integer')
+    variant = job.get('variant', 'base')
+    if (job['epochs'] != 12) == (variant == 'base'):
+        bad(f"epochs={job['epochs']} needs a named variant (e.g. 'long60'); 'base' means exactly 12 epochs")
+    snaps = job.get('snapshots', [])
+    if snaps and variant != 'base':
+        bad('snapshots are only defined for the base variant')
+    if any((not isinstance(e, int)) or e < 1 or e > job['epochs'] for e in snaps):
+        bad(f"snapshots {snaps} must be epochs within 1..{job['epochs']}")
 
 
 def load_manifest(path):

@@ -58,6 +58,18 @@ def _stl10():
     return config.find_input('stl10')
 
 
+def _weights(archs):
+    def resolve():
+        if config.SMOKE:
+            return 'SMOKE: random stand-in weights'
+        from .models import find_weights_file, weights_filename
+        missing = [weights_filename(a) for a in archs if not find_weights_file(a)]
+        if missing:
+            raise config.InputNotFound(f'missing {missing}')
+        return f'{len(archs)} files'
+    return resolve
+
+
 def _cache_requirements(jobs):
     """Data inputs of build_cache jobs (R01a / R01b)."""
     reqs = []
@@ -85,11 +97,18 @@ def requirements_for_jobs(jobs):
     """List of (name, resolver, producer) needed by a job list."""
     reqs = []
     types = {j['type'] for j in jobs}
-    if types & {'gate_eval', 'gate_train', 'timing'}:
+    if types & {'gate_eval', 'gate_train', 'timing', 'train', 'import_ckpt'}:
         reqs.append(('cifar10 (folder name contains cifar-10 / cifar10, holds cifar-10-batches-py)',
                      _cifar10, 'public CIFAR-10 dataset'))
     reqs += _cache_requirements(jobs)
-    ck = sorted({j['ckpt_name'] for j in jobs if j['type'] == 'gate_eval'})
+    pre_archs = sorted({j['arch'] for j in jobs if j['type'] == 'train' and j['regime'] == 'pre'})
+    if pre_archs:
+        reqs.append(('tlcnn-weights (holds imagenet__<arch>.pt)', _weights(pre_archs),
+                     'R00 output (weights/), published as a dataset'))
+    from .jobs import phase0_ckpt_name
+    ck = sorted({j['ckpt_name'] for j in jobs if j['type'] == 'gate_eval'} |
+                {phase0_ckpt_name(j['arch'], r, j['seed']) for j in jobs if j['type'] == 'import_ckpt'
+                 for r in ('pretrained', 'scratch')})
     if ck:
         reqs.append(('phase0 checkpoints base_*.pt', _phase0(ck),
                      'dataset published from the phase0 audit run (v1)'))

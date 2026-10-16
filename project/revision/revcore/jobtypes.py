@@ -339,3 +339,11 @@ HANDLERS = {
     'weights_export': weights_export,
     'build_cache': build_cache,
 }
+
+
+def _register_train_handlers():
+    from . import trainjobs
+    HANDLERS.update(trainjobs.HANDLERS)
+
+
+_register_train_handlers()

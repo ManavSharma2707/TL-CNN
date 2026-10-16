@@ -2,7 +2,8 @@
 best-val selection, per-epoch atomic checkpoint with RNG state, resume.
 
 New in revcore (defaults reproduce v1): `ckpt_dir`; `epoch_callback(epoch, model, row)`
-(logging only -- must never influence selection); `stop_check()` (True -> stop cleanly
+(logging only -- must never influence selection or touch the global RNG; it may return a dict
+of extra per-epoch values that is stored in the history / checkpoint); `stop_check()` (True -> stop cleanly
 after the current epoch by raising TimeBudgetExceeded; the checkpoint written for that
 epoch makes the job resumable).
 """
@@ -114,12 +115,16 @@ def train_model(model, train_loader, val_loader, run_name, epochs=EPOCHS, resume
         print(f'[{run_name}] epoch {epoch+1}/{epochs} ({time.time()-t0:.1f}s) | '
               f'train_loss {train_loss:.4f} acc {train_acc:.4f} | val_loss {val_loss:.4f} acc {val_acc:.4f}',
               flush=True)
+        if epoch_callback is not None:
+            # logging only. Whatever dict it returns is appended to the history (one value per
+            # epoch), so it is stored in the checkpoint below and survives a resume.
+            extra = epoch_callback(epoch, model, {'train_loss': train_loss, 'train_acc': train_acc,
+                                                  'val_acc': val_acc, 'is_best': best_epoch == epoch})
+            for k, v in (extra or {}).items():
+                history[k].append(v)
         cfg = {'epochs': epochs, '_steps_per_epoch': steps_per_epoch}
         save_checkpoint(path, model, optimizer, scheduler, scaler, epoch, best_val_acc,
                         dict(history), cfg, best_model_state=best_state)
-        if epoch_callback is not None:
-            epoch_callback(epoch, model, {'train_loss': train_loss, 'train_acc': train_acc,
-                                          'val_acc': val_acc, 'is_best': best_epoch == epoch})
         if stop_check is not None and epoch + 1 < epochs and stop_check():
             stopped_early = True
             break
