@@ -1,0 +1,98 @@
+# PROGRESS.md — status board
+
+Status vocabulary — sessions: `todo · doing · done · blocked`.
+Notebooks: `todo · built · running · finished · ingested+validated · ingested+issues · failed`.
+Always update the "Updated" column with the date and session ID.
+
+## 1. Claude sessions
+
+| Session | Purpose | Prereqs | Status | Updated | Output / notes |
+|---|---|---|---|---|---|
+| S-DS | Dataset audit, upload plan (private) | – | done | 2026-10-16 S-DS | tracked: DATASETS_REQUIRED.md (+ context pack docs); logistics in private notes only |
+| S00 | Bootstrap, v1 port, tests, R00 | S-DS (recommended) | todo | | |
+| S01 | Cache builders R01a/R01b | S00 | todo | | |
+| S02 | Training engine, R02a/b/c, R07a/b | S00, R00 gate | todo | | |
+| S03 | Bank engine, metrics, R03, budget gate | S01, S02, R00 ingested | todo | | |
+| S04 | Generalisation R04–R06 | S02, S03, R01b ingested | todo | | |
+| S05 | Layer-wise R08a/b/c | S02, S03 | todo | | |
+| S06 | Augmentation R09a/b | S02, S03, R01a ingested | todo | | |
+| S07 | Data-eff/probe/prevention R10, R11 | S02–S04 | todo | | |
+| S08 | Frequency/shape/repr R12a/b | S03, R01b ingested | todo | | |
+| S10 | A01 core stats + OOD | R03a/b/c ingested | todo | | |
+| S11 | A02 crossover, codecs, low-light | R03 ext ingested | todo | | |
+| S12 | A03 calibration + effective robustness | R03, R07 ingested | todo | | |
+| S13 | A04 generalisation, aug, prevention, data-eff | R04–R06, R09–R11 ingested | todo | | |
+| S14 | A05 layer-wise, frequency, shape, repr | R08, R12, R09b ingested | todo | | |
+| S15 | Audit + reproducibility + evidence | S10–S14 | todo | | |
+
+INGEST runs (S09) are logged in the notebook table below, not here.
+
+## 2. Kaggle notebooks
+
+Columns: Built = session that generated it · Self-contained ✔ = `check_selfcontained.py` passed (CLAUDE.md §3) ·
+Status per vocabulary above. Run logistics live only in the private notes.
+
+| Notebook | Shards | Blocks | Built (session) | Self-contained ✔ | Status | Jobs done / total | Validation | Updated | Notes |
+|---|---|---|---|---|---|---|---|---|---|
+| R00 | 1 | gate, env, timing, determinism |  |  | todo | 0 / 27 |  |  | gate must pass before any other GPU run |
+| R01a | 1 (CPU) | C10 caches, C̄, C10.1, fractals |  |  | todo | 0 / 6 |  |  |  |
+| R01b | 1 (CPU) | ext prep |  |  | todo | 0 / 8 |  |  |  |
+| R02a | 1 | X1 mnv3 |  |  | todo | 0 / 17 |  |  | 14 train + 3 import |
+| R02b | 1 | X1 shuf |  |  | todo | 0 / 17 |  |  |  |
+| R02c | 2 | X1 mvit |  |  | todo | 0 / 17 |  |  |  |
+| R03a | 1 | bank mnv3 core/ext/mcdrop |  |  | todo | 0 / 3 |  |  |  |
+| R03b | 1 | bank shuf |  |  | todo | 0 / 2 |  |  |  |
+| R03c | 2 | bank mvit |  |  | todo | 0 / 2 |  |  |  |
+| R04a | 1 | X6a GTSRB + Food mnv3/shuf |  |  | todo |  |  |  |  |
+| R04b | 1 | X6a Food mvit |  |  | todo |  |  |  |  |
+| R05a | 1 | X6b pretrain A + mnv3/shuf transfers |  |  | todo |  |  |  |  |
+| R05b | 1 | X6b mvit |  |  | todo |  |  |  |  |
+| R06a | 1 | X6c mnv3/shuf |  |  | todo |  |  |  |  |
+| R06b | 1 | X6c mvit part 1 |  |  | todo |  |  |  |  |
+| R06c | 1 | X6c mvit part 2 |  |  | todo |  |  |  |  |
+| R07a | 1 | X7 long scratch mnv3/shuf |  |  | todo | 0 / 6 |  |  |  |
+| R07b | 1 | X7 long scratch mvit + bank |  |  | todo | 0 / 3 |  |  |  |
+| R08a | 2 | X8a mnv3 ladders, X8b single-stage |  |  | todo | 0 / 59 |  |  |  |
+| R08b | 2 | X8a shuf/mvit, X8e |  |  | todo | 0 / 45 |  |  |  |
+| R08c | 1 | X8c stitch, X8d probes, X8f |  |  | todo |  |  |  | needs R02 outputs |
+| R09a | 4 | X10a |  |  | todo | 0 / 36 (+4 bank) |  |  |  |
+| R09b | 3 | X10b,c,e,f |  |  | todo | 0 / 48 (+3 bank) |  |  |  |
+| R10 | 3 | X13a, X13b |  |  | todo |  |  |  |  |
+| R11 | 2 | X14 |  |  | todo |  |  |  |  |
+| R12a | 2 | X9a heat maps |  |  | todo |  |  |  |  |
+| R12b | 1 | X9e, X16 |  |  | todo |  |  |  | needs R02 outputs |
+
+## 3. Experiment blocks
+
+| Block | Notebooks | Data complete | Analysis | Evidence |
+|---|---|---|---|---|
+| X1 | R02, R03 | ⬜ | A01 ⬜ | ⬜ |
+| X2 | – | – | A01 ⬜ | ⬜ |
+| X3 | R03 | ⬜ | A01 ⬜ | ⬜ |
+| X4 | R01a, R03 | ⬜ | A02 ⬜ | ⬜ |
+| X5 | R01a, R03 | ⬜ | A02 ⬜ | ⬜ |
+| X6 | R01b, R04–R06 | ⬜ | A04 ⬜ | ⬜ |
+| X7 | R02, R07 | ⬜ | A03 ⬜ | ⬜ |
+| X8 | R08a/b/c | ⬜ | A05 ⬜ | ⬜ |
+| X9 | R03, R09b, R12a/b | ⬜ | A05 ⬜ | ⬜ |
+| X10 | R09a/b | ⬜ | A04 ⬜ | ⬜ |
+| X11 | R03 | ⬜ | A03 ⬜ | ⬜ |
+| X12 | R01b, R03 | ⬜ | A02 ⬜ | ⬜ |
+| X13 | R10 | ⬜ | A04 ⬜ | ⬜ |
+| X14 | R11 | ⬜ | A04 ⬜ | ⬜ |
+| X15 | R00, all env.json | ⬜ | S15 ⬜ | ⬜ |
+| X16 | R12b, R03 | ⬜ | A05 ⬜ | ⬜ |
+
+## 4. Budget
+
+| Item | Value | Updated |
+|---|---|---|
+| Projected GPU-h (budget.csv) | 149 (provisional) | |
+| Measured epoch times (R00) | – | |
+| Reductions applied | none | |
+| GPU-h consumed so far | – (see private notes) | |
+
+## 5. Blockers / issues
+
+| Date | Item | Description | Owner | Resolved |
+|---|---|---|---|---|

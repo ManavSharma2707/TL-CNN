@@ -1,0 +1,181 @@
+# ARCHITECTURE.md — code, data flow and conventions for the revision
+
+## 1. Design in one picture
+
+```
+            v1 notebooks (core block cells 2–10)  ──port, bit-identical──►  revcore/  (python package)
+                                                                              │
+   revcore/ + jobs/Rxx*.jsonl ──build_notebook.py──► notebooks/rev_Rxx*.ipynb  (SELF-CONTAINED:
+        embeds every revcore module + the manifest + sha)  ──► Kaggle
+                                                                              │
+     Kaggle inputs = DATA ONLY (found by folder fragment):                    ▼
+       tlcnn-weights  (ImageNet state_dicts, from R00)    /kaggle/working/out/<job_id>/{done.json, metrics.csv, ...}
+       tlcnn-cache-c10 (R01a output)                      /kaggle/working/bank/<arch>/<cond_id>.npz
+       tlcnn-cache-ext (R01b output)                      /kaggle/working/ckpt/<model_id>.pt
+       phase0 checkpoints (fragment `base`)               /kaggle/working/env.json, run_log.txt
+       upstream outputs (R02→R03 etc.)                                        │
+                                                                              ▼
+                                   tools/ingest.py  ──►  results/raw/<Rxx>/ ──► tools/validate.py ──► results/merged/
+                                                                              │
+                                   analysis/A01..A05 (CPU) ──► results/merged/*.csv, results/figures/*, results/evidence/*
+```
+
+## 2. Package `revcore/` (all logic; importable locally and on Kaggle)
+
+| Module | Contents | Notes |
+|---|---|---|
+| `config.py` | Frozen recipe constants; seed lists (`CORE10`, `EXT5`, `SEC3`); `TIME_BUDGET_H`; path resolution (`find_input(fragment)`, `WORK`, `OUT`, `BANK`, `CKPT`); `SMOKE` flag from `REVCORE_SMOKE` | constants copied from v1 cell 3 |
+| `env.py` | `capture_env() -> dict`, writes `env.json`; `revcore_sha()` | X15 |
+| `seeding.py` | `seed_everything`, `seed_worker`, `deterministic_rng(*parts)` | **bit-identical to v1** |
+| `data.py` | CIFAR-10 split/loaders (v1), CIFAR-10-C (full or subsample), CIFAR-10.1, C̄, CIFAR-100/SVHN/DTD, ExDark (+ metadata), Tiny-IN (+ val reorg, A/B split), Tiny-IN-C, GTSRB, Food-disjoint, STL-10 (style), subset samplers (`stratified_subset(n, seed)`) | v1 parts bit-identical |
+| `transforms.py` | v1 train/eval/raw transforms; 224-px variants for Food | v1 parts bit-identical |
+| `models.py` | `build_model(arch, pretrained, num_classes)` with v1 param asserts; `raw_imagenet_backbone(arch)`; `stages(model, arch)` partitions; `reinit_stages`, `freeze_stages`, `param_groups_lr_mult`, `shrink_perturb`, `transplant_stages(src, dst, idx)`; `Stitched(front, back, cut)`; `NormalizedWrapper` (applies ImageNet normalisation) | D-007 |
+| `corruptions.py` | v1 `jpeg`, `motion_blur`, `low_light(_batch)`, `fft_filter`; new `poisson_gaussian`, `fourier_basis(i,j,size)`, `gratings(f,theta,phase)` | v1 parts bit-identical |
+| `codecs.py` | `encode_jpeg_pil(img,q,subsampling)`, `encode_jpeg_cv2`, `encode_webp`, `ffmpeg_encode_stream(frames, codec, params) -> bytes, per_frame_sizes`, `ffmpeg_decode_stream(...) -> uint8[N,H,W,3]`, `psnr`, `ssim`; `assert_ffmpeg(encoders=[...])` | no fallbacks |
+| `cache.py` | Writer/reader for bitstream caches: `BitstreamCache(cond_id)` with `bytes` object array + `meta.json`; `ContainerCache` for ffmpeg streams; `ArrayCache` (uint8 npz/PNG dirs) for C̄, cstyle | D-004 |
+| `conditions.py` | Registry (`CONDITIONS: dict[cond_id, Condition]`), profiles, `make_dataset(cond, arch_eval_transform)` returning (tensor batches in [0,1] raw, labels, index) | CONDITIONS.md |
+| `augment.py` | base aug + policies: `augmix` (+JSD), `pixmix` (fractal set), `photo`, `photo_heldout`, `webp_only`, `bright_only`, `augmix_photo`, `lowpass`; GPU-free, PIL/tensor ops | X10 |
+| `train.py` | `train_model(job)` = v1 train loop (AMP, one-cycle, best-val, checkpoint+RNG, resume) + hooks: epochs/steps override, param-group LR mults, frozen stages, trajectory logging (`traj` profile), epoch snapshots, JSD loss path for AugMix, time guard | v1 semantics |
+| `evalbank.py` | `run_bank(models: dict[model_id→module], profile, out_dir)`: for each condition, iterate decoded batches once, forward through every model (AMP, eval mode), store float16 logits `[K,N,C]`; MC-dropout mode; resumable per condition (skip existing npz with matching model set) | D-003, D-005 |
+| `metrics.py` | accuracy/top-5, CE/mCE/rel-mCE (both definitions), ECE-15, AdaECE-15, debiased L2-ECE, NLL, Brier, conf on wrong/right, AURC, acc@coverage, reliability bins, OOD (MSP, energy, max-logit, AUROC, AUPR in/out, FPR@95 with global ID threshold), temperature fitting (LBFGS) + `ts_clean/ts_loco/ts_oracle`, ensembles | X11, X3 |
+| `stats.py` | X2 battery: paired t, Wilcoxon exact, d_z + noncentral-t CI, Hedges g_z, BCa, hierarchical bootstrap (seed × image), Holm, TOST, McNemar + Fisher, power, crossover estimator (`crossover(x, d, axis)`), probit-fit ER | X2, X4, X7 |
+| `probes.py` | forward hooks per stage/Conv2d; RΔ; debiased linear CKA (unbiased HSIC); grating response + HFI; band sensitivity; per-layer variance check | X8d, X8f, X16 |
+| `fourier.py` | heat-map runner (grid, ε, chunked batched forward under `no_grad`) | X9a |
+| `shapebias.py` | AdaIN (VGG encoder + decoder loader), stylise, cue-conflict scorer, Eq. 4 proxy from bank | X9e |
+| `linprobe.py` | feature extraction + LBFGS logistic regression with val-selected L2 | X13a |
+| `preflight.py` | `check(required: list[Requirement])` → resolves fragments + sentinel files, prints a table, raises `MissingInputs` with all problems and their producers | CLAUDE.md §3 |
+| `runner.py` | `run(manifest_path, shard=None, gpus=1)`: reads JSONL jobs, filters by shard, skips done jobs (looks in OUT and all inputs), dispatches by `type`, enforces time guard, writes `run_log.txt`; with `gpus=2` launches two subprocesses pinned to cuda:0/cuda:1 over interleaved job lists | |
+| `jobs.py` | job dataclasses + validation (unknown keys → error) + `model_id()` builder | |
+
+`tests/` (pytest, CPU):
+- `test_bit_identity.py`: extract v1 functions from `project/notebooks/kaggle_phase0_audit.ipynb`
+  (cells 3–10 source, exec into a namespace) and compare with revcore on fixed inputs:
+  `deterministic_rng` streams, `jpeg` outputs (q ∈ {1,5,50}), `low_light` (several b,σ),
+  `motion_blur`, `fft_filter` (from E2 notebook), transform outputs, split indices,
+  `build_model` param counts.
+- `test_cache_roundtrip.py`: cache-decoded JPEG == v1 `jpeg()` for 100 images.
+- `test_conditions.py`: every registry entry builds; profiles reference existing ids.
+- `test_jobs_smoke.py`: one job of every type runs end-to-end in SMOKE mode.
+- `test_stats.py`: stats functions vs known values (scipy references), crossover on
+  synthetic curves (known zero), hierarchical bootstrap shapes.
+
+`tools/`:
+- `build_notebook.py <manifest> [--shard i/n] [--gpus 2] [--internet]` → generates
+  `notebooks/rev_<manifest-stem>[_s{i}].ipynb` from the template (§4). The notebook
+  **embeds** all of `revcore/` (one `%%writefile` cell per module), the manifest, the
+  required-input list for the preflight cell, and the sha. Output has cleared outputs and
+  contains no Kaggle identifiers.
+- `check_selfcontained.py <notebook>` → the self-containment gate (CLAUDE.md §3):
+  static scan + execution in an empty temp dir, repo off `PYTHONPATH`, network blocked,
+  `REVCORE_SMOKE=1`; prints ✔/✘ per rule; non-zero exit on any ✘.
+- `bundle_sha.py` → prints the sha256 over `revcore/**/*.py` (sorted, newline-normalised);
+  used by `build_notebook.py` and by `check_selfcontained.py`.
+- `ingest.py <Rxx> <downloaded_dir>` → copies into `results/raw/<Rxx>/`, verifies every
+  `done.json`, records revcore_sha consistency, extracts small CSVs to `results/merged/`.
+- `validate.py <Rxx>` → checks expected jobs/conditions vs manifest + profile; prints
+  missing cells; exit code ≠ 0 if anything missing.
+- `budget.py` → reads `results/raw/R00/timing.csv` and manifests → projected GPU-hours per
+  notebook (SCHEDULE §3).
+- `env_capture.py` (standalone copy of `revcore.env`).
+
+## 3. Job manifest format (`jobs/Rxx*.jsonl`, one JSON object per line)
+
+Common keys: `job_id` (unique, prefix = notebook id), `type`, `arch`, `seed`,
+`notes`. Unknown keys are an error.
+
+| type | Required keys | Optional keys |
+|---|---|---|
+| `gate_eval` | `ckpt_glob`, `conditions` | |
+| `gate_train` | `arch`, `regime`, `seed`, `repeat` | |
+| `timing` | `arch`, `regime`, `epochs`(=1) | `img_size` |
+| `build_cache` | `cache` (`c10_jpeg`, `c10_codecs`, `c10_cbar`, `c101`, `fractals`, `ext_*`) | `subset` |
+| `train` | `dataset`, `arch`, `regime` (`pre`/`scr`/`init:<model_id or path>`), `seed`, `epochs`, `img_size`, `aug` (`base` or policy), `eval_profile` | `steps`, `subset_n`, `subset_seed`, `intervention` {`reinit_first`,`reinit_last`,`reinit_only`,`freeze_first`,`lr_mult`,`shrink_perturb`,`transplant_from`}, `start_ckpt`, `log_traj`, `snapshots`, `num_classes`, `class_subset` |
+| `pretrain` | `dataset` (`tin200`, `tinA`), `arch`, `seed`, `epochs`(30), `aug` | |
+| `bank` | `arch`, `models` (list of model_ids or a glob), `profile` | `mcdrop_passes` |
+| `stitch` | `arch`, `cut`, `front`, `back`, `epochs`(2) | |
+| `probe_layers` | `arch`, `models`, `n_images`(2000), `what` (`rdelta`,`cka_jpeg`,`gratings`,`band`) | |
+| `cka_ft` | `arch`, `seed` | |
+| `heatmap` | `arch`, `models`, `eps`, `grid`, `n_images` | |
+| `cue_conflict` | `models` | |
+| `repr` | `arch`, `models`, `what` (`cka_pair`,`db`) | |
+| `linprobe` | `arch`, `extractor`, `seed` | |
+
+Model ID convention: `{ds}__{arch}__{regime}__s{seed}__{variant}`
+- ds ∈ {c10, gt, fd, tb, ti}; regime ∈ {pre, scr, tinA, tinstd, tinphoto, tinphotoho};
+  variant = `base`, `long60`, policy name, `reinitF{k}`, `reinitL{k}`, `reinitO{i}`,
+  `freezeF{k}`, `lrx10`, `shrink`, `transplant`, `dn{n}` (data-eff size), `v1de` (v1
+  data-eff protocol), `ep{e}` (snapshot).
+- Phase0 mapping: `base_{arch}_{regime}_{seed}.pt` → `c10__{arch}__{pre|scr}__s{seed}__base`
+  (arch long names → short: mobilenetv3→mnv3, shufflenetv2→shuf, mobilevit→mvit).
+
+## 4. Runner notebook template (generated; never hand-edit)
+
+1. Markdown header: notebook id, purpose, manifest name, **required data inputs
+   (fragments → which notebook/dataset produces each)**, expected runtime, accelerator
+   (GPU T4 ×1 or ×2, or CPU), internet on/off, embedded `revcore_sha`.
+2. (R01a/R01b only) `!pip install` of the listed third-party libraries (e.g.
+   `imagecorruptions`, `nltk` data). All other notebooks have no pip cell.
+3. **Embedded code cells:** `%%writefile /kaggle/working/revcore_src/revcore/<module>.py`
+   for every module (auto-generated; header comment says "do not edit — regenerate").
+   Then a cell that `sys.path.insert(0, '/kaggle/working/revcore_src')`, imports
+   `revcore`, recomputes the sha over the written files and **asserts** it equals the
+   `EMBEDDED_SHA` constant (guards against a truncated/edited notebook), prints it.
+4. **Embedded manifest cell:** writes `/kaggle/working/manifest.jsonl` from a Python
+   string (the exact JSONL for this notebook/shard).
+5. **Preflight cell:** `revcore.preflight.check(REQUIRED_INPUTS)` — resolves each fragment,
+   verifies the sentinel files inside (e.g. `base_mobilenetv3_pretrained_42.pt` count ==
+   6 per arch), prints a table, and raises `MissingInputs` listing every problem at once
+   with the producer notebook for each. Runs in < 1 min, before any compute.
+6. `revcore.env.capture_env()` → `env.json` (prints it).
+7. `revcore.runner.run("/kaggle/working/manifest.jsonl", shard=..., gpus=...)`.
+8. Final cell: summary — list jobs done/skipped/failed, disk usage, and zip small outputs
+   (`out/**/*.csv`, `done.json`, `env.json`, `run_log.txt`) into `summary.zip` for quick
+   download.
+
+## 5. Kaggle I/O conventions
+
+- Inputs are **data only**; code is never an input (CLAUDE.md §3). Inputs are located only
+  via `revcore.config.find_input(fragment)` which walks `/kaggle/input` and returns the
+  unique directory whose name contains the fragment (error if 0 or >1). Fragments:
+  `tlcnn-weights` (ImageNet state_dicts written by R00), `tlcnn-cache-c10`, `tlcnn-cache-ext`,
+  `cifar-10-c`/`cifar10-c`, `cifar10`, phase0 checkpoints (`base_` files searched
+  recursively), `tiny-imagenet`, `tiny-imagenet-c`, `exdark`, `gtsrb`, `food-101`,
+  `svhn`, `dtd`, `cifar-100`, `stl10`, plus `tlcnn-out-R02` etc. for chained outputs.
+  The exact dataset each fragment maps to is recorded only in `_private/`.
+- Outputs: `/kaggle/working/out/<job_id>/`, `/kaggle/working/bank/`, `/kaggle/working/ckpt/`.
+  Keep total < 18 GB. Checkpoints stored fp32 state_dict + best-val epoch; snapshots fp16.
+- Chaining: a downstream notebook attaches the upstream notebook's output (or a dataset
+  version made from it) and the runner treats any `done.json` found under inputs as done.
+- Time guard: no new job starts after `TIME_BUDGET_H` hours; a running job checkpoints
+  every epoch so a re-run resumes mid-job.
+
+## 6. Data flow / dependency DAG
+
+```
+R00 (gate, env, timing, determinism) ─┬─► budget gate (S03 reads timing)
+                                      │
+R01a (CPU: C10 caches, C̄, C10.1, fractals) ──┬──► R02a/b/c (traj needs jpeg q5 cache; can fall back to on-the-fly v1 jpeg — allowed because identical)
+R01b (CPU: ext datasets, splits, cstyle, ExDark σ̂, STL styles, AdaIN weights)
+                                              │
+R02a/b/c (core training) ──► R03a/b/c (banks) ──► A01, A02, A03
+         └──► R07 (independent of R02; needs only R01a) ──► A03
+phase0 ckpts ──► R08a/b (ladders) ; R08c needs phase0 + R02 (ext5 seeds 0,1) ──► A05
+R01a ──► R09a/b (augmentation) ──► A04
+R01b ──► R04 (X6a), R05 (X6b), R06 (X6c) ──► A04
+R10 (probe + data-eff; needs R02 for scratch/pre fine-tuned extractors of sec3 = phase0 → independent) ──► A04
+R11 (prevention; needs R01a) ──► A04
+R12a (heat maps; sec3 = phase0 → independent) ; R12b (cue-conflict + repr; needs R02 for seeds 0,1 and R01b for AdaIN/STL) ──► A05
+All ──► S15 audit
+```
+
+## 7. Logit bank format
+
+`bank/<arch>/<cond_id>.npz`:
+- `logits`: float16 `[K, N, C]` (C = 10, or dataset classes)
+- `model_ids`: str `[K]`
+- `labels`: int16 `[N]`
+- `index`: int32 `[N]` (source image indices; lets analyses join across conditions)
+- `meta`: JSON string (cond params, n, mean_bpp, mean_psnr, revcore_sha, timestamp,
+  mcdrop passes if any — for mcdrop the array is `probs` float16 mean softmax)
+- `bank_index.csv` (one row per (arch, cond_id, model_id)) is appended after each file.
+MC-dropout files: `bank/<arch>/mcdrop__<cond_id>.npz`.

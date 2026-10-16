@@ -1,0 +1,215 @@
+# MEMORY.md — persistent project memory
+
+Sections: A facts · B v1 defects to fix · C claims ledger · D decisions · E session log ·
+F open questions · G reference numbers (v1, for reproduction gates).
+Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
+
+---
+
+## A. Stable facts about the project
+
+- Study: ImageNet-pretrained vs scratch, single-variable design (only initialisation
+  differs). Archs: `mobilenetv3` (torchvision mobilenet_v3_small, 1,528,106 trainable
+  params @10 classes), `shufflenetv2` (torchvision shufflenet_v2_x0_5, 352,042),
+  `mobilevit` (timm `mobilevit_xxs`, 954,234). Param-count asserts exist in v1
+  `build_model` — keep them.
+- Pretrained weights: torchvision `MobileNet_V3_Small_Weights.IMAGENET1K_V1`,
+  `ShuffleNet_V2_X0_5_Weights.IMAGENET1K_V1`; timm `mobilevit_xxs` default pretrained
+  tag (record the exact tag string from `timm.models.get_pretrained_cfg` in env.json).
+- v1 notebooks: 11 self-contained notebooks in `project/notebooks/`; cells 2–10 are an
+  identical ~20 KB "core block" (recipe, seeding, corruptions, models, transforms,
+  loaders, checkpointing, train loop, eval). **No stored outputs**; all v1 numbers are in
+  `project/results/*.csv` (first line is a `# merged_by=...` comment → `comment='#'`).
+- v1 phase0 trained 18 models (3 archs × 2 regimes × seeds 42/123/2026) saved as
+  `base_{arch}_{regime}_{seed}.pt` (contain best-val weights + RNG state). They live in a
+  Kaggle dataset whose folder name contains `base` / the phase0 fragment; reuse them
+  (they ARE seeds 42/123/2026 of the core grid).
+- v1 E5 checkpoints for seeds 42/123/2026 (MNv3, ShuffleNet) duplicate phase0 configs.
+  Use phase0 as canonical; E5 checkpoints are not needed.
+- CIFAR-10 split: 45,000 train / 5,000 val (split-seed 42, identical for every training
+  seed) / 10,000 test.
+- CIFAR-10-C: 15 corruptions × 5 severities, 10,000 each (npy, 32×32). v1 used 1,000
+  per cell; revision uses the full 10,000.
+- Corruption functions operate on raw eval tensors (Resize146→CenterCrop128, [0,1]),
+  BEFORE normalisation.
+- v1 JPEG implementation: per-image PIL encode/decode at quality q (default subsampling,
+  which is 4:2:0 in Pillow), from a tensor converted via ToPILImage (mul(255) → byte,
+  i.e. truncation, not rounding). The cache must reproduce this byte-for-byte.
+- v1 low-light: `x*b + N(0,σ²)` clamped, noise keyed by sha256 of
+  (image_idx, b, σ, seed). **S00 must read the v1 code and record here the exact key
+  tuple and the default `seed` value used at evaluation.**
+- Kaggle: notebooks must be resumable (session wall limit); inputs are mounted under
+  `/kaggle/input/<slug>/` and the slug contains a stable fragment we search for.
+
+## B. Defects in v1 that the revision must fix (cross-check of manuscript vs results)
+
+| ID | Where in v1 | Defect | Fixed by |
+|---|---|---|---|
+| B1 | §4.5/§5.5 linear probe | Probe was run on the CIFAR-**fine-tuned** backbone (≈ fine-tune acc), random case = untrained backbone. Paper claims "before any adaptation". | X13a |
+| B2 | §4.3/§5.6 E6c CKA | `features.1.block.1.fc2` CKA=0.0 is a numerical degeneracy (constant activations); real most-changed layers are mid-network (features.7/4/9). Paper says CKA localises early & "agrees". | X8f |
+| B3 | §4.2 Fourier heat maps | ε calibration hit its 0.3 cap for all models (likely L2 norm on a unit-norm basis over 128×128 → per-pixel amplitude ~0.002) → flat maps ≈ baseline error. Uninformative. | X9a |
+| B4 | Table 15 calibration remedies | Mixes corrupted (None/TS) with clean-only (MC dropout, ensemble) rows. On clean data TS also flips the gap. MC dropout is a no-op for ShuffleNetV2/MobileViT (no Dropout modules). Oracle TS fit and evaluated on same images. | X11 |
+| B5 | E8 prevention (Table 12, abstract) | Costs quoted vs ImageNet; matched control is Tiny-IN standard (−2.62 clean, −8.08 data-eff, +4.30 JPEG). Photometric branch used resize+centre-crop only (no RRC/flip/jitter). Single pretraining seed. JPEG q5 inside aug range. | X14 |
+| B6 | E4 augmentation (Table 11) | AugMix/PixMix/photometric conditions trained on resize-only pipeline (not base recipe); AugMix kept last-epoch weights; PixMix used "DeepAugment-lite" fallback (no fractals). | X10a |
+| B7 | E9 real codec (Table 18) | `ffmpeg -q:v 40` outside the usual MJPEG qscale range; silent fallback to PIL q=20 if ffmpeg missing; no proof which ran; 500 images, seed 42. | X5 |
+| B8 | E3 cue-conflict (Table 9) | AdaIN decoder trained 400 steps with CIFAR-10 styles; `stylize()` output (clamp 0–1) likely fed to classifier without ImageNet re-normalisation; ~41–74 decisive pairs/model; n=6 correlation. | X9e |
+| B9 | Low-light reversal (Table 8, abstract) | σ=0.15 "reversal at every brightness" = gaps −0.8…−3.5 at 8–12 % (chance), n=500, SE≈1.3, single seed, MNv3 only. | X12 |
+| B10 | Data efficiency (§4.5, §5.7) | 2,250 images × 8 epochs at batch 256 ≈ 72 optimiser steps → scratch at chance is a budget artefact. | X13b |
+| B11 | Table 7 vs Table 18 | Same deficit reported as −17.85/−37.51/−31.32 (3-seed, 10k) and −21.20/−34.00/−30.00 (seed 42, 500 img). | X1/X4 (single source of truth) |
+| B12 | E2 decision metric | "pretrained degrades faster" uses absolute drop → confounded by higher starting accuracy. | X9b |
+| B13 | E2c crossover | No CI; computed from seed-42 sweep while deficits are 3-seed means; grid {1,2,3,5,8,10,15,20,30,50,70,90,100}; linear interpolation. | X4 |
+| B14 | E5 stats | n=3 → Wilcoxon min p=0.25; bootstrap CI of Cohen's d degenerate; MobileViT absent; 1,000 img/cell. | X1+X2 |
+| B15 | E6 layer ladder | Seed 42 only, MNv3 only, no clean accuracy recorded, no k=0 (re-fine-tune) control, cumulative only. | X8a/b |
+| B16 | E10 analyses | CPU-only, 300–1,000 images, seed 42 only (conf-on-wrong 9/9, reliability, slopes, CKA, DB, low-light grid). | X1 bank + X12 + R12b |
+| B17 | E1 scale | 1 seed, 2 archs, Tiny-IN classes ⊂ ImageNet. | X6b/X6c |
+| B18 | JPEG resolution | JPEG applied to an upsampled 128 px image, not at native resolution as a camera/codec would. | X4/X5 native-32 variants |
+
+## C. Claims ledger (v1 claim → status after revision; filled by analysis sessions)
+
+| Claim (v1) | v1 evidence | Revision evidence file | New status | Note |
+|---|---|---|---|---|
+| Pretraining lowers mCE by ~⅓ (all archs) | E5, 2 archs, n=3 | A01 | pending | |
+| JPEG q5 deficit −17.85/−37.51/−31.32 | phase0 n=3 | A01/A02 | pending | |
+| q* = 8.25/16.62/12.16 | E2c seed 42 | A02 | pending | |
+| Deficit under real codecs | E9 (invalid, B7) | A02 | pending | |
+| Low-light advantage reverses with noise | E10 MNv3 n=500 | A02 (X12) | pending | |
+| Pretrained more confidently wrong (9/9) | E10 seed 42 | A03 | pending | |
+| Calibration gap survives TS 12/27 | E7 | A03 | pending | |
+| Only ensembles close the gap | E7 (invalid, B4) | A03 | pending | |
+| Deficit localised to early layers | E6a/b/c | A05 | pending | |
+| Failure is learned, not architectural | E6 | A05 + A03(X7) | pending | |
+| Photometric pretraining prevents it (−8.92 clean, −22.63 data-eff) | E8 (B5) | A04 | pending | |
+| AugMix/PixMix don't fix; photometric does | E4 (B6) | A04 | pending | |
+| Pretrained relies more on high frequencies | E2 (B12, B3) | A05 | pending | |
+| Texture proxy invalid; pretrained more shape-biased | E3 (B8) | A05 | pending | |
+| Pretrained features linearly separable before adaptation | E10 (B1) | A04 | pending | |
+| Scratch can't learn at 2,250 images | E8 (B10) | A04 | pending | |
+| Deficit persists at Tiny-IN scale (smaller) | E1 | A04 | pending | |
+| OOD: pretrained better (MNv3, ShuffleNet) | E5 | A01 | pending | |
+
+## D. Decisions (append-only; D-### numbering)
+
+- **D-001** Seeds: core {42,123,2026,0,1,2,3,4,5,6}; extended-condition subset
+  {42,123,2026,0,1}; secondary blocks {42,123,2026}. Phase0 checkpoints are seeds
+  42/123/2026 of the core grid (not retrained).
+- **D-002** (revised) All logic in a package `revcore`; notebooks are runners over JSONL
+  job manifests. **Each notebook is self-contained: it embeds the full `revcore` source,
+  its manifest and the sha** (see CLAUDE.md §3); no code dataset exists. Only *data* is
+  attached as input. Every row records `revcore_sha`. (Supersedes the earlier plan of
+  shipping `revcore` as a Kaggle dataset.)
+- **D-003** Evaluate by writing a **logit bank** (float16 logits per model × condition);
+  all metrics, TS variants, ensembles, stats are computed offline on CPU.
+- **D-004** Corrupted test sets are cached once as **bitstreams** (JPEG/WebP bytes,
+  ffmpeg containers) + metadata (bytes, bpp, PSNR) in a CPU notebook (R01a), decoded at
+  eval time. Low-light, low/high-pass and Fourier perturbations are computed on the fly
+  (deterministic).
+- **D-005** Multi-model evaluation: for each condition, each decoded batch is passed
+  through all K resident models of one architecture (loads data once).
+- **D-006** Two condition profiles: `core` (all 10 seeds) and `extended` (5-seed subset).
+  See CONDITIONS.md.
+- **D-007** Layer re-initialisation = copy the stage's weights (and BN buffers) from a
+  freshly constructed `pretrained=False` model built under
+  `deterministic_rng('reinit', job_seed)`-derived torch seed — i.e. exactly the scratch
+  init distribution.
+- **D-008** Adversarial evaluation: no new runs. v1 numbers move to Supplementary.
+  (Reviewer 2.7.)
+- **D-009** Budget gate after R00 timing; reductions only from the pre-declared list in
+  SCHEDULE.md §4, applied in order, recorded here.
+- **D-010** Class-disjoint targets: GTSRB (128 px) and Food-101 minus ImageNet-overlapping
+  classes ("Food-disjoint", 224 px); plus a WordNet-disjoint 100/100 split of Tiny-IN.
+- **D-011** PixMix uses procedurally generated IFS fractals (generated in R01a), following
+  the PixMix mixing protocol; documented as such.
+- **D-012** ECE family reported: ECE-15 equal-width (v1 continuity), adaptive ECE-15
+  (equal-mass), debiased L2-ECE (Kumar et al. 2019); plus NLL, Brier, conf-on-wrong,
+  AURC.
+
+- **D-013** Self-containment gate: `tools/check_selfcontained.py` must pass before a
+  notebook counts as built (CLAUDE.md §3). Preflight cell fails early if data inputs are
+  missing.
+- **D-014** Git policy: Claude commits at logical milestones using Conventional Commits
+  (CLAUDE.md §4), 3–8 commits per session, and **never pushes**; the human pushes after
+  reading the "READY TO PUSH" block.
+- **D-015** ImageNet weights: R00 runs with internet ON, downloads the three ImageNet
+  state_dicts (torchvision/timm), records their sha256 and tag strings, and writes them to
+  `weights/`. The output is published as dataset `tlcnn-weights` and attached to every
+  training notebook (internet off). If the S-DS audit finds that v1 already has a weights
+  dataset, reuse it instead and mark R00's download job optional (D-entry).
+- **D-016** Dataset logistics are handled first by session S-DS (prompt P00): it audits
+  which required datasets exist and are accessible, and which must be uploaded new. Every
+  dataset created by us (cache-c10, cache-ext, weights, R02/R07 outputs used as inputs) is
+  published as a dataset and made available to the consuming notebooks as listed in the
+  private notes. Public Kaggle datasets need no action.
+- **D-017** Kaggle CLI auth: use the `KAGGLE_API_TOKEN` environment variable (set by the
+  helpers in `_private/tools/`); CLI 2.x ignores `KAGGLE_CONFIG_DIR` when
+  `~/.kaggle/access_token` exists. Check that an audit result reflects the intended identity.
+- **D-018** Tiny-ImageNet-C input = the public mirror (byte-size identical to the v1 private
+  upload and publicly readable) — the v1 copy is not needed. If a content check at R01b
+  time shows a difference, fall back to the v1 copy.
+- **D-019** ExDark: the public copy has images only; the official per-image lighting-type list
+  (`imageclasslist.txt`, 7,363 rows) is published as a small extra dataset (fragment
+  `imageclasslist`, deliberately not containing `exdark` to avoid a `find_input` collision).
+
+## E. Session log (append below; newest last)
+
+<!-- template:
+### YYYY-MM-DD — Sxx — <title>
+- Done: ...
+- Decisions: D-0xx ...
+- Surprises / numbers: ...
+- Blockers: ...
+-->
+
+### 2026-10-16 — S-DS — Dataset audit
+- Done: audited dataset availability; `DATASETS_REQUIRED.md` (tracked); private notes and
+  `_private/DATASET_ACTIONS.md`; upload metadata templates; verification script.
+- Decisions: D-017, D-018, D-019.
+- Surprises / numbers: (1) the CLI ignored `KAGGLE_CONFIG_DIR` (see D-017); (2) fragment
+  hazards for S00's `find_input`: `tiny-imagenet` ⊂ `tiny-imagenet-c`; the v1 CIFAR-10 mount
+  name lacks `cifar10` (`the-cifar-10-dataset`); the CIFAR-100 folder is `cifar100`;
+  (3) phase0 = 18 `.pt` files confirmed; v1 Tiny-IN `e1-checkpoints` = 4 files, seed 42,
+  MNv3+Shuffle only (no MobileViT); v1 e5/e6 checkpoint datasets were not found.
+- Blockers: none. Remaining human work is in the private actions file.
+
+## F. Open questions (resolve and strike through)
+
+- F11 S00: `find_input` must support exclusion/alias lists (see DATASETS_REQUIRED N1).
+- F12 R01b: confirm Tiny-IN-C public mirror == v1 upload (file count per corruption/severity)
+  and GTSRB/Food-101 internal layouts before writing loaders.
+
+- F1 Exact v1 low-light RNG key tuple and default eval seed? (S00)
+- F2 Does the Kaggle ffmpeg MJPEG encoder accept qscale > 31 with `-qmax` raised, and does
+  bpp keep dropping? Record achieved bpp per setting. (S01/R01a)
+- F3 Is libx265 available in Kaggle's ffmpeg? (R01a) If not, x265 conditions are dropped
+  with a D-entry (not silently).
+- F4 Pillow libjpeg-turbo version on Kaggle vs locally (affects byte-identity of cache).
+- F5 Per-epoch wall time per arch on Kaggle T4 (R00 timing.csv) → budget gate.
+- F6 How the Kaggle GPU quota is charged for "GPU T4 x2" sessions (same rate as single
+  GPU?). If same rate, run two shards per session (runner supports `--gpus 2`).
+- F7 Exact timm pretrained tag for mobilevit_xxs used in v1.
+- ~~F9 How did v1 supply pretrained weights offline (a dataset, or internet-on runs)?~~
+  **Answered (S-DS, 2026-10-16):** v1 notebooks ran with internet ON (orchestrator default
+  `enable_internet=True`) and called torchvision `weights=...IMAGENET1K_V1` / timm
+  `mobilevit_xxs` directly; no weights dataset exists. D-015 stands: R00
+  exports the weights and publishes `tlcnn-weights`.
+- ~~F10 Does the installed Kaggle CLI support managing dataset access?~~
+  **Answered (S-DS):** No. Kaggle CLI 2.2.4 `datasets` subcommands: list, files, download,
+  create, version, init, metadata, status, delete, topics — no access-management command.
+  Access changes are done in the web UI (checklist in the private actions file).
+- F8 Which stage partition of timm mobilevit_xxs to use for re-init (proposed: stem,
+  stages.0 … stages.4, final_conv = 7 units). Confirm module names in S05.
+
+## G. v1 reference numbers (for gates; from project/results)
+
+- Phase0 3-seed clean (mean±sd): MNv3 scr 80.88±0.60 / pre 93.96±0.09; Shuffle scr
+  62.26±1.09 / pre 89.36±0.09; MobileViT scr 80.20±0.12 / pre 94.84±0.16.
+- Phase0 JPEG q5 (10k, 3-seed): MNv3 66.64 / 48.80; Shuffle 56.65 / 19.14; MobileViT
+  64.39 / 33.07 (scr / pre). Seed 42: MNv3 scr 68.99, pre 46.04.
+- Per-seed JPEG q5 MNv3 pre 46.0/47.0/53.3, scr 69.0/63.4/67.5; MobileViT scr
+  64.8/58.3/70.1.
+- E5 mCE (1k/cell): MNv3 0.3356→0.2160; Shuffle 0.4503→0.2981.
+- E2c crossover q*: 8.25 / 16.62 / 12.16.
+- E6: re-init first k=3 → 78.28, k=5 → 78.52; freeze 43.8–48.7; last k=8 → 33.04.
+- E8: tiny-IN std JPEG 62.49, photometric 66.79; clean 87.66 / 85.04; data-eff 63.37 /
+  55.29.
+- R00 gate rule: re-evaluating the 18 phase0 checkpoints with revcore must reproduce
+  `e0_baseline.csv` clean and JPEG-q5 accuracies to |Δ| ≤ 0.01 points (deterministic eval).
