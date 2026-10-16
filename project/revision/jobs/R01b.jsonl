@@ -1,0 +1,7 @@
+{"cache": "ext_tin_split", "job_id": "R01b__ext_tin_split", "notes": "WordNet-disjoint A/B split of Tiny-ImageNet-200 + overlap report (X6b)", "type": "build_cache"}
+{"cache": "ext_food", "job_id": "R01b__ext_food", "notes": "Food-disjoint class list (WordNet + manual) and stratified 400/50 + official test (X6a)", "type": "build_cache"}
+{"cache": "ext_gtsrb", "job_id": "R01b__ext_gtsrb", "notes": "GTSRB index: train/val split seed 42, labelled test (X6a)", "type": "build_cache"}
+{"cache": "ext_exdark", "job_id": "R01b__ext_exdark", "notes": "ExDark Boat/Car/Cat/Dog: lighting type and sigma-hat per image (X12)", "type": "build_cache"}
+{"cache": "ext_style", "job_id": "R01b__ext_style", "notes": "STL-10 style pool (9 shared classes), AdaIN weights, 4-pair check grid (X9e)", "type": "build_cache"}
+{"after": "R01b__ext_gtsrb", "cache": "ext_cstyle", "job_id": "R01b__ext_cstyle__gtsrb", "notes": "C-style 15 x 5 corruptions of 1,000 stratified GTSRB test images at 128 px", "subset": "gtsrb", "type": "build_cache"}
+{"after": "R01b__ext_food", "cache": "ext_cstyle", "job_id": "R01b__ext_cstyle__food", "notes": "C-style 15 x 5 corruptions of 1,000 stratified Food-disjoint test images at 224 px", "subset": "food", "type": "build_cache"}

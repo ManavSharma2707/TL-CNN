@@ -1,0 +1,7 @@
+{"cache": "c10_jpeg", "job_id": "R01a__c10_jpeg__pil420_128", "notes": "jpeg128_pil420 x 44 quality levels (v1 byte pipeline); assert 4:2:0 headers", "subset": "pil420_128", "type": "build_cache"}
+{"cache": "c10_jpeg", "job_id": "R01a__c10_jpeg__pil420_32", "notes": "jpeg32_pil420 x 44 quality levels (native 32 px)", "subset": "pil420_32", "type": "build_cache"}
+{"cache": "c10_jpeg", "job_id": "R01a__c10_jpeg__variants", "notes": "jpeg128_pil444 x 11 and jpeg128_cv2 x 11", "subset": "variants", "type": "build_cache"}
+{"cache": "c10_codecs", "job_id": "R01a__c10_codecs", "notes": "ffmpeg mjpeg / x264 / x265 + Pillow WebP at 128 and 32 px; resolves F2 and F3 (findings.json)", "type": "build_cache"}
+{"cache": "c10_cbar", "job_id": "R01a__c10_cbar", "notes": "CIFAR-10-C-bar: 10 corruptions x 5 severities from the official code (pinned commit)", "type": "build_cache"}
+{"cache": "c101", "job_id": "R01a__c101", "notes": "CIFAR-10.1 v6", "type": "build_cache"}
+{"cache": "fractals", "job_id": "R01a__fractals", "notes": "10,000 IFS fractal images 128x128 for PixMix (D-011)", "type": "build_cache"}
