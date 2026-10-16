@@ -1,0 +1,2 @@
+job_id,model_id,revcore_sha,seed,n_images,config,repeat,best_val_acc,best_epoch,test_clean_acc,test_jpeg_q5_acc,max_abs_weight_diff_vs_repeat0
+R00__gate_train__mnv3__scr__s42__r0,c10__mnv3__scr__s42__gate_r0,59601ef7787ae2e197b2d544d7e2cdb49f59fc2eaed8f2b052460d499ff90389,42,10000,mobilenetv3_scratch_s42,0,81.17999999999999,11,81.56,68.99,0.0

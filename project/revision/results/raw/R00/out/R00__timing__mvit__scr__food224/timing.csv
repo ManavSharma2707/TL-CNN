@@ -1,0 +1,2 @@
+job_id,model_id,revcore_sha,seed,n_images,arch,regime,img_size,phase,seconds,images,images_per_s,gpu,workers
+R00__timing__mvit__scr__food224,c10__mvit__scr__s0__timing,59601ef7787ae2e197b2d544d7e2cdb49f59fc2eaed8f2b052460d499ff90389,,2048,mobilevit,scratch,224,train_epoch,4.127368927001953,2048,496.1998881664379,Tesla T4,0

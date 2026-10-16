@@ -1,0 +1,70 @@
+[2026-10-16T16:04:16+00:00] revcore_sha=59601ef7787ae2e197b2d544d7e2cdb49f59fc2eaed8f2b052460d499ff90389 jobs=34/34 shard=None gpus=1 budget=8.0 h smoke=False
+[2026-10-16T16:04:16+00:00] START R00__import_check (import_check)
+[2026-10-16T16:04:19+00:00] DONE R00__import_check in 3.57 s: {"missing": [], "all_present": true}
+[2026-10-16T16:04:19+00:00] START R00__weights_export (weights_export)
+[2026-10-16T16:04:23+00:00] DONE R00__weights_export in 3.94 s: {"archs": ["mobilenetv3", "shufflenetv2", "mobilevit"], "tags": {"mobilenetv3": "torchvision:MobileNet_V3_Small_Weights.IMAGENET1K_V1", "shufflenetv2": "torchvision:ShuffleNet_V2_X0_5_Weights.IMAGENET1K_V1", "mobilevit": "timm:mobilevit_xxs.cvnets_in1k"}}
+[2026-10-16T16:04:23+00:00] START R00__gate_eval__mnv3__scr__s42 (gate_eval)
+[2026-10-16T16:05:08+00:00] DONE R00__gate_eval__mnv3__scr__s42 in 44.93 s: {"gate_pass": true, "checkpoint_sha256": "7e661ebb3810cc649cb2a1613fb182c982f484b5d1f3f72954d2f32274cb8303", "clean_top1": 81.56, "jpeg_q5_acc": 68.99, "reeval_identical": true}
+[2026-10-16T16:05:08+00:00] START R00__gate_eval__mnv3__scr__s123 (gate_eval)
+[2026-10-16T16:05:31+00:00] DONE R00__gate_eval__mnv3__scr__s123 in 23.19 s: {"gate_pass": true, "checkpoint_sha256": "6042a3f3aefeaab817e63a1760c99f6b748ad647f8e7173419c362cfc24eea2e", "clean_top1": 80.47, "jpeg_q5_acc": 63.41}
+[2026-10-16T16:05:31+00:00] START R00__gate_eval__mnv3__scr__s2026 (gate_eval)
+[2026-10-16T16:05:55+00:00] DONE R00__gate_eval__mnv3__scr__s2026 in 24.08 s: {"gate_pass": true, "checkpoint_sha256": "d0f319245ad79e5927afe22d0e6d420f8979587c324c701d54c5ea2ac68a31ac", "clean_top1": 80.60000000000001, "jpeg_q5_acc": 67.53}
+[2026-10-16T16:05:55+00:00] START R00__gate_eval__mnv3__pre__s42 (gate_eval)
+[2026-10-16T16:06:17+00:00] DONE R00__gate_eval__mnv3__pre__s42 in 22.26 s: {"gate_pass": true, "checkpoint_sha256": "d9e5ba2ecead5d89c71080736acad7ad822c9c0863139c3a5f3bd0b3a59a27a4", "clean_top1": 93.88, "jpeg_q5_acc": 46.04}
+[2026-10-16T16:06:18+00:00] START R00__gate_eval__mnv3__pre__s123 (gate_eval)
+[2026-10-16T16:06:40+00:00] DONE R00__gate_eval__mnv3__pre__s123 in 22.42 s: {"gate_pass": true, "checkpoint_sha256": "842c91395a5d6c0f9b8e3c02e1bb2aaf6984c2047b050ba4bb3e2028b13b2f4c", "clean_top1": 93.96, "jpeg_q5_acc": 47.010000000000005}
+[2026-10-16T16:06:40+00:00] START R00__gate_eval__mnv3__pre__s2026 (gate_eval)
+[2026-10-16T16:07:03+00:00] DONE R00__gate_eval__mnv3__pre__s2026 in 23.36 s: {"gate_pass": true, "checkpoint_sha256": "7b811d8fbaf8ad631e586d49a6a199187fb10c8ef0ab0a1a524384f00282e2ba", "clean_top1": 94.05, "jpeg_q5_acc": 53.339999999999996}
+[2026-10-16T16:07:03+00:00] START R00__gate_eval__shuf__scr__s42 (gate_eval)
+[2026-10-16T16:07:26+00:00] DONE R00__gate_eval__shuf__scr__s42 in 22.36 s: {"gate_pass": true, "checkpoint_sha256": "a31343212faff0a0367f7ec1713c62e98873e833ca9cd36502e2b77fb09bd4c5", "clean_top1": 61.36000000000001, "jpeg_q5_acc": 54.33}
+[2026-10-16T16:07:26+00:00] START R00__gate_eval__shuf__scr__s123 (gate_eval)
+[2026-10-16T16:07:47+00:00] DONE R00__gate_eval__shuf__scr__s123 in 21.64 s: {"gate_pass": true, "checkpoint_sha256": "ee8267f8e5a9e68adcaf5253504e9324ce42341257bfde09241ed58bf21fc5b8", "clean_top1": 63.470000000000006, "jpeg_q5_acc": 58.199999999999996}
+[2026-10-16T16:07:47+00:00] START R00__gate_eval__shuf__scr__s2026 (gate_eval)
+[2026-10-16T16:08:10+00:00] DONE R00__gate_eval__shuf__scr__s2026 in 22.23 s: {"gate_pass": true, "checkpoint_sha256": "51c586ef4db0c91d4a1b36e90024c6fd5eeec6dd95a4d4581a10a54adeed3133", "clean_top1": 61.95, "jpeg_q5_acc": 57.42}
+[2026-10-16T16:08:10+00:00] START R00__gate_eval__shuf__pre__s42 (gate_eval)
+[2026-10-16T16:08:32+00:00] DONE R00__gate_eval__shuf__pre__s42 in 22.21 s: {"gate_pass": true, "checkpoint_sha256": "f056867545a4b9ee6d22ae716b2ae3be4dcbddb0fb1a20c90473e6d816227b2f", "clean_top1": 89.39, "jpeg_q5_acc": 19.32}
+[2026-10-16T16:08:32+00:00] START R00__gate_eval__shuf__pre__s123 (gate_eval)
+[2026-10-16T16:08:55+00:00] DONE R00__gate_eval__shuf__pre__s123 in 22.87 s: {"gate_pass": true, "checkpoint_sha256": "2805b9e627e3175c4d0876d1d3e491dd06ce6d1a5ed3c15937cdb4a97e92b8dd", "clean_top1": 89.25, "jpeg_q5_acc": 19.59}
+[2026-10-16T16:08:55+00:00] START R00__gate_eval__shuf__pre__s2026 (gate_eval)
+[2026-10-16T16:09:16+00:00] DONE R00__gate_eval__shuf__pre__s2026 in 21.87 s: {"gate_pass": true, "checkpoint_sha256": "223061b912a4e237777642cff25ce92b64303a9f7c7c6168717fd88de19ba147", "clean_top1": 89.42999999999999, "jpeg_q5_acc": 18.509999999999998}
+[2026-10-16T16:09:16+00:00] START R00__gate_eval__mvit__scr__s42 (gate_eval)
+[2026-10-16T16:09:42+00:00] DONE R00__gate_eval__mvit__scr__s42 in 25.06 s: {"gate_pass": true, "checkpoint_sha256": "3287dd82dfefaa720ee58fa3a48762fa5237613505239007c36f1d6d04853b30", "clean_top1": 80.2, "jpeg_q5_acc": 64.84}
+[2026-10-16T16:09:42+00:00] START R00__gate_eval__mvit__scr__s123 (gate_eval)
+[2026-10-16T16:10:06+00:00] DONE R00__gate_eval__mvit__scr__s123 in 24.17 s: {"gate_pass": true, "checkpoint_sha256": "cc9eac9e020a22b84d9123f53dcc7dd51ae5891e74f57ab2cea9d65d6d6592e4", "clean_top1": 80.08999999999999, "jpeg_q5_acc": 58.26}
+[2026-10-16T16:10:06+00:00] START R00__gate_eval__mvit__scr__s2026 (gate_eval)
+[2026-10-16T16:10:31+00:00] DONE R00__gate_eval__mvit__scr__s2026 in 25.38 s: {"gate_pass": true, "checkpoint_sha256": "b7259e032b0ee352367d6beca7cdf9af0ae52f64480e2f9439d9169b7ec1972e", "clean_top1": 80.32000000000001, "jpeg_q5_acc": 70.08}
+[2026-10-16T16:10:31+00:00] START R00__gate_eval__mvit__pre__s42 (gate_eval)
+[2026-10-16T16:10:56+00:00] DONE R00__gate_eval__mvit__pre__s42 in 24.55 s: {"gate_pass": true, "checkpoint_sha256": "63a6990014f25668f83938ebc183f31da50891abf8df82604fd189e283bbb7e2", "clean_top1": 94.95, "jpeg_q5_acc": 32.56}
+[2026-10-16T16:10:56+00:00] START R00__gate_eval__mvit__pre__s123 (gate_eval)
+[2026-10-16T16:11:19+00:00] DONE R00__gate_eval__mvit__pre__s123 in 23.73 s: {"gate_pass": true, "checkpoint_sha256": "7071911d4f3692b02c826f13aabf0ef5c6d12e09c85ef889f35d2373a3331b4f", "clean_top1": 94.65, "jpeg_q5_acc": 34.510000000000005}
+[2026-10-16T16:11:19+00:00] START R00__gate_eval__mvit__pre__s2026 (gate_eval)
+[2026-10-16T16:11:44+00:00] DONE R00__gate_eval__mvit__pre__s2026 in 24.66 s: {"gate_pass": true, "checkpoint_sha256": "84ccdc3ba3728a8f0e83c268ccc30550e92faeba4356b6e352e458c1884717a0", "clean_top1": 94.91000000000001, "jpeg_q5_acc": 32.14}
+[2026-10-16T16:11:44+00:00] START R00__gate_train__mnv3__pre__s42__r0 (gate_train)
+[2026-10-16T16:27:55+00:00] DONE R00__gate_train__mnv3__pre__s42__r0 in 970.7 s: {"best_val_acc": 93.92, "best_epoch": 11, "test_clean_acc": 93.88, "test_jpeg_q5_acc": 46.04, "max_abs_weight_diff_vs_repeat0": 0.0, "gate_pass": true}
+[2026-10-16T16:27:55+00:00] START R00__gate_train__mnv3__pre__s42__r1 (gate_train)
+[2026-10-16T16:43:23+00:00] DONE R00__gate_train__mnv3__pre__s42__r1 in 928.44 s: {"best_val_acc": 93.92, "best_epoch": 11, "test_clean_acc": 93.88, "test_jpeg_q5_acc": 46.04, "max_abs_weight_diff_vs_repeat0": 0.0, "gate_pass": true, "bitwise_identical_to_repeat0": true}
+[2026-10-16T16:43:23+00:00] START R00__gate_train__mnv3__scr__s42__r0 (gate_train)
+[2026-10-16T16:58:38+00:00] DONE R00__gate_train__mnv3__scr__s42__r0 in 914.88 s: {"best_val_acc": 81.17999999999999, "best_epoch": 11, "test_clean_acc": 81.56, "test_jpeg_q5_acc": 68.99, "max_abs_weight_diff_vs_repeat0": 0.0, "gate_pass": true}
+[2026-10-16T16:58:38+00:00] START R00__timing__mnv3__scr__128 (timing)
+[2026-10-16T17:00:14+00:00] DONE R00__timing__mnv3__scr__128 in 96.32 s: {"rows": 3, "train_images_per_s": 603.0971360181151}
+[2026-10-16T17:00:14+00:00] START R00__timing__mnv3__pre__128 (timing)
+[2026-10-16T17:01:53+00:00] DONE R00__timing__mnv3__pre__128 in 98.19 s: {"rows": 3, "train_images_per_s": 594.6124813806655}
+[2026-10-16T17:01:53+00:00] START R00__timing__shuf__scr__128 (timing)
+[2026-10-16T17:03:30+00:00] DONE R00__timing__shuf__scr__128 in 97.03 s: {"rows": 3, "train_images_per_s": 592.6593169397121}
+[2026-10-16T17:03:30+00:00] START R00__timing__shuf__pre__128 (timing)
+[2026-10-16T17:05:07+00:00] DONE R00__timing__shuf__pre__128 in 97.47 s: {"rows": 3, "train_images_per_s": 597.3671237646747}
+[2026-10-16T17:05:07+00:00] START R00__timing__mvit__scr__128 (timing)
+[2026-10-16T17:06:54+00:00] DONE R00__timing__mvit__scr__128 in 107.1 s: {"rows": 3, "train_images_per_s": 551.5659721677144}
+[2026-10-16T17:06:54+00:00] START R00__timing__mvit__pre__128 (timing)
+[2026-10-16T17:08:37+00:00] DONE R00__timing__mvit__pre__128 in 102.75 s: {"rows": 3, "train_images_per_s": 572.7542662491697}
+[2026-10-16T17:08:37+00:00] START R00__timing__mnv3__scr__food224 (timing)
+[2026-10-16T17:08:44+00:00] DONE R00__timing__mnv3__scr__food224 in 6.98 s: {"rows": 1, "train_images_per_s": 1573.8104571798458}
+[2026-10-16T17:08:44+00:00] START R00__timing__mvit__scr__food224 (timing)
+[2026-10-16T17:08:52+00:00] DONE R00__timing__mvit__scr__food224 in 8.36 s: {"rows": 1, "train_images_per_s": 496.1998881664379}
+[2026-10-16T17:08:52+00:00] START R00__timing__mnv3__scr__tin64to128 (timing)
+[2026-10-16T17:08:54+00:00] DONE R00__timing__mnv3__scr__tin64to128 in 1.34 s: {"rows": 1, "train_images_per_s": 3615.0542239115985}
+[2026-10-16T17:08:54+00:00] START R00__timing__shuf__scr__tin64to128 (timing)
+[2026-10-16T17:08:55+00:00] DONE R00__timing__shuf__scr__tin64to128 in 0.96 s: {"rows": 1, "train_images_per_s": 5023.998455942152}
+[2026-10-16T17:08:55+00:00] START R00__timing__mvit__scr__tin64to128 (timing)
+[2026-10-16T17:08:58+00:00] DONE R00__timing__mvit__scr__tin64to128 in 3.09 s: {"rows": 1, "train_images_per_s": 1518.4815267095687}
+[2026-10-16T17:08:58+00:00] SUMMARY jobs=34 done=34 skipped=0 failed=0 stopped=0 not_started=0

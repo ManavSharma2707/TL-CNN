@@ -1,0 +1,53 @@
+{
+  "notebook": "R00",
+  "source": "r00_out",
+  "files_copied": 83,
+  "files_left_out": 3,
+  "jobs": {
+    "R00__gate_eval__mnv3__pre__s123": "done",
+    "R00__gate_eval__mnv3__pre__s2026": "done",
+    "R00__gate_eval__mnv3__pre__s42": "done",
+    "R00__gate_eval__mnv3__scr__s123": "done",
+    "R00__gate_eval__mnv3__scr__s2026": "done",
+    "R00__gate_eval__mnv3__scr__s42": "done",
+    "R00__gate_eval__mvit__pre__s123": "done",
+    "R00__gate_eval__mvit__pre__s2026": "done",
+    "R00__gate_eval__mvit__pre__s42": "done",
+    "R00__gate_eval__mvit__scr__s123": "done",
+    "R00__gate_eval__mvit__scr__s2026": "done",
+    "R00__gate_eval__mvit__scr__s42": "done",
+    "R00__gate_eval__shuf__pre__s123": "done",
+    "R00__gate_eval__shuf__pre__s2026": "done",
+    "R00__gate_eval__shuf__pre__s42": "done",
+    "R00__gate_eval__shuf__scr__s123": "done",
+    "R00__gate_eval__shuf__scr__s2026": "done",
+    "R00__gate_eval__shuf__scr__s42": "done",
+    "R00__gate_train__mnv3__pre__s42__r0": "done",
+    "R00__gate_train__mnv3__pre__s42__r1": "done",
+    "R00__gate_train__mnv3__scr__s42__r0": "done",
+    "R00__import_check": "done",
+    "R00__timing__mnv3__pre__128": "done",
+    "R00__timing__mnv3__scr__128": "done",
+    "R00__timing__mnv3__scr__food224": "done",
+    "R00__timing__mnv3__scr__tin64to128": "done",
+    "R00__timing__mvit__pre__128": "done",
+    "R00__timing__mvit__scr__128": "done",
+    "R00__timing__mvit__scr__food224": "done",
+    "R00__timing__mvit__scr__tin64to128": "done",
+    "R00__timing__shuf__pre__128": "done",
+    "R00__timing__shuf__scr__128": "done",
+    "R00__timing__shuf__scr__tin64to128": "done",
+    "R00__weights_export": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "59601ef7787ae2e197b2d544d7e2cdb49f59fc2eaed8f2b052460d499ff90389"
+  ],
+  "merged": [
+    "merged/R00_determinism.csv",
+    "merged/R00_gate.csv",
+    "merged/R00_import_check.csv",
+    "merged/R00_timing.csv",
+    "merged/R00_weights_check.csv"
+  ]
+}

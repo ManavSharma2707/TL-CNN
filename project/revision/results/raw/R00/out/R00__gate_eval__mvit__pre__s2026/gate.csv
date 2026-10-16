@@ -1,0 +1,4 @@
+job_id,model_id,revcore_sha,seed,n_images,metric,v1_value,revcore_value,abs_diff,tolerance,pass
+R00__gate_eval__mvit__pre__s2026,c10__mvit__pre__s2026__base,59601ef7787ae2e197b2d544d7e2cdb49f59fc2eaed8f2b052460d499ff90389,2026,10000,clean_top1,94.91,94.91000000000001,1.4210854715202004e-14,0.01,True
+R00__gate_eval__mvit__pre__s2026,c10__mvit__pre__s2026__base,59601ef7787ae2e197b2d544d7e2cdb49f59fc2eaed8f2b052460d499ff90389,2026,10000,clean_top5,99.86,99.86,0.0,0.01,True
+R00__gate_eval__mvit__pre__s2026,c10__mvit__pre__s2026__base,59601ef7787ae2e197b2d544d7e2cdb49f59fc2eaed8f2b052460d499ff90389,2026,10000,jpeg_q5_acc,32.14,32.14,0.0,0.01,True

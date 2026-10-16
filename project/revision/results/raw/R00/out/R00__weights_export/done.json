@@ -1,0 +1,35 @@
+{
+  "job_id": "R00__weights_export",
+  "type": "weights_export",
+  "spec": {
+    "archs": [
+      "mobilenetv3",
+      "shufflenetv2",
+      "mobilevit"
+    ],
+    "job_id": "R00__weights_export",
+    "notes": "D-015: export ImageNet state_dicts + sha256 + tag; verify == library download",
+    "type": "weights_export"
+  },
+  "revcore_sha": "59601ef7787ae2e197b2d544d7e2cdb49f59fc2eaed8f2b052460d499ff90389",
+  "started": "2026-10-16T16:04:19+00:00",
+  "finished": "2026-10-16T16:04:23+00:00",
+  "wall_s": 3.94,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "weights_check.csv",
+    "weights_manifest.json"
+  ],
+  "summary": {
+    "archs": [
+      "mobilenetv3",
+      "shufflenetv2",
+      "mobilevit"
+    ],
+    "tags": {
+      "mobilenetv3": "torchvision:MobileNet_V3_Small_Weights.IMAGENET1K_V1",
+      "shufflenetv2": "torchvision:ShuffleNet_V2_X0_5_Weights.IMAGENET1K_V1",
+      "mobilevit": "timm:mobilevit_xxs.cvnets_in1k"
+    }
+  }
+}

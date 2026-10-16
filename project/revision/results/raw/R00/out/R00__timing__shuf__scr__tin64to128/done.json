@@ -1,0 +1,29 @@
+{
+  "job_id": "R00__timing__shuf__scr__tin64to128",
+  "type": "timing",
+  "spec": {
+    "arch": "shufflenetv2",
+    "epochs": 1,
+    "img_size": 128,
+    "job_id": "R00__timing__shuf__scr__tin64to128",
+    "n_images": 4096,
+    "notes": "Tiny-IN 64->128 training-step timing (synthetic tensors)",
+    "num_classes": 200,
+    "regime": "scratch",
+    "src_size": 64,
+    "synthetic": true,
+    "type": "timing"
+  },
+  "revcore_sha": "59601ef7787ae2e197b2d544d7e2cdb49f59fc2eaed8f2b052460d499ff90389",
+  "started": "2026-10-16T17:08:54+00:00",
+  "finished": "2026-10-16T17:08:55+00:00",
+  "wall_s": 0.96,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "timing.csv"
+  ],
+  "summary": {
+    "rows": 1,
+    "train_images_per_s": 5023.998455942152
+  }
+}

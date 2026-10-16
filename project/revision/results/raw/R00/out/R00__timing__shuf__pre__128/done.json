@@ -1,0 +1,24 @@
+{
+  "job_id": "R00__timing__shuf__pre__128",
+  "type": "timing",
+  "spec": {
+    "arch": "shufflenetv2",
+    "epochs": 1,
+    "img_size": 128,
+    "job_id": "R00__timing__shuf__pre__128",
+    "regime": "pretrained",
+    "type": "timing"
+  },
+  "revcore_sha": "59601ef7787ae2e197b2d544d7e2cdb49f59fc2eaed8f2b052460d499ff90389",
+  "started": "2026-10-16T17:03:30+00:00",
+  "finished": "2026-10-16T17:05:07+00:00",
+  "wall_s": 97.47,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "timing.csv"
+  ],
+  "summary": {
+    "rows": 3,
+    "train_images_per_s": 597.3671237646747
+  }
+}

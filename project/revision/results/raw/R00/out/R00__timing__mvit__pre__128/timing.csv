@@ -1,0 +1,4 @@
+job_id,model_id,revcore_sha,seed,n_images,arch,regime,img_size,phase,seconds,images,images_per_s,gpu,workers
+R00__timing__mvit__pre__128,c10__mvit__pre__s0__timing,59601ef7787ae2e197b2d544d7e2cdb49f59fc2eaed8f2b052460d499ff90389,,44800,mobilevit,pretrained,128,train_epoch,78.21853566169739,44800,572.7542662491697,Tesla T4,2
+R00__timing__mvit__pre__128,c10__mvit__pre__s0__timing,59601ef7787ae2e197b2d544d7e2cdb49f59fc2eaed8f2b052460d499ff90389,,10000,mobilevit,pretrained,128,eval_10k,5.697295904159546,10000,1755.2186455155133,Tesla T4,2
+R00__timing__mvit__pre__128,c10__mvit__pre__s0__timing,59601ef7787ae2e197b2d544d7e2cdb49f59fc2eaed8f2b052460d499ff90389,,10000,mobilevit,pretrained,128,bank_cond,16.839260816574097,10000,593.8502947918871,Tesla T4,2

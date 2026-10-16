@@ -1,0 +1,4 @@
+job_id,model_id,revcore_sha,seed,n_images,arch,regime,img_size,phase,seconds,images,images_per_s,gpu,workers
+R00__timing__shuf__scr__128,c10__shuf__scr__s0__timing,59601ef7787ae2e197b2d544d7e2cdb49f59fc2eaed8f2b052460d499ff90389,,44800,shufflenetv2,scratch,128,train_epoch,75.59148859977722,44800,592.6593169397121,Tesla T4,2
+R00__timing__shuf__scr__128,c10__shuf__scr__s0__timing,59601ef7787ae2e197b2d544d7e2cdb49f59fc2eaed8f2b052460d499ff90389,,10000,shufflenetv2,scratch,128,eval_10k,5.342024803161621,10000,1871.9493765887432,Tesla T4,2
+R00__timing__shuf__scr__128,c10__shuf__scr__s0__timing,59601ef7787ae2e197b2d544d7e2cdb49f59fc2eaed8f2b052460d499ff90389,,10000,shufflenetv2,scratch,128,bank_cond,14.085469484329224,10000,709.951486610048,Tesla T4,2

@@ -289,12 +289,34 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
 - Blockers: none. R01a / R01b outputs must be fetched, published as `tlcnn-cache-c10` / `tlcnn-cache-ext` and
   ingested (S09) before S02-S04 use the caches.
 
+### 2026-10-16 — INGEST R00
+- Done: fetched the R00 output with the CLI helper, `tools/ingest.py R00` (34/34 jobs, one revcore_sha
+  `59601ef7...`), `tools/validate.py R00` -> PASS; small CSVs in `results/merged/R00_*.csv`.
+- Gate: all 18 phase0 checkpoints reproduce `e0_baseline.csv` clean top-1, top-5 and JPEG-q5 with
+  max |diff| = 1.4e-14 (bit-exact, GPU eval, tolerance was 0.01). The double evaluation is identical.
+  Retraining mnv3 on the T4: pre s42 repeat 0 and 1 are bitwise identical (max weight diff 0.0) and
+  both equal phase0 (clean 93.88, JPEG q5 46.04, best val 93.92); scr s42 repeat 0 equals phase0
+  (clean 81.56, JPEG q5 68.99, best val 81.18). So uninterrupted training is fully reproducible on this stack.
+- Environment (Kaggle, T4): torch 2.11.0+cu128, torchvision 0.26.0, timm 1.0.29, numpy 2.1.3, scipy 1.16.3,
+  sklearn 1.6.1, Pillow 12.3.0 (libjpeg-turbo 6.2, webp 1.6.0), cv2 4.14.0, skimage 0.25.2, nltk 3.9.1 (wordnet
+  present), ffmpeg 6.1.1 with mjpeg, libwebp, libx264 and libx265 encoders; 2 x T4 visible, driver 580.178.04.
+  The param-count asserts passed, so these library versions give the v1 models. Local dev versions differ
+  (torch 2.13, timm 1.0.28); numerical equality on CPU vs T4 is not needed, only the Kaggle runs count.
+- Weights exported: mnv3 `torchvision:MobileNet_V3_Small_Weights.IMAGENET1K_V1`, shuf
+  `torchvision:ShuffleNet_V2_X0_5_Weights.IMAGENET1K_V1`, mvit `timm:mobilevit_xxs.cvnets_in1k`; each exported
+  file rebuilt the library-download model exactly (weights_check.csv). sha256 in `weights_manifest.json`.
+- Timing: ~75 s per training epoch for all three archs (~15 min per 12-epoch run, versus the provisional
+  10 / 8 / 20 min for mnv3 / shuf / mvit; the loader is the bottleneck at ~600 img/s with
+  2 workers; synthetic 224 px mnv3 1574 img/s, mvit 496 img/s; Tiny-IN 64 to 128 mnv3 3615, shuf 5024, mvit
+  1518 img/s. Whole R00 took 1.08 h of job time. The budget gate (S03) must use these.
+- Blockers: none. Human step pending: publish `weights/` as the `tlcnn-weights` dataset.
+
 ## F. Open questions (resolve and strike through)
 
-- F13 First real R00: does re-evaluating on a T4 reproduce `e0_baseline.csv` to 0.01 points? (the
+- ~~F13~~ **Answered (INGEST R00): yes, bit-exact (max diff 1.4e-14).** First real R00: does re-evaluating on a T4 reproduce `e0_baseline.csv` to 0.01 points? (the
   v1 values were produced on GPU; tolerance is exactly one test image). If not, S-FIX R00 decides
   between a tolerance change (documented) and investigating the device difference.
-- F14 `weights_export` records the timm tag for mobilevit_xxs in `weights_manifest.json` (this is
+- ~~F14~~ **Answered:** `timm:mobilevit_xxs.cvnets_in1k` (timm 1.0.29). `weights_export` records the timm tag for mobilevit_xxs in `weights_manifest.json` (this is
   also F7); copy it into section A after R00 is ingested.
 
 - F11 S00: `find_input` must support exclusion/alias lists (see DATASETS_REQUIRED N1).
@@ -306,13 +328,13 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
 - ~~F1 Exact v1 low-light RNG key tuple and default eval seed?~~ **Answered (S00):** see section A.
 - F2 Does the Kaggle ffmpeg MJPEG encoder accept qscale > 31 with `-qmax` raised, and does
   bpp keep dropping? Record achieved bpp per setting. (S01/R01a)
-- F3 Is libx265 available in Kaggle's ffmpeg? (R01a) If not, x265 conditions are dropped
+- ~~F3~~ **Answered (R00 import check): libx265, libx264, libwebp, mjpeg all present in ffmpeg 6.1.1; R01a records its own check.** Is libx265 available in Kaggle's ffmpeg? (R01a) If not, x265 conditions are dropped
   with a D-entry (not silently).
-- F4 Pillow libjpeg-turbo version on Kaggle vs locally (affects byte-identity of cache).
-- F5 Per-epoch wall time per arch on Kaggle T4 (R00 timing.csv) → budget gate.
+- F4 (R00: Kaggle Pillow 12.3.0 uses libjpeg-turbo 6.2, same Pillow version as local) Pillow libjpeg-turbo version on Kaggle vs locally (affects byte-identity of cache).
+- ~~F5~~ **Answered (R00): ~75-80 s per epoch for every arch.** Per-epoch wall time per arch on Kaggle T4 (R00 timing.csv) → budget gate.
 - F6 How the Kaggle GPU quota is charged for "GPU T4 x2" sessions (same rate as single
   GPU?). If same rate, run two shards per session (runner supports `--gpus 2`).
-- F7 Exact timm pretrained tag for mobilevit_xxs used in v1.
+- ~~F7~~ **Answered for the R00 environment:** `cvnets_in1k` (v1's timm version unknown). Exact timm pretrained tag for mobilevit_xxs used in v1.
 - ~~F9 How did v1 supply pretrained weights offline (a dataset, or internet-on runs)?~~
   **Answered (S-DS, 2026-10-16):** v1 notebooks ran with internet ON (orchestrator default
   `enable_internet=True`) and called torchvision `weights=...IMAGENET1K_V1` / timm

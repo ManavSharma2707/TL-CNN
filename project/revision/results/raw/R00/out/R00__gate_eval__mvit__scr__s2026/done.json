@@ -1,0 +1,36 @@
+{
+  "job_id": "R00__gate_eval__mvit__scr__s2026",
+  "type": "gate_eval",
+  "spec": {
+    "arch": "mobilevit",
+    "ckpt_name": "base_mobilevit_scratch_2026.pt",
+    "conditions": [
+      "clean_test",
+      "jpeg_q5"
+    ],
+    "expected": {
+      "clean_top1": 80.32,
+      "clean_top5": 98.98,
+      "jpeg_q5_acc": 70.08
+    },
+    "job_id": "R00__gate_eval__mvit__scr__s2026",
+    "regime": "scratch",
+    "seed": 2026,
+    "tolerance": 0.01,
+    "type": "gate_eval"
+  },
+  "revcore_sha": "59601ef7787ae2e197b2d544d7e2cdb49f59fc2eaed8f2b052460d499ff90389",
+  "started": "2026-10-16T16:10:06+00:00",
+  "finished": "2026-10-16T16:10:31+00:00",
+  "wall_s": 25.38,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "gate.csv"
+  ],
+  "summary": {
+    "gate_pass": true,
+    "checkpoint_sha256": "b7259e032b0ee352367d6beca7cdf9af0ae52f64480e2f9439d9169b7ec1972e",
+    "clean_top1": 80.32000000000001,
+    "jpeg_q5_acc": 70.08
+  }
+}

@@ -1,0 +1,29 @@
+[
+  {
+    "arch": "mobilenetv3",
+    "file": "imagenet__mobilenetv3.pt",
+    "sha256": "c088eaf234e06f5b448b9d0e235262f6a29b874fc72da333e9fb55e5c3430fa2",
+    "tag": "torchvision:MobileNet_V3_Small_Weights.IMAGENET1K_V1",
+    "source": "https://download.pytorch.org/models/mobilenet_v3_small-047dcff4.pth",
+    "timm_version": "1.0.29",
+    "torch_version": "2.11.0+cu128"
+  },
+  {
+    "arch": "shufflenetv2",
+    "file": "imagenet__shufflenetv2.pt",
+    "sha256": "89a0e3d75db9674977c6aab6f1236d93f6fb57c26aae0d8044a4f65ab494df4a",
+    "tag": "torchvision:ShuffleNet_V2_X0_5_Weights.IMAGENET1K_V1",
+    "source": "https://download.pytorch.org/models/shufflenetv2_x0.5-f707e7126e.pth",
+    "timm_version": "1.0.29",
+    "torch_version": "2.11.0+cu128"
+  },
+  {
+    "arch": "mobilevit",
+    "file": "imagenet__mobilevit.pt",
+    "sha256": "8f065ba638c97dfbc5c57734bc989193bbc2d7936a42d120b3efd1d4f70146d8",
+    "tag": "timm:mobilevit_xxs.cvnets_in1k",
+    "source": "timm/mobilevit_xxs.cvnets_in1k",
+    "timm_version": "1.0.29",
+    "torch_version": "2.11.0+cu128"
+  }
+]

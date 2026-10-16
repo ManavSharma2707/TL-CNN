@@ -1,0 +1,43 @@
+{
+  "job_id": "R00__import_check",
+  "type": "import_check",
+  "spec": {
+    "encoders": [
+      "mjpeg",
+      "libwebp",
+      "libx264",
+      "libx265"
+    ],
+    "job_id": "R00__import_check",
+    "libs": [
+      "timm",
+      "torch",
+      "torchvision",
+      "numpy",
+      "pandas",
+      "scipy",
+      "sklearn",
+      "statsmodels",
+      "skimage",
+      "cv2",
+      "nltk",
+      "PIL",
+      "matplotlib",
+      "tqdm"
+    ],
+    "notes": "Day-1 surfacing of missing libraries / ffmpeg encoders (F3)",
+    "type": "import_check"
+  },
+  "revcore_sha": "59601ef7787ae2e197b2d544d7e2cdb49f59fc2eaed8f2b052460d499ff90389",
+  "started": "2026-10-16T16:04:16+00:00",
+  "finished": "2026-10-16T16:04:19+00:00",
+  "wall_s": 3.57,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "import_check.csv"
+  ],
+  "summary": {
+    "missing": [],
+    "all_present": true
+  }
+}
