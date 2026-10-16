@@ -182,9 +182,10 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
 - **D-023** Source hash definition (`revcore.env.compute_sha`, `tools/bundle_sha.py`): sha256 over
   `relpath NUL bytes NUL` for every `*.py` in the package, sorted, CRLF to LF, exactly one trailing LF.
 
-- **D-024** Kaggle CLI use by Claude is permitted only in session S-PUSH, only to upload/start built
-  runner notebooks via `_private/tools/` helpers, with credentials used for that purpose only
-  (CLAUDE.md 4.3). `git push` remains the human's job.
+- **D-024** (revised) Any session may use the Kaggle CLI via `_private/tools/` helpers only to push/start
+  its built runner notebooks, check their status and download their outputs for INGEST; credentials for
+  that purpose only (CLAUDE.md 4.3). Build sessions push at the end, INGEST sessions fetch first.
+  `git push` remains the human's job.
 
 ## E. Session log (append below; newest last)
 

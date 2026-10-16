@@ -2,6 +2,7 @@
 
 Status vocabulary — sessions: `todo · doing · done · blocked`.
 Notebooks: `todo · built · running · finished · ingested+validated · ingested+issues · failed`.
+Build sessions set `running` after pushing via the CLI; INGEST sessions fetch the output first (SESSIONS standing rules).
 Always update the "Updated" column with the date and session ID.
 
 ## 1. Claude sessions

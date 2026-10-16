@@ -203,7 +203,7 @@ Session S-PUSH. Read project/revision/context/CLAUDE.md and follow it; do S-PUSH
 exactly. Notebooks: rev_R00.ipynb. Upload and start.
 ```
 Claude uses the CLI helpers only to upload/start those notebooks and does nothing else with the
-credentials. **You do next:** attach/verify inputs if it reports any blocked, then INGEST when finished.
+credentials. Also usable as `S-PUSH status` and `S-PUSH fetch` (download completed outputs, then run INGEST). Build prompts push their own notebooks at the end; INGEST prompts fetch first. **You do next:** attach/verify inputs if it reports any blocked, then INGEST when finished.
 
 ---
 

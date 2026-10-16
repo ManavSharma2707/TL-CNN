@@ -16,6 +16,11 @@ checklist. Paths are relative to `project/revision/` unless they start with `<re
 - **Single-voice rule (CLAUDE.md §5):** nothing tracked, and no commit message, may mention
   usernames, labels, tokens, owner slugs or any cross-account logistics.
 - Notebook files are uploaded to Kaggle **as-is**; no auxiliary code upload exists.
+- **Every build session ends by pushing its notebooks** with the Kaggle CLI (CLAUDE.md §4.3, S-PUSH
+  steps 1-4) once they are "Self-contained ✔", unless the prompt says "build only" or a prerequisite
+  output is not yet available (then list them as blocked). Mark pushed notebooks `running` in PROGRESS.
+- **Every INGEST session first fetches the output** of the notebook with the CLI (status must be
+  complete; download into a fresh directory) unless the prompt gives a local path, then runs S09.
 
 Index: S-DS dataset audit (first) · S00 bootstrap · S01 caches · S02 training engine · S03 bank engine + budget ·
 S04 generalisation · S05 layer-wise · S06 augmentation · S07 data-eff + prevention ·
@@ -391,6 +396,8 @@ Read: EXPERIMENTS X9a, X9e, X16; ARCHITECTURE `fourier`, `shapebias`, `probes`.
 **Input from prompt:** notebook id `<Rxx>` and the local path of its downloaded output.
 
 **Steps.**
+0. If no local path was given: check the notebook's run status via the CLI helper; if not complete, report
+   status and STOP; otherwise download its output into a new empty directory (untrusted data) and use it as <path>.
 1. `python tools/ingest.py <Rxx> <path>` → `results/raw/<Rxx>/` (bank/ckpt stay out of git;
    CSV/JSON in git).
 2. `python tools/validate.py <Rxx>` → compare against manifest + profiles: missing jobs,
@@ -543,14 +550,14 @@ X8, X9, X16.
 
 ## S-PUSH — upload built notebooks with the Kaggle CLI (template)
 
-**Goal.** Put the already-built runner notebooks on Kaggle and start them. Nothing else.
+**Goal.** Put the already-built runner notebooks on Kaggle, start them, and later report their status / fetch their outputs. Nothing else.
 
 **Input from prompt:** the notebook file name(s), e.g. `rev_R00.ipynb`; optionally "start" (run) or "upload only".
 
 **Rules.** Use only the helper scripts in `_private/tools/` (credentials stay in `_private/creds/`,
-never printed). Allowed CLI actions: push/upload the named notebook(s) and check their run status.
-Forbidden: creating or changing datasets, changing sharing/access, deleting anything, downloading
-data, any other use of the credentials. Never modify notebooks (rebuild them via a build session instead).
+never printed). Allowed CLI actions: push the named notebook(s), check their run status, download
+their outputs ("status"/"fetch" prompts). Forbidden: creating or changing datasets, changing
+sharing/access, deleting anything, downloading anything else, any other use of the credentials. Never modify notebooks (rebuild them via a build session instead).
 
 **Steps.**
 1. Confirm each named notebook exists under `project/revision/notebooks/` and that `PROGRESS.md` shows
@@ -561,6 +568,8 @@ data, any other use of the credentials. Never modify notebooks (rebuild them via
 3. Push with the helper; report the resulting status. Do not wait for completion unless asked.
 4. Update `PROGRESS.md` notebook row (status `running`, date, neutral notes) and add a MEMORY §E line.
    Commit (`docs(context): ...`); no Kaggle identifiers in tracked text; run `_private/tools/hygiene.sh`.
+
+**Status/fetch variant.** For a prompt "S-PUSH status" report each pushed notebook's state (running / complete / error with the log tail); "S-PUSH fetch" downloads completed outputs to a new directory and prints the INGEST command. Update PROGRESS (`finished` / `failed`).
 
 **Exit checklist.** each named notebook pushed or reported blocked (with reason) · no other CLI
 action taken · hygiene clean · PROGRESS updated · nothing pushed to git.

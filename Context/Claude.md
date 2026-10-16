@@ -23,6 +23,7 @@ so that every reviewer comment has hard evidence behind it.
      numbers worth remembering). Add new decisions to `MEMORY.md §D` with the next
      `D-###` number. Resolve or add open questions in `§F`.
    - Make the final commit of the session (see §4). **Never push** — see §4.3.
+   - If the session built notebooks: push them with the Kaggle CLI (§4.3) and report the status.
    - Print the session's "exit checklist" (from `SESSIONS.md`) with ✅/❌ per line, then
      the "Ready to push" block (§4.4), then the exact human next steps (which notebook
      files to upload/run, which outputs to bring back, which datasets to share).
@@ -142,11 +143,14 @@ Refs: S<session-id>[, X#, R##, B##]
 ### 4.3 Never push (git)
 - **Do not run `git push`** (or `git push --force`, `gh pr create`, `gh repo …`,
   or anything that publishes code). Pushing to git is the human's job.
-- **Single exception: session S-PUSH** (SESSIONS.md). Only when the prompt names S-PUSH may the
-  Kaggle CLI be used, and only to upload/start the already-built runner notebooks from
-  `project/revision/notebooks/` through the helper scripts in `_private/tools/`. Credentials are
-  used for that purpose only: no dataset creation, no access changes, no deleting, no reading other
-  data, no other use. Push metadata is generated into `_private/push/` (git-ignored), never tracked.
+- **Kaggle CLI exception (any session).** A session may use the Kaggle CLI through the helper
+  scripts in `_private/tools/`, and only for: (1) pushing/starting the runner notebooks that
+  session built (or that the prompt names) from `project/revision/notebooks/`; (2) checking the run
+  status of notebooks it pushed; (3) downloading the outputs of those notebooks for INGEST. Credentials
+  are used for these purposes only: no dataset creation/versioning/sharing, no access changes, no
+  deleting, no other downloads, no other use. A notebook is pushed only after it passed
+  `check_selfcontained` and is marked "Self-contained ✔". Push metadata is generated into
+  `_private/push/` (git-ignored), never tracked. S-PUSH (SESSIONS.md) is the stand-alone form.
 - Do not configure remotes, do not change branches the human is on without being asked.
   Work on the current branch; if the current branch is `main`/`master`, create and switch
   to `revision/<session-id>-<short-topic>` before the first commit and tell the human.
