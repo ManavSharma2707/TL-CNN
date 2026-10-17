@@ -23,7 +23,7 @@ dataset). Size is approximate.
 | `exdark` | ExDark images by class folder **plus the official lighting-type annotation list** (needed by X12 stratification) | public | 1.5 GB | R01b, R03a/b/c |
 | `gtsrb` | GTSRB train images + `Train.csv`; test images + `Test.csv` (labels) | public | 0.6 GB | R01b, R04a/b |
 | `food-101` | Food-101 (`images/<class>/*.jpg`, `meta/`) | public | 5–10 GB | R01b, R04a/b |
-| `stl10` | STL-10 (96 px) images — texture/style source for cue-conflict (X9e) | public | 2 GB | R01b, R12b |
+| `stl10` | STL-10 official binary release **with labels** (`test_X.bin`, `test_y.bin`), the 303 MB copy without the unlabeled file; the image-only public copy cannot be used (no class labels, F15) | public | 0.3 GB | R01b, R12b |
 | `imageclasslist` | `imageclasslist.txt` — official ExDark per-image class / lighting-type / split list (7,363 rows) | built once from the official ExDark release | <1 MB | R01b, R03a/b/c |
 | phase0 checkpoints (`base_`) | 18 files `base_{mobilenetv3,shufflenetv2,mobilevit}_{pretrained,scratch}_{42,123,2026}.pt` | v1-private | 0.25 GB | R00, R02* (import), R03*, R08*, R10, R12* |
 | v1 Tiny-IN E1 checkpoints (`e1-checkpoints`) | 4 files `e1_{mobilenetv3,shufflenetv2}_{pretrained,scratch}_42.pt` (no MobileViT) | v1-private | 0.07 GB | R06a (seed-42 reuse; MobileViT seed 42 must be trained in R06b) |

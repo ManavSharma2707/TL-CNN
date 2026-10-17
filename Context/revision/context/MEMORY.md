@@ -265,6 +265,17 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
   Output tab. Pushed for R01a, R02a, R02b, R02c_s1, R02c_s2, R07a, R07b (all ran to COMPLETE); push metadata only
   in the private folder.
 
+- **D-035** STL-10 source and notebook-source rule. (1) F15 answered: the image-only public STL-10 copy has no
+  labels; R01b uses the labelled binary release (303 MB, `test_X.bin` / `test_y.bin`), and the preflight now rejects a
+  copy without labels in the first minute. R01c re-ran only the style-pool job with that copy as a proof on real
+  data (7,200 images, 800 per shared class, AdaIN weights fetched). (2) Kaggle accepts another notebook's output as
+  an input (`kernel_sources`) only if that notebook's **latest run completed**; a run that ended in ERROR is rejected
+  with "not valid kernel sources". So R01b is re-run in full (7 jobs, ~3.5 h CPU) rather than merged with R01c, and the
+  cache-ext publisher takes R01b only.
+- **D-036** Working tree hygiene: another session was editing `revcore` (S03) while this one built notebooks. Notebooks
+  must be built from committed sources only; when the tree is dirty, build from a `git archive HEAD` export and check
+  the embedded sha equals the committed `bundle_sha`.
+
 ## E. Session log (append below; newest last)
 
 <!-- template:
@@ -390,7 +401,7 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
   d*=6 with 38 clusters and 100/100 classes, Food-disjoint 90 classes, GTSRB 35,288/3,921/12,630, ExDark 2,853
   images) and failed 3: `ext_style` (STL-10 layout) and both `ext_cstyle` jobs (glass_blur / fog library
   incompatibilities). All fixed in code; R01b must be rebuilt, re-pushed and re-run.
-- Blockers: STL-10 labels (F15); R01b re-run.
+- Blockers: R01b re-run (version 5 pushed 2026-10-17, labelled STL-10 attached, expected ~3.5 h) and then its publisher.
 - R07a resume (2026-10-17): re-pushed with its own earlier output attached (same embedded sha as its first five jobs on
   purpose); `import_resume_state` carried the five finished checkpoints and the interrupted run's resume file into the
   new output, the sixth job resumed from epoch 48 and finished. Final long-run results (best-val model; clean test
@@ -410,7 +421,7 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
   also F7); copy it into section A after R00 is ingested.
 
 - F11 S00: `find_input` must support exclusion/alias lists (see DATASETS_REQUIRED N1).
-- F15 R01b: the public STL-10 copy is flat PNG folders (`train_images` 5,000, `test_images` 8,000, `unlabeled_images`)
+- ~~F15~~ **Answered (2026-10-17):** the image-only copy has no labels; use the labelled binary release (D-035). Earlier note: the public STL-10 copy is flat PNG folders (`train_images` 5,000, `test_images` 8,000, `unlabeled_images`)
   and the file listing showed no label file in its first 205 pages. The class labels needed for the shared-9 style
   pool must come from somewhere: check whether this copy ships a test-label CSV (the loader now looks for one and
   fails with a listing otherwise), else pick another STL-10 copy with labels (binary release) and update
