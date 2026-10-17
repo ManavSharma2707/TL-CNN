@@ -53,6 +53,18 @@ META = {
     'R07b': {'title': 'X7 long scratch runs (60 epochs), MobileViT-XXS x seeds 42, 123',
              'accelerator': 'GPU T4 x1', 'internet': False, 'hours': 3.1,
              'publish': 'the output as a dataset whose name contains `tlcnn-out-R07b`'},
+    'R03a': {'title': 'Logit bank, MobileNetV3-Small: core profile (20 models), extended profile (ext5 seeds, 10 models), MC dropout (20 passes)',
+             'accelerator': 'GPU T4 x1', 'internet': False, 'hours': 3.3,
+             'publish': 'the output as a dataset whose name contains `tlcnn-out-R03a`'},
+    'R03b': {'title': 'Logit bank, ShuffleNetV2 x0.5: core profile (20 models), extended profile (ext5 seeds, 10 models)',
+             'accelerator': 'GPU T4 x1', 'internet': False, 'hours': 2.1,
+             'publish': 'the output as a dataset whose name contains `tlcnn-out-R03b`'},
+    'R03c': {'title': 'Logit bank, MobileViT-XXS (shard 1: core profile, 20 models; shard 2: extended profile, ext5 seeds, 10 models)',
+             'accelerator': 'GPU T4 x1', 'internet': False, 'hours': '3.9 (shard 1) / 2.3 (shard 2)',
+             'publish': 'the output as a dataset whose name contains `tlcnn-out-R03c-s1` (shard 1) or `tlcnn-out-R03c-s2` (shard 2)'},
+    'R07c': {'title': 'Logit bank of the eight X7 long scratch models (60 epochs): core profile',
+             'accelerator': 'GPU T4 x1', 'internet': False, 'hours': 1.1,
+             'publish': 'the output as a dataset whose name contains `tlcnn-out-R07c`'},
 }
 
 
@@ -151,7 +163,7 @@ source, the job manifest and the source hash below; no code is imported from any
         "MANIFEST = os.path.join(config.work_dir(), 'manifest.jsonl')\n"
         "JOBS = jobs.load_manifest(MANIFEST)\n"
         "preflight.check(preflight.requirements_for_jobs(JOBS))\n"))
-    shard_arg = repr(shard)
+    shard_arg = 'None'     # the shard's jobs are already the embedded manifest; sharding again would drop jobs (S03 fix)
     cells.append(code_cell(
         "run_error = None\n"
         "try:\n"

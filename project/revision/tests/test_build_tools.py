@@ -117,3 +117,17 @@ def test_r01_notebooks_build_and_pass_static_rules(tmp_path, name, pip):
     _fresh()
     cs.check_b(raw, 'rev_R00.ipynb')
     assert cs.results == [not pip]
+
+
+@pytest.mark.parametrize('shard,job', [('1/2', 'R03c__bank__mvit__core'), ('2/2', 'R03c__bank__mvit__ext')])
+def test_sharded_notebook_embeds_its_own_jobs_and_does_not_shard_again(tmp_path, shard, job):
+    """S03 fix: the embedded manifest already holds only the shard's jobs, so the run cell must not shard
+    a second time (that dropped the only job of shard 2)."""
+    subprocess.run([sys.executable, os.path.join(TOOLS, 'build_notebook.py'), os.path.join(REV, 'jobs', 'R03c.jsonl'),
+                    '--shard', shard, '--out-dir', str(tmp_path)], check=True, capture_output=True)
+    name = f"rev_R03c_s{shard[0]}.ipynb"
+    cells = [''.join(c['source']) for c in json.load(open(tmp_path / name, encoding='utf-8'))['cells']]
+    man = [c for c in cells if c.startswith('%%writefile') and c.split('\n', 1)[0].endswith('manifest.jsonl')]
+    assert len(man) == 1 and man[0].count('"type"') == 1 and job in man[0]
+    run = [c for c in cells if 'runner.run(' in c]
+    assert len(run) == 1 and 'shard=None' in run[0]
