@@ -1,0 +1,29 @@
+basis_timing,notebook,status,basis,shards,accelerator,provisional_h,projected_h,note
+R00 Tesla T4: epoch_s mnv3 74.8 / mvit 79.7 / shuf 75.3; loader 1783 img/s,R00,finished,actual,1,GPU T4,,1.08,"34 jobs, summed job wall time"
+R00 Tesla T4: epoch_s mnv3 74.8 / mvit 79.7 / shuf 75.3; loader 1783 img/s,R01a,finished,actual,1,CPU,,3.17,"7 jobs, summed job wall time"
+R00 Tesla T4: epoch_s mnv3 74.8 / mvit 79.7 / shuf 75.3; loader 1783 img/s,R02a,finished,actual,1,GPU T4,,3.79,"17 jobs, summed job wall time"
+R00 Tesla T4: epoch_s mnv3 74.8 / mvit 79.7 / shuf 75.3; loader 1783 img/s,R02b,finished,actual,1,GPU T4,,3.88,"17 jobs, summed job wall time"
+R00 Tesla T4: epoch_s mnv3 74.8 / mvit 79.7 / shuf 75.3; loader 1783 img/s,R02c,finished,actual,1,GPU T4,,4.62,"17 jobs, summed job wall time"
+R00 Tesla T4: epoch_s mnv3 74.8 / mvit 79.7 / shuf 75.3; loader 1783 img/s,R07a,finished,actual,1,GPU T4,,7.18,"6 jobs, summed job wall time"
+R00 Tesla T4: epoch_s mnv3 74.8 / mvit 79.7 / shuf 75.3; loader 1783 img/s,R07b,finished,actual,1,GPU T4,,3.34,"2 jobs, summed job wall time"
+R00 Tesla T4: epoch_s mnv3 74.8 / mvit 79.7 / shuf 75.3; loader 1783 img/s,R01b,running,plan,1,CPU,,3.5,"CPU notebook (not GPU quota); re-run of 7 jobs, ~3.5 h expected"
+R00 Tesla T4: epoch_s mnv3 74.8 / mvit 79.7 / shuf 75.3; loader 1783 img/s,R03a,todo,model,1,GPU T4,1.5,3.25,"bank__mnv3__core 1.65 h, bank__mnv3__ext 0.99 h, bank__mnv3__mcdrop 0.31 h"
+R00 Tesla T4: epoch_s mnv3 74.8 / mvit 79.7 / shuf 75.3; loader 1783 img/s,R03b,todo,model,1,GPU T4,1.5,2.11,"bank__shuf__core 1.19 h, bank__shuf__ext 0.73 h"
+R00 Tesla T4: epoch_s mnv3 74.8 / mvit 79.7 / shuf 75.3; loader 1783 img/s,R03c,todo,model,2,GPU T4,3.5,6.83,"bank__mvit__core 3.93 h, bank__mvit__ext 2.28 h"
+R00 Tesla T4: epoch_s mnv3 74.8 / mvit 79.7 / shuf 75.3; loader 1783 img/s,R07c,todo,model,1,GPU T4,,1.06,"bank__mnv3__long60 0.29 h, bank__shuf__long60 0.29 h, bank__mvit__long60 0.39 h"
+R00 Tesla T4: epoch_s mnv3 74.8 / mvit 79.7 / shuf 75.3; loader 1783 img/s,R04a,todo,plan,1,GPU T4,8.0,11.37,X6a GTSRB (3 archs) + Food mnv3/shuf; x1.42 (measured/provisional epoch time)
+R00 Tesla T4: epoch_s mnv3 74.8 / mvit 79.7 / shuf 75.3; loader 1783 img/s,R04b,todo,plan,1,GPU T4,5.5,4.38,X6a Food mvit; x0.80 (measured/provisional epoch time)
+R00 Tesla T4: epoch_s mnv3 74.8 / mvit 79.7 / shuf 75.3; loader 1783 img/s,R05a,todo,plan,1,GPU T4,7.0,11.83,X6b pretrain A + mnv3/shuf transfers; x1.69 (measured/provisional epoch time)
+R00 Tesla T4: epoch_s mnv3 74.8 / mvit 79.7 / shuf 75.3; loader 1783 img/s,R05b,todo,plan,1,GPU T4,4.0,3.19,X6b mvit; x0.80 (measured/provisional epoch time)
+R00 Tesla T4: epoch_s mnv3 74.8 / mvit 79.7 / shuf 75.3; loader 1783 img/s,R06a,todo,plan,1,GPU T4,6.5,10.98,X6c mnv3/shuf; x1.69 (measured/provisional epoch time)
+R00 Tesla T4: epoch_s mnv3 74.8 / mvit 79.7 / shuf 75.3; loader 1783 img/s,R06b,todo,plan,1,GPU T4,5.0,3.99,X6c mvit part 1; x0.80 (measured/provisional epoch time)
+R00 Tesla T4: epoch_s mnv3 74.8 / mvit 79.7 / shuf 75.3; loader 1783 img/s,R06c,todo,plan,1,GPU T4,5.0,3.99,X6c mvit part 2; x0.80 (measured/provisional epoch time)
+R00 Tesla T4: epoch_s mnv3 74.8 / mvit 79.7 / shuf 75.3; loader 1783 img/s,R08a,todo,plan,2,GPU T4,11.0,16.46,X8a mnv3 ladders + X8b; x1.50 (measured/provisional epoch time)
+R00 Tesla T4: epoch_s mnv3 74.8 / mvit 79.7 / shuf 75.3; loader 1783 img/s,R08b,todo,plan,2,GPU T4,10.0,13.4,X8a shuf/mvit ladders + X8e; x1.34 (measured/provisional epoch time)
+R00 Tesla T4: epoch_s mnv3 74.8 / mvit 79.7 / shuf 75.3; loader 1783 img/s,R08c,todo,plan,1,GPU T4,3.0,3.0,"X8c stitching, X8d probes, X8f (small jobs; no rescaling); x1.00 (measured/provisional epoch time)"
+R00 Tesla T4: epoch_s mnv3 74.8 / mvit 79.7 / shuf 75.3; loader 1783 img/s,R09a,todo,plan,4,GPU T4,16.0,19.89,X10a (4 shards: mnv3 / shuf / mvit x2); x1.24 (measured/provisional epoch time)
+R00 Tesla T4: epoch_s mnv3 74.8 / mvit 79.7 / shuf 75.3; loader 1783 img/s,R09b,todo,plan,3,GPU T4,13.0,18.1,"X10b,c,e,f; x1.39 (measured/provisional epoch time)"
+R00 Tesla T4: epoch_s mnv3 74.8 / mvit 79.7 / shuf 75.3; loader 1783 img/s,R10,todo,plan,3,GPU T4,12.5,17.4,X13a probes + X13b data-efficiency; x1.39 (measured/provisional epoch time)
+R00 Tesla T4: epoch_s mnv3 74.8 / mvit 79.7 / shuf 75.3; loader 1783 img/s,R11,todo,plan,2,GPU T4,10.5,14.62,X14 prevention; x1.39 (measured/provisional epoch time)
+R00 Tesla T4: epoch_s mnv3 74.8 / mvit 79.7 / shuf 75.3; loader 1783 img/s,R12a,todo,plan,2,GPU T4,5.5,5.5,X9a heat maps (inference only; no rescaling); x1.00 (measured/provisional epoch time)
+R00 Tesla T4: epoch_s mnv3 74.8 / mvit 79.7 / shuf 75.3; loader 1783 img/s,R12b,todo,plan,1,GPU T4,2.0,2.0,"X9e cue-conflict, X16 CKA/DB (inference only; no rescaling); x1.00 (measured/provisional epoch time)"

@@ -1,0 +1,229 @@
+"""Budget gate (SCHEDULE section 3): projected GPU-hours per notebook from the measured R00 timings.
+
+usage: python tools/budget.py [--available HOURS] [--two-gpu yes|no|unknown] [--out results/merged/budget.csv]
+
+How each row is obtained (column `basis`):
+  actual    notebook already finished and ingested: sum of the job wall times in results/raw/<nb>/out/*/done.json
+  model     manifest exists in jobs/: per-job model from the R00 numbers (formulas below)
+  plan      no manifest yet (S04-S08 not run): SCHEDULE section 1 provisional hours, rescaled by the measured
+            per-architecture speed ratio (measured 12-epoch time / provisional time) for the notebook's architecture
+            mix. This is an estimate of the order of +-30 %; it is replaced by the `model` basis as soon as the
+            session that builds the manifest exists.
+
+Formulas (all seconds on one T4):
+  train job   epochs * (epoch_s[arch] + traj_eval_s * log_traj) + final_eval_s        epoch_s from R00 train_epoch rows
+  bank job    sum over conditions of max(n / loader_ips, K * n / fwd_ips[arch]) (+ container decode), fp32 forward;
+              MC dropout evaluates the trunk once, so a condition costs the same as a deterministic one
+  fwd_ips[arch] = synthetic_train_ips_128[arch] * FWD_OVER_TRAIN / FP32_OVER_AMP   (assumption, see constants; the
+              first R03 run's bank_timing.csv replaces it)
+  loader_ips  = measured eval_10k images/s of R00 (2 DataLoader workers; ~1850 img/s)
+The comparison with the available quota is done only when --available is given (SCHEDULE section 3 step 2); without
+a number the table is printed and nothing is reduced.
+"""
+import argparse
+import glob
+import json
+import os
+import sys
+
+import pandas as pd
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REV = os.path.dirname(HERE)
+sys.path.insert(0, REV)
+
+from revcore import evalbank, jobs as jobs_mod  # noqa: E402
+from revcore.config import ARCH_SHORT  # noqa: E402
+from revcore.conditions import get as get_cond  # noqa: E402
+
+RES = os.environ.get('REVCORE_RESULTS', os.path.join(REV, 'results'))
+
+# --- assumptions that R00 did not measure (documented, refined from bank_timing.csv after the first bank run)
+FWD_OVER_TRAIN = 3.0        # a forward pass costs about a third of forward + backward
+FP32_OVER_AMP = 1.75        # fp32 inference vs AMP on a T4 for these small networks
+TRAJ_EVAL_S = 11.0          # per-epoch clean + JPEG-q5 test evaluation of the trajectory logger (S02 measurement)
+FINAL_EVAL_S = 20.0         # final evaluation + checkpoint writing per train job
+CONTAINER_DECODE_S = 4.0    # ffmpeg decode of 10,000 frames into the memmap, per container condition
+SERIAL_OVERHEAD = 1.10      # model loading, preflight, imports, zip: +10 % on every notebook
+
+# SCHEDULE section 1: notebook -> (provisional hours, {arch: share of the training work} or None, shards, note)
+PLAN = {
+    'R04a': (8.0, {'mobilenetv3': 0.35, 'shufflenetv2': 0.35, 'mobilevit': 0.30}, 1, 'X6a GTSRB (3 archs) + Food mnv3/shuf'),
+    'R04b': (5.5, {'mobilevit': 1.0}, 1, 'X6a Food mvit'),
+    'R05a': (7.0, {'mobilenetv3': 0.5, 'shufflenetv2': 0.5}, 1, 'X6b pretrain A + mnv3/shuf transfers'),
+    'R05b': (4.0, {'mobilevit': 1.0}, 1, 'X6b mvit'),
+    'R06a': (6.5, {'mobilenetv3': 0.5, 'shufflenetv2': 0.5}, 1, 'X6c mnv3/shuf'),
+    'R06b': (5.0, {'mobilevit': 1.0}, 1, 'X6c mvit part 1'),
+    'R06c': (5.0, {'mobilevit': 1.0}, 1, 'X6c mvit part 2'),
+    'R08a': (11.0, {'mobilenetv3': 1.0}, 2, 'X8a mnv3 ladders + X8b'),
+    'R08b': (10.0, {'shufflenetv2': 0.5, 'mobilevit': 0.5}, 2, 'X8a shuf/mvit ladders + X8e'),
+    'R08c': (3.0, None, 1, 'X8c stitching, X8d probes, X8f (small jobs; no rescaling)'),
+    'R09a': (16.0, {'mobilenetv3': 0.25, 'shufflenetv2': 0.25, 'mobilevit': 0.5}, 4, 'X10a (4 shards: mnv3 / shuf / mvit x2)'),
+    'R09b': (13.0, {'mobilenetv3': 1 / 3, 'shufflenetv2': 1 / 3, 'mobilevit': 1 / 3}, 3, 'X10b,c,e,f'),
+    'R10': (12.5, {'mobilenetv3': 1 / 3, 'shufflenetv2': 1 / 3, 'mobilevit': 1 / 3}, 3, 'X13a probes + X13b data-efficiency'),
+    'R11': (10.5, {'mobilenetv3': 1 / 3, 'shufflenetv2': 1 / 3, 'mobilevit': 1 / 3}, 2, 'X14 prevention'),
+    'R12a': (5.5, None, 2, 'X9a heat maps (inference only; no rescaling)'),
+    'R12b': (2.0, None, 1, 'X9e cue-conflict, X16 CKA/DB (inference only; no rescaling)'),
+}
+PROVISIONAL_12EP_MIN = {'mobilenetv3': 10.0, 'shufflenetv2': 8.0, 'mobilevit': 20.0}   # SCHEDULE section 1 header
+
+DONE = {'R00': ['R00'], 'R01a': ['R01a'], 'R02a': ['R02a'], 'R02b': ['R02b'], 'R02c': ['R02c_s1', 'R02c_s2'],
+        'R07a': ['R07a'], 'R07b': ['R07b']}
+CPU_ONLY = {'R01a', 'R01b'}
+
+
+# ------------------------------------------------------------------------------ timing
+def load_timing(path=None):
+    path = path or os.path.join(RES, 'merged', 'R00_timing.csv')
+    t = pd.read_csv(path)
+    out = {'loader_ips': float(t[t.phase == 'eval_10k'].images_per_s.mean()), 'epoch_s': {}, 'train_ips_128': {},
+           'train_ips_224': {}, 'bank_cond_s': float(t[t.phase == 'bank_cond'].seconds.mean())}
+    for arch, g in t.groupby('arch'):
+        full = g[(g.phase == 'train_epoch') & (g.workers > 0)]
+        out['epoch_s'][arch] = float(full.seconds.mean())
+        syn = g[(g.phase == 'train_epoch') & (g.workers == 0)]
+        out['train_ips_128'][arch] = float(syn[syn.img_size == 128].images_per_s.mean())
+        out['train_ips_224'][arch] = float(syn[syn.img_size == 224].images_per_s.mean()) if (syn.img_size == 224).any() else float('nan')
+    out['gpu'] = str(t.gpu.iloc[0])
+    return out
+
+
+def speed_ratio(timing):
+    """measured 12-epoch minutes / provisional minutes, per architecture."""
+    return {a: 12 * timing['epoch_s'][a] / 60.0 / PROVISIONAL_12EP_MIN[a] for a in PROVISIONAL_12EP_MIN}
+
+
+def fwd_ips(timing, arch):
+    return timing['train_ips_128'][arch] * FWD_OVER_TRAIN / FP32_OVER_AMP
+
+
+# -------------------------------------------------------------------------- job models
+def train_seconds(j, timing):
+    ep = timing['epoch_s'][j['arch']] + (TRAJ_EVAL_S if j.get('log_traj', True) else 0.0)
+    return j['epochs'] * ep + FINAL_EVAL_S
+
+
+def bank_seconds(j, timing, optional_f2=True):
+    arch, K = j['arch'], len(j['models'])
+    conds = evalbank.profile_conditions(j['profile'], include_optional=optional_f2)
+    total = 0.0
+    for cid in conds:
+        c = get_cond(cid)
+        n = c.n_images or 10000
+        t = max(n / timing['loader_ips'], K * n / fwd_ips(timing, arch))
+        if c.family in ('mjpeg', 'x264', 'x265'):
+            t += CONTAINER_DECODE_S
+        total += t
+    return total
+
+
+def manifest_seconds(path, timing):
+    parts = {'train': 0.0, 'bank': 0.0, 'import': 0.0}
+    for j in jobs_mod.load_manifest(path):
+        if j['type'] == 'train':
+            parts['train'] += train_seconds(j, timing)
+        elif j['type'] == 'bank':
+            parts['bank'] += bank_seconds(j, timing)
+        elif j['type'] == 'import_ckpt':
+            parts['import'] += 30.0
+        else:
+            raise ValueError(f"{path}: job type {j['type']!r} has no cost model in tools/budget.py")
+    return parts
+
+
+def done_hours(names):
+    tot, n = 0.0, 0
+    for nb in names:
+        for f in glob.glob(os.path.join(RES, 'raw', nb, 'out', '*', 'done.json')):
+            tot += json.load(open(f))['wall_s']
+            n += 1
+    return tot / 3600.0, n
+
+
+# ------------------------------------------------------------------------------ table
+def build_table(timing):
+    ratio = speed_ratio(timing)
+    rows = []
+
+    def add(nb, basis, hours, status, shards=1, accel='GPU T4', prov=None, note=''):
+        rows.append({'notebook': nb, 'status': status, 'basis': basis, 'shards': shards, 'accelerator': accel,
+                     'provisional_h': prov, 'projected_h': round(hours, 2), 'note': note})
+
+    for nb, names in DONE.items():
+        h, n = done_hours(names)
+        cpu = nb in CPU_ONLY
+        add(nb, 'actual', h, 'finished', accel='CPU' if cpu else 'GPU T4', note=f'{n} jobs, summed job wall time')
+    add('R01b', 'plan', 3.5, 'running', accel='CPU', note='CPU notebook (not GPU quota); re-run of 7 jobs, ~3.5 h expected')
+
+    # bank notebooks from manifests (R03a/b/c, R07c)
+    prov = {'R03a': 1.5, 'R03b': 1.5, 'R03c': 3.5, 'R07c': None}
+    for nb in ('R03a', 'R03b', 'R03c', 'R07c'):
+        p = os.path.join(REV, 'jobs', f'{nb}.jsonl')
+        parts = manifest_seconds(p, timing)
+        h = sum(parts.values()) * SERIAL_OVERHEAD / 3600.0
+        shards = 2 if nb == 'R03c' else 1
+        js = jobs_mod.load_manifest(p)
+        detail = ', '.join(f"{j['job_id'].split('__', 1)[1]} {bank_seconds(j, timing) / 3600:.2f} h" for j in js)
+        add(nb, 'model', h, 'todo', shards=shards, prov=prov[nb], note=detail)
+    for nb, (ph, mix, shards, note) in PLAN.items():
+        if mix is None:
+            f = 1.0
+        else:
+            f = sum(share * ratio[a] for a, share in mix.items())
+        add(nb, 'plan', ph * f, 'todo', shards=shards, prov=ph, note=f'{note}; x{f:.2f} (measured/provisional epoch time)')
+    return pd.DataFrame(rows)
+
+
+def summarise(df, available=None, two_gpu='unknown'):
+    gpu = df[df.accelerator != 'CPU']
+    remaining = gpu[gpu.status != 'finished'].projected_h.sum()
+    spent = gpu[gpu.status == 'finished'].projected_h.sum()
+    lines = [f'GPU notebooks finished (actual job wall time): {spent:.1f} h',
+             f'GPU notebooks still to run (projected):        {remaining:.1f} h  (SCHEDULE provisional total was 149 h)']
+    verdict = None
+    if available is None:
+        lines.append('No quota number given: the table is NOT compared with the quota and no reduction is applied.')
+    else:
+        eff = available * (2 if two_gpu == 'no' else 1)
+        lines.append(f'Available: {available:.1f} h; two GPUs per session cost extra quota: {two_gpu} '
+                     f'-> effective availability {eff:.1f} h')
+        verdict = 'fits' if remaining <= eff else f'short by {remaining - eff:.1f} h: apply SCHEDULE section 4 reductions in order'
+        lines.append(f'Projected remaining {remaining:.1f} h vs effective {eff:.1f} h: {verdict}')
+    return lines, remaining, verdict
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--available', type=float, default=None, help='remaining GPU quota in hours (from the human)')
+    ap.add_argument('--two-gpu', choices=('yes', 'no', 'unknown'), default='unknown',
+                    help="'yes' = two-GPU sessions cost extra quota")
+    ap.add_argument('--timing', default=None)
+    ap.add_argument('--out', default=os.path.join(RES, 'merged', 'budget.csv'))
+    a = ap.parse_args(argv)
+    timing = load_timing(a.timing)
+    df = build_table(timing)
+    os.makedirs(os.path.dirname(a.out), exist_ok=True)
+    out = df.copy()
+    out.insert(0, 'basis_timing', f"R00 {timing['gpu']}: epoch_s " +
+               ' / '.join(f"{ARCH_SHORT[k]} {v:.1f}" for k, v in sorted(timing['epoch_s'].items())) +
+               f"; loader {timing['loader_ips']:.0f} img/s")
+    out.to_csv(a.out, index=False)
+    pd.set_option('display.width', 250)
+    pd.set_option('display.max_colwidth', 110)
+    print(df[['notebook', 'status', 'basis', 'shards', 'accelerator', 'provisional_h', 'projected_h']].to_string(index=False))
+    print()
+    for _, r in df[df.basis == 'model'].iterrows():
+        print(f"  {r.notebook}: {r.note}")
+    print()
+    print('R00 measurements used:', f"epoch_s {timing['epoch_s']}, loader {timing['loader_ips']:.0f} img/s, "
+          f"synthetic 128 px train img/s {timing['train_ips_128']}")
+    print(f'assumptions: forward = train/{FWD_OVER_TRAIN}, fp32 = AMP/{FP32_OVER_AMP}, notebook overhead x{SERIAL_OVERHEAD}')
+    lines, remaining, verdict = summarise(df, a.available, a.two_gpu)
+    print()
+    print('\n'.join(lines))
+    print(f'wrote {a.out}')
+    return df, remaining, verdict
+
+
+if __name__ == '__main__':
+    main()
