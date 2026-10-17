@@ -1,0 +1,36 @@
+[2026-10-16T18:28:32+00:00] revcore_sha=8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff jobs=17/17 shard=None gpus=1 budget=8.0 h smoke=False
+[2026-10-16T18:28:32+00:00] START R02b__import__shuf__s42 (import_ckpt)
+[2026-10-16T18:28:51+00:00] DONE R02b__import__shuf__s42 in 19.23 s: {"imported": {"c10__shuf__pre__s42__base": {"test_clean_acc": 89.39, "best_val_acc": 89.38000000000001}, "c10__shuf__scr__s42__base": {"test_clean_acc": 61.36000000000001, "best_val_acc": 61.24000000000001}}}
+[2026-10-16T18:28:51+00:00] START R02b__import__shuf__s123 (import_ckpt)
+[2026-10-16T18:29:04+00:00] DONE R02b__import__shuf__s123 in 12.93 s: {"imported": {"c10__shuf__pre__s123__base": {"test_clean_acc": 89.25, "best_val_acc": 89.64}, "c10__shuf__scr__s123__base": {"test_clean_acc": 63.470000000000006, "best_val_acc": 63.42}}}
+[2026-10-16T18:29:04+00:00] START R02b__import__shuf__s2026 (import_ckpt)
+[2026-10-16T18:29:17+00:00] DONE R02b__import__shuf__s2026 in 13.14 s: {"imported": {"c10__shuf__pre__s2026__base": {"test_clean_acc": 89.42999999999999, "best_val_acc": 90.02}, "c10__shuf__scr__s2026__base": {"test_clean_acc": 61.95, "best_val_acc": 62.12}}}
+[2026-10-16T18:29:17+00:00] START R02b__train__shuf__pre__s0 (train)
+[2026-10-16T18:46:58+00:00] DONE R02b__train__shuf__pre__s0 in 1061.47 s: {"model_id": "c10__shuf__pre__s0__base", "best_val_acc": 90.0, "best_epoch": 11, "test_clean_acc": 89.37, "test_jpeg128_q005_acc": 16.28, "epochs": 12, "ckpt_sha256": "e0a8b89e7b2dce9e1b19432250273241bf02607f689ba390e27c4b57b34b2480"}
+[2026-10-16T18:46:58+00:00] START R02b__train__shuf__scr__s0 (train)
+[2026-10-16T19:03:52+00:00] DONE R02b__train__shuf__scr__s0 in 1013.23 s: {"model_id": "c10__shuf__scr__s0__base", "best_val_acc": 63.160000000000004, "best_epoch": 12, "test_clean_acc": 62.09, "test_jpeg128_q005_acc": 56.2, "epochs": 12, "ckpt_sha256": "0119e3aab4b5d54eb2e3e5faf647d0a50d902bcf12db96103eb3c4b3541ee416"}
+[2026-10-16T19:03:52+00:00] START R02b__train__shuf__pre__s1 (train)
+[2026-10-16T19:20:37+00:00] DONE R02b__train__shuf__pre__s1 in 1005.91 s: {"model_id": "c10__shuf__pre__s1__base", "best_val_acc": 89.64, "best_epoch": 11, "test_clean_acc": 89.44, "test_jpeg128_q005_acc": 18.75, "epochs": 12, "ckpt_sha256": "d3ae121abb55ce1a9ec85a2fd56da06c85d54a794d77d2e9603a34877d183e8b"}
+[2026-10-16T19:20:37+00:00] START R02b__train__shuf__scr__s1 (train)
+[2026-10-16T19:37:13+00:00] DONE R02b__train__shuf__scr__s1 in 995.27 s: {"model_id": "c10__shuf__scr__s1__base", "best_val_acc": 62.4, "best_epoch": 12, "test_clean_acc": 62.32, "test_jpeg128_q005_acc": 57.68, "epochs": 12, "ckpt_sha256": "b589c3e5bc24d45f632483129782b107f52f0df571ce20e4db9120b138364682"}
+[2026-10-16T19:37:13+00:00] START R02b__train__shuf__pre__s2 (train)
+[2026-10-16T19:54:00+00:00] DONE R02b__train__shuf__pre__s2 in 1007.22 s: {"model_id": "c10__shuf__pre__s2__base", "best_val_acc": 89.36, "best_epoch": 11, "test_clean_acc": 89.08, "test_jpeg128_q005_acc": 16.73, "epochs": 12, "ckpt_sha256": "7e63780caf4f52afd1aa338ad498f2ffb4af92522d92ffb7814ea96608b36434"}
+[2026-10-16T19:54:00+00:00] START R02b__train__shuf__scr__s2 (train)
+[2026-10-16T20:10:47+00:00] DONE R02b__train__shuf__scr__s2 in 1006.85 s: {"model_id": "c10__shuf__scr__s2__base", "best_val_acc": 63.739999999999995, "best_epoch": 12, "test_clean_acc": 62.78, "test_jpeg128_q005_acc": 53.900000000000006, "epochs": 12, "ckpt_sha256": "4ae1f5af09bd055944345a6874b96700c10d32cd3973361849173093ab7a5e0c"}
+[2026-10-16T20:10:47+00:00] START R02b__train__shuf__pre__s3 (train)
+[2026-10-16T20:27:44+00:00] DONE R02b__train__shuf__pre__s3 in 1017.67 s: {"model_id": "c10__shuf__pre__s3__base", "best_val_acc": 89.68, "best_epoch": 11, "test_clean_acc": 89.11, "test_jpeg128_q005_acc": 16.07, "epochs": 12, "ckpt_sha256": "61b00496cfb9ae1ccdd6728c4a2784debf80b6c4ea22fae753685aac6c33676c"}
+[2026-10-16T20:27:44+00:00] START R02b__train__shuf__scr__s3 (train)
+[2026-10-16T20:44:21+00:00] DONE R02b__train__shuf__scr__s3 in 996.97 s: {"model_id": "c10__shuf__scr__s3__base", "best_val_acc": 62.63999999999999, "best_epoch": 12, "test_clean_acc": 62.36000000000001, "test_jpeg128_q005_acc": 56.93, "epochs": 12, "ckpt_sha256": "08fcc0c28e8a5eac65664240f5cb0f916a9326d91c82b283ada819ae62fb3522"}
+[2026-10-16T20:44:21+00:00] START R02b__train__shuf__pre__s4 (train)
+[2026-10-16T21:00:51+00:00] DONE R02b__train__shuf__pre__s4 in 989.41 s: {"model_id": "c10__shuf__pre__s4__base", "best_val_acc": 89.32, "best_epoch": 10, "test_clean_acc": 89.18, "test_jpeg128_q005_acc": 20.04, "epochs": 12, "ckpt_sha256": "c6066c1f490c41c7e1dec9c3a03260de8a7c68cc3f1b165be38bb09d38d2ee2d"}
+[2026-10-16T21:00:51+00:00] START R02b__train__shuf__scr__s4 (train)
+[2026-10-16T21:16:42+00:00] DONE R02b__train__shuf__scr__s4 in 951.35 s: {"model_id": "c10__shuf__scr__s4__base", "best_val_acc": 63.56, "best_epoch": 11, "test_clean_acc": 63.5, "test_jpeg128_q005_acc": 57.50999999999999, "epochs": 12, "ckpt_sha256": "98f5c5c53e3de4aae332974b5c482765d64e04c919b44a297c2a6c0008023615"}
+[2026-10-16T21:16:42+00:00] START R02b__train__shuf__pre__s5 (train)
+[2026-10-16T21:32:47+00:00] DONE R02b__train__shuf__pre__s5 in 964.78 s: {"model_id": "c10__shuf__pre__s5__base", "best_val_acc": 89.94, "best_epoch": 11, "test_clean_acc": 89.7, "test_jpeg128_q005_acc": 18.94, "epochs": 12, "ckpt_sha256": "967376444770d3de43457b812788e2ef0874610185cc1c75e5d0626bcac54b30"}
+[2026-10-16T21:32:47+00:00] START R02b__train__shuf__scr__s5 (train)
+[2026-10-16T21:48:40+00:00] DONE R02b__train__shuf__scr__s5 in 952.82 s: {"model_id": "c10__shuf__scr__s5__base", "best_val_acc": 62.7, "best_epoch": 12, "test_clean_acc": 62.49, "test_jpeg128_q005_acc": 56.55, "epochs": 12, "ckpt_sha256": "d3d04f8223e68c8f011fc64021a91d63dbcba812f160c7bb7582e3ca453b0a6b"}
+[2026-10-16T21:48:40+00:00] START R02b__train__shuf__pre__s6 (train)
+[2026-10-16T22:04:53+00:00] DONE R02b__train__shuf__pre__s6 in 973.19 s: {"model_id": "c10__shuf__pre__s6__base", "best_val_acc": 89.32, "best_epoch": 12, "test_clean_acc": 89.44, "test_jpeg128_q005_acc": 18.86, "epochs": 12, "ckpt_sha256": "1b0a85d04f48a7939075e5d2b47479805a666d52dd12741d20615208d5206983"}
+[2026-10-16T22:04:53+00:00] START R02b__train__shuf__scr__s6 (train)
+[2026-10-16T22:21:04+00:00] DONE R02b__train__shuf__scr__s6 in 971.0 s: {"model_id": "c10__shuf__scr__s6__base", "best_val_acc": 63.739999999999995, "best_epoch": 12, "test_clean_acc": 63.2, "test_jpeg128_q005_acc": 54.66, "epochs": 12, "ckpt_sha256": "abf5da9845a30fa0e805a97b306aa525a4e58f8c2b33238738d633626cdfd02a"}
+[2026-10-16T22:21:04+00:00] SUMMARY jobs=17 done=17 skipped=0 failed=0 stopped=0 not_started=0

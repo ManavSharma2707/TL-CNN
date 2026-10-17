@@ -1,0 +1,31 @@
+{
+  "job_id": "R02b__import__shuf__s2026",
+  "type": "import_ckpt",
+  "spec": {
+    "arch": "shufflenetv2",
+    "job_id": "R02b__import__shuf__s2026",
+    "notes": "phase0 checkpoint pair = core seed of the X1 grid (not retrained)",
+    "seed": 2026,
+    "type": "import_ckpt"
+  },
+  "revcore_sha": "8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff",
+  "started": "2026-10-16T18:29:04+00:00",
+  "finished": "2026-10-16T18:29:17+00:00",
+  "wall_s": 13.14,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "models.csv"
+  ],
+  "summary": {
+    "imported": {
+      "c10__shuf__pre__s2026__base": {
+        "test_clean_acc": 89.42999999999999,
+        "best_val_acc": 90.02
+      },
+      "c10__shuf__scr__s2026__base": {
+        "test_clean_acc": 61.95,
+        "best_val_acc": 62.12
+      }
+    }
+  }
+}

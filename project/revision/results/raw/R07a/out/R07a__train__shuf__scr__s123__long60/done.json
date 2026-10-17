@@ -1,0 +1,37 @@
+{
+  "job_id": "R07a__train__shuf__scr__s123__long60",
+  "type": "train",
+  "spec": {
+    "arch": "shufflenetv2",
+    "aug": "base",
+    "dataset": "c10",
+    "epochs": 60,
+    "eval_profile": "traj",
+    "img_size": 128,
+    "job_id": "R07a__train__shuf__scr__s123__long60",
+    "log_traj": true,
+    "regime": "scr",
+    "seed": 123,
+    "type": "train",
+    "variant": "long60"
+  },
+  "revcore_sha": "8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff",
+  "started": "2026-10-16T22:37:28+00:00",
+  "finished": "2026-10-16T23:59:56+00:00",
+  "wall_s": 4948.37,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "trajectory.csv",
+    "models.csv",
+    "metrics.csv"
+  ],
+  "summary": {
+    "model_id": "c10__shuf__scr__s123__long60",
+    "best_val_acc": 81.74,
+    "best_epoch": 54,
+    "test_clean_acc": 81.01,
+    "test_jpeg128_q005_acc": 72.1,
+    "epochs": 60,
+    "ckpt_sha256": "2f7a9e69c4112326f9596a41626b9d3e79ab089bf23df44045a9489f0051508f"
+  }
+}

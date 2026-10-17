@@ -1,0 +1,25 @@
+{
+  "job_id": "R01a__c10_jpeg__variants",
+  "type": "build_cache",
+  "spec": {
+    "cache": "c10_jpeg",
+    "job_id": "R01a__c10_jpeg__variants",
+    "notes": "jpeg128_pil444 x 11 and jpeg128_cv2 x 11",
+    "subset": "variants",
+    "type": "build_cache"
+  },
+  "revcore_sha": "228623f60c6ebbef8d79dfcca9aa886bc3b93c5415fb986f9000eb18ed543525",
+  "started": "2026-10-16T17:22:12+00:00",
+  "finished": "2026-10-16T17:27:25+00:00",
+  "wall_s": 313.05,
+  "gpu": "cpu",
+  "outputs": [
+    "cache_meta.csv"
+  ],
+  "summary": {
+    "conditions": 22,
+    "cache_root": "/kaggle/working/cache/c10",
+    "cache_gb": 1.462,
+    "subset": "variants"
+  }
+}

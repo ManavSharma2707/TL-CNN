@@ -1,0 +1,31 @@
+{
+  "job_id": "R02a__import__mnv3__s42",
+  "type": "import_ckpt",
+  "spec": {
+    "arch": "mobilenetv3",
+    "job_id": "R02a__import__mnv3__s42",
+    "notes": "phase0 checkpoint pair = core seed of the X1 grid (not retrained)",
+    "seed": 42,
+    "type": "import_ckpt"
+  },
+  "revcore_sha": "8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff",
+  "started": "2026-10-16T18:28:32+00:00",
+  "finished": "2026-10-16T18:28:50+00:00",
+  "wall_s": 17.73,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "models.csv"
+  ],
+  "summary": {
+    "imported": {
+      "c10__mnv3__pre__s42__base": {
+        "test_clean_acc": 93.88,
+        "best_val_acc": 93.92
+      },
+      "c10__mnv3__scr__s42__base": {
+        "test_clean_acc": 81.56,
+        "best_val_acc": 81.17999999999999
+      }
+    }
+  }
+}

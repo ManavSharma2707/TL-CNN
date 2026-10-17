@@ -1,0 +1,2 @@
+job_id,model_id,revcore_sha,seed,n_images,cond_id,family,codec,level,resolution_encoded,n,mean_bytes,median_bytes,mean_bpp,mean_psnr,mean_ssim,encoder_version,command,sha256_of_cache
+R01a__c101,cache,228623f60c6ebbef8d79dfcca9aa886bc3b93c5415fb986f9000eb18ed543525,,2000,c101,c101,none,0,0,2000,,,,,,CIFAR-10.1 v6 @ d9982abb0bfc,download,ca8a2632f08fc8e0754e26547cd900e76649528dfdc473994c126b32d324d75f

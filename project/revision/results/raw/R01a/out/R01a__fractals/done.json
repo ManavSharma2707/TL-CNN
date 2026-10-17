@@ -1,0 +1,23 @@
+{
+  "job_id": "R01a__fractals",
+  "type": "build_cache",
+  "spec": {
+    "cache": "fractals",
+    "job_id": "R01a__fractals",
+    "notes": "10,000 IFS fractal images 128x128 for PixMix (D-011)",
+    "type": "build_cache"
+  },
+  "revcore_sha": "228623f60c6ebbef8d79dfcca9aa886bc3b93c5415fb986f9000eb18ed543525",
+  "started": "2026-10-16T20:15:52+00:00",
+  "finished": "2026-10-16T20:19:01+00:00",
+  "wall_s": 188.42,
+  "gpu": "cpu",
+  "outputs": [
+    "cache_meta.csv"
+  ],
+  "summary": {
+    "conditions": 1,
+    "cache_root": "/kaggle/working/cache/c10",
+    "cache_gb": 3.448
+  }
+}

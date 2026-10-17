@@ -1,0 +1,6 @@
+[2026-10-16T18:29:00+00:00] revcore_sha=8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff jobs=2/2 shard=None gpus=1 budget=8.0 h smoke=False
+[2026-10-16T18:29:00+00:00] START R07b__train__mvit__scr__s42__long60 (train)
+[2026-10-16T20:08:32+00:00] DONE R07b__train__mvit__scr__s42__long60 in 5971.58 s: {"model_id": "c10__mvit__scr__s42__long60", "best_val_acc": 88.02, "best_epoch": 58, "test_clean_acc": 87.24, "test_jpeg128_q005_acc": 67.15, "epochs": 60, "ckpt_sha256": "5fee678c660135252299a83bf4a5f0e6b23cefff12320cdf46396ac075f9dc79"}
+[2026-10-16T20:08:32+00:00] START R07b__train__mvit__scr__s123__long60 (train)
+[2026-10-16T21:49:40+00:00] DONE R07b__train__mvit__scr__s123__long60 in 6068.12 s: {"model_id": "c10__mvit__scr__s123__long60", "best_val_acc": 88.52, "best_epoch": 54, "test_clean_acc": 87.53999999999999, "test_jpeg128_q005_acc": 65.86999999999999, "epochs": 60, "ckpt_sha256": "740066bd8372219ba22d25d7f8df5b3695f9b437628c3c2e45e22a123d116baa"}
+[2026-10-16T21:49:40+00:00] SUMMARY jobs=2 done=2 skipped=0 failed=0 stopped=0 not_started=0

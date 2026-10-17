@@ -1,0 +1,28 @@
+{
+  "notebook": "R02c_s1",
+  "source": "tlcnn-rev-r02c-s1_small",
+  "files_copied": 45,
+  "files_left_out": 0,
+  "jobs": {
+    "R02c__import__mvit__s123": "done",
+    "R02c__import__mvit__s2026": "done",
+    "R02c__import__mvit__s42": "done",
+    "R02c__train__mvit__pre__s0": "done",
+    "R02c__train__mvit__pre__s1": "done",
+    "R02c__train__mvit__pre__s2": "done",
+    "R02c__train__mvit__pre__s3": "done",
+    "R02c__train__mvit__scr__s0": "done",
+    "R02c__train__mvit__scr__s1": "done",
+    "R02c__train__mvit__scr__s2": "done",
+    "R02c__train__mvit__scr__s3": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff"
+  ],
+  "merged": [
+    "merged/R02c_s1_metrics.csv",
+    "merged/R02c_s1_models.csv",
+    "merged/R02c_s1_trajectory.csv"
+  ]
+}

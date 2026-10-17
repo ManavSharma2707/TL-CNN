@@ -243,6 +243,21 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
   `fc`); mvit = stem, stages.0-4, final_conv (head `head`); mnv3 = features.0-12 (head avgpool + classifier). A
   test asserts that stages + head cover every parameter and buffer exactly once.
 
+- **D-033** First real R01b run (2026-10-17) exposed three input / library problems, all fixed in `revcore`:
+  (1) the Tiny-ImageNet mirror nests `tiny-imagenet-200/tiny-imagenet-200`; `_unique_dir` now keeps the
+  outermost hit when one hit lies inside another (unrelated duplicates still raise); (2) imagecorruptions 1.1.2
+  needs two compatibility shims on numpy 2 / scikit-image 0.25 (`np.float_` for fog, `gaussian(multichannel=True)`
+  = `channel_axis=-1` for glass_blur), applied in every worker (`extbuild.patch_imagecorruptions`, tested over
+  all 15 common corruptions); (3) the public STL-10 copy is PNG folders (`train_images`, `test_images`,
+  `unlabeled_images`), not the binary release, so `stl10_test` accepts flat test PNGs plus a test-label CSV and
+  otherwise fails with the folder listing. Whether this copy ships a test-label file is unknown (F15).
+- **D-034** Output handling. Kaggle output datasets (`tlcnn-out-*`, `tlcnn-cache-*`) are created from the
+  notebook Output page in the web UI (New Dataset), because the CLI has no server-side notebook-output to dataset
+  path and downloading checkpoints over the local link keeps failing. INGEST fetches only the small result files
+  with `kaggle kernels output --file-pattern '\.(csv|json|txt|log)$'` (resumable: files already up to date are
+  skipped); the checkpoints never need to be local. Set `PYTHONUTF8=1` for the CLI on Windows (log files contain
+  non-cp1252 characters).
+
 ## E. Session log (append below; newest last)
 
 <!-- template:
@@ -350,6 +365,26 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
   quota question open). Next: fetch outputs, publish `tlcnn-out-R02a`, `-R02b`, `-R02c-s1`, `-R02c-s2`, `-R07a`,
   `-R07b`, INGEST each (S09).
 
+### 2026-10-17 — INGEST R01a, R02a/b/c, R07a/b and R01b failure analysis
+- Done: all seven finished outputs fetched (small files only) and ingested; `validate.py` PASS for R01a, R02a,
+  R02b, R02c_s1, R02c_s2, R07b; R07a 5/6 (see below). Merged tables in `results/merged/` (models, trajectory,
+  metrics). `validate.py` now accepts empty `start_ckpt` / `train_wall_s`.
+- X1 acceptance (so far): 42 new base models all done; 18 imported phase0 models reproduce the v1 clean
+  accuracy exactly (max |diff| 0.0); every new seed's best-val accuracy is within 2 SD of the phase0 mean (max |z|
+  1.9, no outliers). New-seed clean test accuracy (mean over 7 seeds): mnv3 pre 93.92 / scr 80.67, shuf pre 89.33 /
+  scr 62.68, mvit pre 94.69 / scr 80.03. JPEG-q5@128 (trajectory logger, final model): mnv3 50.5 / 69.6, shuf 18.0 /
+  56.2, mvit 31.0 / 66.7 (pre / scr). Training wall time per 12-epoch run on a T4: ~950 s mnv3, ~1150 s mvit.
+- X7 long runs (60 epochs, best-val model): mnv3 scr clean 86.0-86.7 (s42/123/2026), shuf scr 81.0-81.1 (s42/123),
+  mvit scr 87.2-87.5 (s42/123). 5 of 6 R07a jobs finished; `shuf scr s2026 long60` stopped after epoch 48/60 at
+  the 8 h guard (~4.9 ks per mnv3/shuf run, ~6 ks per mvit run). It needs a resume run with the R07a output attached.
+- R01a: 7/7 jobs, F2 answered (MJPEG qscale 40/60/90/120 each lower the mean bpp by more than 2 %; bpp 0.346 /
+  0.323 / 0.297 / 0.281 / 0.275 for q 31 / 40 / 60 / 90 / 120).
+- R01b: version 1 failed in preflight (nested Tiny-IN folder, D-033). Version 3 ran 4 of 7 jobs (Tiny-IN split
+  d*=6 with 38 clusters and 100/100 classes, Food-disjoint 90 classes, GTSRB 35,288/3,921/12,630, ExDark 2,853
+  images) and failed 3: `ext_style` (STL-10 layout) and both `ext_cstyle` jobs (glass_blur / fog library
+  incompatibilities). All fixed in code; R01b must be rebuilt, re-pushed and re-run.
+- Blockers: STL-10 labels (F15); datasets to publish from the web UI (D-034); R07a resume; R01b re-run.
+
 ## F. Open questions (resolve and strike through)
 
 - ~~F13~~ **Answered (INGEST R00): yes, bit-exact (max diff 1.4e-14).** First real R00: does re-evaluating on a T4 reproduce `e0_baseline.csv` to 0.01 points? (the
@@ -359,13 +394,16 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
   also F7); copy it into section A after R00 is ingested.
 
 - F11 S00: `find_input` must support exclusion/alias lists (see DATASETS_REQUIRED N1).
-- F15 R01b: STL-10 public copy layout is unknown (binary release or class folders); the loader accepts both and
-  the preflight fails with a clear message otherwise. Check at the R01b run.
-- F12 R01b: confirm Tiny-IN-C public mirror == v1 upload (file count per corruption/severity)
+- F15 R01b: the public STL-10 copy is flat PNG folders (`train_images` 5,000, `test_images` 8,000, `unlabeled_images`)
+  and the file listing showed no label file in its first 205 pages. The class labels needed for the shared-9 style
+  pool must come from somewhere: check whether this copy ships a test-label CSV (the loader now looks for one and
+  fails with a listing otherwise), else pick another STL-10 copy with labels (binary release) and update
+  DATASETS_REQUIRED.
+- F12 R01b (partly answered 2026-10-17: Tiny-IN has a nested duplicate folder, Food-101 is `food-101/food-101/`, GTSRB, ExDark, Tiny-IN split and Food loaders worked on the real data; Tiny-IN-C is not used by R01b): confirm Tiny-IN-C public mirror == v1 upload (file count per corruption/severity)
   and GTSRB/Food-101 internal layouts before writing loaders.
 
 - ~~F1 Exact v1 low-light RNG key tuple and default eval seed?~~ **Answered (S00):** see section A.
-- F2 Does the Kaggle ffmpeg MJPEG encoder accept qscale > 31 with `-qmax` raised, and does
+- ~~F2~~ **Answered (R01a):** yes, each of qscale 40/60/90/120 lowers the mean bpp by more than 2 % (0.323 / 0.297 / 0.281 / 0.275 vs 0.346 at q 31). Does the Kaggle ffmpeg MJPEG encoder accept qscale > 31 with `-qmax` raised, and does
   bpp keep dropping? Record achieved bpp per setting. (S01/R01a)
 - ~~F3~~ **Answered (R00 import check): libx265, libx264, libwebp, mjpeg all present in ffmpeg 6.1.1; R01a records its own check.** Is libx265 available in Kaggle's ffmpeg? (R01a) If not, x265 conditions are dropped
   with a D-entry (not silently).

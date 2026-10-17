@@ -1,0 +1,19 @@
+{
+  "notebook": "R07b",
+  "source": "tlcnn-rev-r07b_small",
+  "files_copied": 15,
+  "files_left_out": 0,
+  "jobs": {
+    "R07b__train__mvit__scr__s123__long60": "done",
+    "R07b__train__mvit__scr__s42__long60": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff"
+  ],
+  "merged": [
+    "merged/R07b_metrics.csv",
+    "merged/R07b_models.csv",
+    "merged/R07b_trajectory.csv"
+  ]
+}

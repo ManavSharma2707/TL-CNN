@@ -1,0 +1,22 @@
+{
+  "notebook": "R01a",
+  "source": "tlcnn-rev-r01a_small",
+  "files_copied": 20,
+  "files_left_out": 0,
+  "jobs": {
+    "R01a__c101": "done",
+    "R01a__c10_cbar": "done",
+    "R01a__c10_codecs": "done",
+    "R01a__c10_jpeg__pil420_128": "done",
+    "R01a__c10_jpeg__pil420_32": "done",
+    "R01a__c10_jpeg__variants": "done",
+    "R01a__fractals": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "228623f60c6ebbef8d79dfcca9aa886bc3b93c5415fb986f9000eb18ed543525"
+  ],
+  "merged": [
+    "merged/R01a_cache_meta.csv"
+  ]
+}

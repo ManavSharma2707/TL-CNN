@@ -1,0 +1,45 @@
+{
+  "job_id": "R02c__train__mvit__pre__s2",
+  "type": "train",
+  "spec": {
+    "arch": "mobilevit",
+    "aug": "base",
+    "dataset": "c10",
+    "epochs": 12,
+    "eval_profile": "traj",
+    "img_size": 128,
+    "job_id": "R02c__train__mvit__pre__s2",
+    "log_traj": true,
+    "regime": "pre",
+    "seed": 2,
+    "snapshots": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      8,
+      12
+    ],
+    "type": "train"
+  },
+  "revcore_sha": "8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff",
+  "started": "2026-10-16T19:46:09+00:00",
+  "finished": "2026-10-16T20:05:13+00:00",
+  "wall_s": 1144.38,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "trajectory.csv",
+    "models.csv",
+    "metrics.csv"
+  ],
+  "summary": {
+    "model_id": "c10__mvit__pre__s2__base",
+    "best_val_acc": 94.82000000000001,
+    "best_epoch": 11,
+    "test_clean_acc": 94.69999999999999,
+    "test_jpeg128_q005_acc": 27.87,
+    "epochs": 12,
+    "ckpt_sha256": "4fb14cd09322f6a5d4ae48fef36252f1f986845b696a4088c8ad9d85977ab40e"
+  }
+}

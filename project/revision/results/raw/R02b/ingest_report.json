@@ -1,0 +1,34 @@
+{
+  "notebook": "R02b",
+  "source": "tlcnn-rev-r02b_small",
+  "files_copied": 69,
+  "files_left_out": 0,
+  "jobs": {
+    "R02b__import__shuf__s123": "done",
+    "R02b__import__shuf__s2026": "done",
+    "R02b__import__shuf__s42": "done",
+    "R02b__train__shuf__pre__s0": "done",
+    "R02b__train__shuf__pre__s1": "done",
+    "R02b__train__shuf__pre__s2": "done",
+    "R02b__train__shuf__pre__s3": "done",
+    "R02b__train__shuf__pre__s4": "done",
+    "R02b__train__shuf__pre__s5": "done",
+    "R02b__train__shuf__pre__s6": "done",
+    "R02b__train__shuf__scr__s0": "done",
+    "R02b__train__shuf__scr__s1": "done",
+    "R02b__train__shuf__scr__s2": "done",
+    "R02b__train__shuf__scr__s3": "done",
+    "R02b__train__shuf__scr__s4": "done",
+    "R02b__train__shuf__scr__s5": "done",
+    "R02b__train__shuf__scr__s6": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff"
+  ],
+  "merged": [
+    "merged/R02b_metrics.csv",
+    "merged/R02b_models.csv",
+    "merged/R02b_trajectory.csv"
+  ]
+}

@@ -1,0 +1,15 @@
+job_id,model_id,revcore_sha,seed,n_images,best_val_acc,best_epoch,test_clean_top1,test_clean_top5,test_jpeg128_q005_acc
+R02b__train__shuf__pre__s0,c10__shuf__pre__s0__base,8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff,0,10000,90.0,11,89.37,99.73,16.28
+R02b__train__shuf__pre__s1,c10__shuf__pre__s1__base,8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff,1,10000,89.64,11,89.44,99.8,18.75
+R02b__train__shuf__pre__s2,c10__shuf__pre__s2__base,8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff,2,10000,89.36,11,89.08,99.76,16.73
+R02b__train__shuf__pre__s3,c10__shuf__pre__s3__base,8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff,3,10000,89.68,11,89.11,99.73,16.07
+R02b__train__shuf__pre__s4,c10__shuf__pre__s4__base,8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff,4,10000,89.32,10,89.18,99.73,20.04
+R02b__train__shuf__pre__s5,c10__shuf__pre__s5__base,8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff,5,10000,89.94,11,89.7,99.76,18.94
+R02b__train__shuf__pre__s6,c10__shuf__pre__s6__base,8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff,6,10000,89.32,12,89.44,99.69,18.86
+R02b__train__shuf__scr__s0,c10__shuf__scr__s0__base,8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff,0,10000,63.16,12,62.09,96.32,56.2
+R02b__train__shuf__scr__s1,c10__shuf__scr__s1__base,8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff,1,10000,62.4,12,62.32,96.44,57.68
+R02b__train__shuf__scr__s2,c10__shuf__scr__s2__base,8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff,2,10000,63.74,12,62.78,96.39,53.900000000000006
+R02b__train__shuf__scr__s3,c10__shuf__scr__s3__base,8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff,3,10000,62.63999999999999,12,62.36000000000001,96.23,56.93
+R02b__train__shuf__scr__s4,c10__shuf__scr__s4__base,8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff,4,10000,63.56,11,63.5,96.64,57.50999999999999
+R02b__train__shuf__scr__s5,c10__shuf__scr__s5__base,8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff,5,10000,62.7,12,62.49,96.35,56.55
+R02b__train__shuf__scr__s6,c10__shuf__scr__s6__base,8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff,6,10000,63.74,12,63.2,96.25,54.66

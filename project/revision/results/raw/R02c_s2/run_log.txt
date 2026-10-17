@@ -1,0 +1,14 @@
+[2026-10-16T18:29:02+00:00] revcore_sha=8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff jobs=6/6 shard=None gpus=1 budget=8.0 h smoke=False
+[2026-10-16T18:29:02+00:00] START R02c__train__mvit__pre__s4 (train)
+[2026-10-16T18:50:03+00:00] DONE R02c__train__mvit__pre__s4 in 1261.05 s: {"model_id": "c10__mvit__pre__s4__base", "best_val_acc": 94.86, "best_epoch": 11, "test_clean_acc": 94.75, "test_jpeg128_q005_acc": 33.26, "epochs": 12, "ckpt_sha256": "5f451aa1c333943b55941dabe0fa22ba1fae81af123bb48d58bbe26121fc9541"}
+[2026-10-16T18:50:03+00:00] START R02c__train__mvit__scr__s4 (train)
+[2026-10-16T19:10:30+00:00] DONE R02c__train__mvit__scr__s4 in 1226.92 s: {"model_id": "c10__mvit__scr__s4__base", "best_val_acc": 79.84, "best_epoch": 12, "test_clean_acc": 79.31, "test_jpeg128_q005_acc": 68.17, "epochs": 12, "ckpt_sha256": "67a17de8c4de7cc0c81d689d34b7993dbcba60d3f1c6ad2fd6846081497eb674"}
+[2026-10-16T19:10:30+00:00] START R02c__train__mvit__pre__s5 (train)
+[2026-10-16T19:30:54+00:00] DONE R02c__train__mvit__pre__s5 in 1224.31 s: {"model_id": "c10__mvit__pre__s5__base", "best_val_acc": 94.54, "best_epoch": 12, "test_clean_acc": 94.78999999999999, "test_jpeg128_q005_acc": 31.15, "epochs": 12, "ckpt_sha256": "9557eb8c0dfe772305c3388520441c5f36b22062631c200d020e36f057e0bf8a"}
+[2026-10-16T19:30:54+00:00] START R02c__train__mvit__scr__s5 (train)
+[2026-10-16T19:51:20+00:00] DONE R02c__train__mvit__scr__s5 in 1225.92 s: {"model_id": "c10__mvit__scr__s5__base", "best_val_acc": 80.7, "best_epoch": 12, "test_clean_acc": 80.58999999999999, "test_jpeg128_q005_acc": 65.35, "epochs": 12, "ckpt_sha256": "6242748f098d798315da3afc4ce9fc9b6d6fb1430b1de7c7f63d9a5bcbc7b158"}
+[2026-10-16T19:51:20+00:00] START R02c__train__mvit__pre__s6 (train)
+[2026-10-16T20:12:00+00:00] DONE R02c__train__mvit__pre__s6 in 1239.2 s: {"model_id": "c10__mvit__pre__s6__base", "best_val_acc": 94.88, "best_epoch": 12, "test_clean_acc": 94.48, "test_jpeg128_q005_acc": 31.630000000000003, "epochs": 12, "ckpt_sha256": "62084b82c6c366ec91abc8c5b2edb59eb7e2af27dfa600c8305bfdb5cd41eb34"}
+[2026-10-16T20:12:00+00:00] START R02c__train__mvit__scr__s6 (train)
+[2026-10-16T20:32:35+00:00] DONE R02c__train__mvit__scr__s6 in 1235.67 s: {"model_id": "c10__mvit__scr__s6__base", "best_val_acc": 80.02, "best_epoch": 11, "test_clean_acc": 79.80000000000001, "test_jpeg128_q005_acc": 68.85, "epochs": 12, "ckpt_sha256": "c6f440bbef432b66a290b7b02a89c83ab90e98287a3132f7fa5543056fb69c02"}
+[2026-10-16T20:32:35+00:00] SUMMARY jobs=6 done=6 skipped=0 failed=0 stopped=0 not_started=0

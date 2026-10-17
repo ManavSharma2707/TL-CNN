@@ -1,0 +1,15 @@
+job_id,model_id,revcore_sha,seed,n_images,best_val_acc,best_epoch,test_clean_top1,test_clean_top5,test_jpeg128_q005_acc
+R02a__train__mnv3__pre__s0,c10__mnv3__pre__s0__base,8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff,0,10000,94.62,12,94.09,99.93,50.56
+R02a__train__mnv3__pre__s1,c10__mnv3__pre__s1__base,8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff,1,10000,94.36,10,93.82,99.89,54.21
+R02a__train__mnv3__pre__s2,c10__mnv3__pre__s2__base,8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff,2,10000,94.16,11,93.75,99.91,52.23
+R02a__train__mnv3__pre__s3,c10__mnv3__pre__s3__base,8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff,3,10000,94.34,10,93.75,99.89,50.56
+R02a__train__mnv3__pre__s4,c10__mnv3__pre__s4__base,8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff,4,10000,94.46,12,94.27,99.86,50.01
+R02a__train__mnv3__pre__s5,c10__mnv3__pre__s5__base,8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff,5,10000,94.18,11,93.86,99.85,48.28
+R02a__train__mnv3__pre__s6,c10__mnv3__pre__s6__base,8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff,6,10000,94.64,12,93.92,99.91,47.86
+R02a__train__mnv3__scr__s0,c10__mnv3__scr__s0__base,8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff,0,10000,80.22,12,80.60000000000001,98.95,67.74
+R02a__train__mnv3__scr__s1,c10__mnv3__scr__s1__base,8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff,1,10000,80.24,12,80.89,99.0,69.28999999999999
+R02a__train__mnv3__scr__s2,c10__mnv3__scr__s2__base,8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff,2,10000,80.76,11,80.08,98.9,69.83
+R02a__train__mnv3__scr__s3,c10__mnv3__scr__s3__base,8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff,3,10000,81.26,12,80.72,99.01,69.57
+R02a__train__mnv3__scr__s4,c10__mnv3__scr__s4__base,8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff,4,10000,80.12,12,80.4,98.91,71.75
+R02a__train__mnv3__scr__s5,c10__mnv3__scr__s5__base,8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff,5,10000,80.92,12,81.63,98.95,70.62
+R02a__train__mnv3__scr__s6,c10__mnv3__scr__s6__base,8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff,6,10000,80.17999999999999,11,80.39,99.0,68.69

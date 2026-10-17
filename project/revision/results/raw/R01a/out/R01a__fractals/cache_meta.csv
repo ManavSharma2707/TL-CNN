@@ -1,0 +1,2 @@
+job_id,model_id,revcore_sha,seed,n_images,cond_id,family,codec,level,resolution_encoded,n,sha256_of_cache,encoder_version,command
+R01a__fractals,cache,228623f60c6ebbef8d79dfcca9aa886bc3b93c5415fb986f9000eb18ed543525,0,10000,fractals_ifs128,fractals,none,0,0,10000,562dd6d78b82a919213b8a5498262b75dd6563ba624500712e2eb886c3e935d7,revcore.fractals,"ifs_image(idx, seed=0)"

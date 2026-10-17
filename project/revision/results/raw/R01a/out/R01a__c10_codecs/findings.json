@@ -1,0 +1,19 @@
+{
+  "ffmpeg_version": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+  "F3": {
+    "libx265_available": true
+  },
+  "F2": {
+    "bpp": {
+      "31_default": 0.34615478515625,
+      "31_qmax255": 0.34615478515625,
+      "40": 0.32308349609375,
+      "60": 0.297177734375,
+      "90": 0.281396484375,
+      "120": 0.27509765625
+    },
+    "n_frames": 200,
+    "keeps_falling": true,
+    "rule": "each of qscale 40 < 60 < 90 < 120 has >2% lower mean bpp than the previous level"
+  }
+}

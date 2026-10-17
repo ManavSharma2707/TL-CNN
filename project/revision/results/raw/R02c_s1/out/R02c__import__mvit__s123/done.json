@@ -1,0 +1,31 @@
+{
+  "job_id": "R02c__import__mvit__s123",
+  "type": "import_ckpt",
+  "spec": {
+    "arch": "mobilevit",
+    "job_id": "R02c__import__mvit__s123",
+    "notes": "phase0 checkpoint pair = core seed of the X1 grid (not retrained)",
+    "seed": 123,
+    "type": "import_ckpt"
+  },
+  "revcore_sha": "8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff",
+  "started": "2026-10-16T18:28:51+00:00",
+  "finished": "2026-10-16T18:29:05+00:00",
+  "wall_s": 13.94,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "models.csv"
+  ],
+  "summary": {
+    "imported": {
+      "c10__mvit__pre__s123__base": {
+        "test_clean_acc": 94.65,
+        "best_val_acc": 94.6
+      },
+      "c10__mvit__scr__s123__base": {
+        "test_clean_acc": 80.08999999999999,
+        "best_val_acc": 80.92
+      }
+    }
+  }
+}

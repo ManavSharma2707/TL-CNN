@@ -1,0 +1,22 @@
+{
+  "notebook": "R07a",
+  "source": "tlcnn-rev-r07a_small",
+  "files_copied": 27,
+  "files_left_out": 0,
+  "jobs": {
+    "R07a__train__mnv3__scr__s123__long60": "done",
+    "R07a__train__mnv3__scr__s2026__long60": "done",
+    "R07a__train__mnv3__scr__s42__long60": "done",
+    "R07a__train__shuf__scr__s123__long60": "done",
+    "R07a__train__shuf__scr__s42__long60": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "8a7cd5daf56abb485a1d7b6867ea2f8ff3e9dcad39fb7f4242e08a936493d2ff"
+  ],
+  "merged": [
+    "merged/R07a_metrics.csv",
+    "merged/R07a_models.csv",
+    "merged/R07a_trajectory.csv"
+  ]
+}
