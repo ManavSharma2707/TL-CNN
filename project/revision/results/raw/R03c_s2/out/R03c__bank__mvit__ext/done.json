@@ -1,0 +1,43 @@
+{
+  "job_id": "R03c__bank__mvit__ext",
+  "type": "bank",
+  "spec": {
+    "arch": "mobilevit",
+    "job_id": "R03c__bank__mvit__ext",
+    "models": [
+      "c10__mvit__pre__s42__base",
+      "c10__mvit__scr__s42__base",
+      "c10__mvit__pre__s123__base",
+      "c10__mvit__scr__s123__base",
+      "c10__mvit__pre__s2026__base",
+      "c10__mvit__scr__s2026__base",
+      "c10__mvit__pre__s0__base",
+      "c10__mvit__scr__s0__base",
+      "c10__mvit__pre__s1__base",
+      "c10__mvit__scr__s1__base"
+    ],
+    "notes": "X4/X5/X12 extended profile, ext5 seeds (10 models)",
+    "profile": "extended",
+    "type": "bank"
+  },
+  "revcore_sha": "955451e925bb622e55898d14dd69f3b3647bb97f232935be50a2276e99fcc134",
+  "started": "2026-10-17T18:41:06+00:00",
+  "finished": "2026-10-17T20:32:27+00:00",
+  "wall_s": 6681.21,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "bank_index.csv",
+    "metrics.csv",
+    "bank_timing.csv"
+  ],
+  "summary": {
+    "arch": "mobilevit",
+    "profile": "extended",
+    "models": 10,
+    "conditions": 208,
+    "computed": 208,
+    "skipped_complete": 0,
+    "compute_seconds": 6648.12,
+    "mcdrop_passes": 0
+  }
+}

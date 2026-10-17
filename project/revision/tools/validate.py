@@ -79,7 +79,9 @@ def generic(nb_id, raw, mans):
             bad = [c for c in num.columns if c not in NAN_OK and num[c].isna().any()]
             if bad:
                 problems.append(f'{jid}/{os.path.basename(f)}: NaN in {bad}')
-            for c in ('job_id', 'model_id', 'revcore_sha'):
+            need = {'bank_index.csv': ('model_id', 'revcore_sha'),          # one row per (arch, cond, model); file sits in the job dir
+                    'bank_timing.csv': ('job_id', 'revcore_sha')}.get(os.path.basename(f), ('job_id', 'model_id', 'revcore_sha'))
+            for c in need:
                 if os.path.basename(f) not in ('import_check.csv',) and c not in df.columns:
                     problems.append(f'{jid}/{os.path.basename(f)}: missing identity column {c}')
     return problems, info

@@ -1,0 +1,18 @@
+{
+  "notebook": "R03c_s2",
+  "source": "R03c_s2",
+  "files_copied": 10,
+  "files_left_out": 0,
+  "jobs": {
+    "R03c__bank__mvit__ext": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "955451e925bb622e55898d14dd69f3b3647bb97f232935be50a2276e99fcc134"
+  ],
+  "merged": [
+    "merged/R03c_s2_bank_index.csv",
+    "merged/R03c_s2_bank_timing.csv",
+    "merged/R03c_s2_metrics.csv"
+  ]
+}

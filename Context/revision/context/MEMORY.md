@@ -480,6 +480,20 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
 - Blockers: quota number (F16). Before the first R03 push the R02 output datasets must exist and the cache-ext dataset must
   hold the ExDark index (`exdark4_index.csv`, R01b).
 
+### 2026-10-18 — S03 follow-up — pushes, R01b output loss, first bank result
+- R01b (v5) finished 7/7 jobs (7.4 GB) but Kaggle kept no output files for it (`kernels files` lists one empty `_output_.zip`;
+  the run wrote ~150k PNGs), so `tlcnn-cache-ext` held only the R01c style pool and the first R03 pushes failed in the
+  preflight (`exdark4_index.csv` missing; the rest of their preflight was OK). Fix: R01d (the ExDark job alone, 3 min CPU)
+  and the publisher re-pointed at R01c + R01d. **The Tiny-IN split, Food-disjoint, GTSRB and C-style caches of R01b are lost
+  and must be rebuilt (in pieces) before S04.** Output-size/file-count limit suspected, not proven.
+- R03c_s2 (MobileViT extended, 10 models x 208 conditions) ingested, `validate.py` PASS (sha 955451e925bb): 1.86 h wall on a
+  T4 against 2.28 h projected; 29 s per condition (median) for K = 10, i.e. ~3.45k img/s per model fp32, ~25 % faster than the
+  budget model assumed (so fp32 = AMP/1.32 for MobileViT; other archs untested, F17 stays open). Slowest conditions are
+  x264/x265 (42 s, container decode) and low-light (39 s, keyed noise in two workers).
+- validate.py: `bank_index.csv` and `bank_timing.csv` need only the identity columns they carry (no model_id / job_id).
+- Gateway facts: a GPU account can hold two batch sessions at once ("Maximum batch GPU session count of 2"); re-pushing a
+  notebook that is queued or running can cancel or duplicate the run.
+
 ## F. Open questions (resolve and strike through)
 
 - ~~F13~~ **Answered (INGEST R00): yes, bit-exact (max diff 1.4e-14).** First real R00: does re-evaluating on a T4 reproduce `e0_baseline.csv` to 0.01 points? (the
