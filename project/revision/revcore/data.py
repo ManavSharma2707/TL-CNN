@@ -269,6 +269,36 @@ def exdark_image_index(root=None):
 STL10_CLASSES = ['airplane', 'bird', 'car', 'cat', 'deer', 'dog', 'horse', 'monkey', 'ship', 'truck']
 
 
+def _stl10_flat_png_test(root):
+    """Flat PNG layout (`test_images/test_image_png_<n>.png`) with the labels in a separate CSV/TXT
+    (a file whose name mentions test and y/label). Fails loudly, listing the folder, if absent."""
+    import re
+    import pandas as pd
+    pngs = [p for p in list_images(root)
+            if p.lower().endswith('.png') and 'test' in os.path.basename(os.path.dirname(p)).lower()
+            and re.search(r'(\d+)\.png$', p, re.I)]
+    lab_files = [os.path.join(r, f) for r, _d, fs in os.walk(root) for f in fs
+                 if f.lower().endswith(('.csv', '.txt')) and 'test' in f.lower()
+                 and re.search(r'(^|[_\-.])(y|labels?)([_\-.]|$)', f.lower())]
+    if not pngs or not lab_files:
+        top = sorted(os.listdir(root))[:20]
+        raise config.InputNotFound(
+            f'STL-10: neither test_X.bin, test*/<class>/ images, nor flat test PNGs with a test label file '
+            f'found under {root} (test PNGs: {len(pngs)}, label files: {lab_files}); top level: {top}')
+    num = lambda q: int(re.search(r'(\d+)\.png$', q, re.I).group(1))   # noqa: E731
+    pngs.sort(key=num)
+    df = pd.read_csv(lab_files[0], header=None if open(lab_files[0]).readline().strip().lstrip('-').isdigit() else 'infer')
+    y = df.iloc[:, -1].to_numpy().astype(np.int64)
+    if len(y) != len(pngs):
+        raise config.InputNotFound(f'STL-10: {len(pngs)} test PNGs but {len(y)} labels in {lab_files[0]}')
+    if y.min() == 1 and y.max() == len(STL10_CLASSES):
+        y = y - 1                                   # official numbering is 1..10
+    if y.min() < 0 or y.max() >= len(STL10_CLASSES):
+        raise config.InputNotFound(f'STL-10: label values {y.min()}..{y.max()} are not 0-9 / 1-10')
+    x = np.stack([np.array(Image.open(p).convert('RGB').resize((96, 96))) for p in pngs])
+    return x, y, list(STL10_CLASSES)
+
+
 def stl10_test(root=None):
     """STL-10 test images -> (uint8 [N,96,96,3], int labels 0-9 in STL class order, class names).
     Supports the binary release (test_X.bin / test_y.bin) and class-folder image layouts
@@ -282,13 +312,13 @@ def stl10_test(root=None):
         return np.ascontiguousarray(x), y, list(STL10_CLASSES)
     imgs, labels = [], []
     for p in list_images(root):
-        parts = p[len(root):].replace('\\', '/').split('/')[:-1]
+        parts = p[len(root):].replace(os.sep, '/').split('/')[:-1]
         cls = parts[-1].lower() if parts else ''
         if cls in STL10_CLASSES and any(q.lower().startswith('test') for q in parts[:-1]):
             imgs.append(np.array(Image.open(p).convert('RGB').resize((96, 96))))
             labels.append(STL10_CLASSES.index(cls))
     if not imgs:
-        raise config.InputNotFound(f'STL-10: neither test_X.bin nor test*/<class>/ images found under {root}')
+        return _stl10_flat_png_test(root)
     return np.stack(imgs), np.asarray(labels, dtype=np.int64), list(STL10_CLASSES)
 
 

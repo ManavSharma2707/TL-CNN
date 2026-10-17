@@ -427,8 +427,28 @@ def _cstyle_subset(dataset):
     return prefix, [paths[i] for i in sub], df.label.values[sub], geom, sub
 
 
+def patch_imagecorruptions():
+    """Compatibility shims for imagecorruptions 1.1.2 on current numpy / scikit-image (D-033). Same
+    semantics, only the removed spellings: `np.float_` (numpy 2, used by fog) and
+    `gaussian(..., multichannel=True)` (scikit-image >= 0.21, used by glass_blur) which is
+    `channel_axis=-1`. Idempotent; applied in every worker process."""
+    import imagecorruptions.corruptions as ic
+    if not hasattr(np, 'float_'):
+        np.float_ = np.float64
+    if not getattr(ic.gaussian, '_revcore_shim', False):
+        orig = ic.gaussian
+
+        def gaussian(image, *args, **kw):
+            if kw.pop('multichannel', False):
+                kw.setdefault('channel_axis', -1)
+            return orig(image, *args, **kw)
+        gaussian._revcore_shim = True
+        ic.gaussian = gaussian
+
+
 def _cstyle_task(task):
     """One (corruption, severity) of one dataset: corrupt every subset image and write PNGs."""
+    patch_imagecorruptions()
     from imagecorruptions import corrupt
     out_dir, corr, sev, base_paths, prefix = task
     os.makedirs(out_dir, exist_ok=True)
