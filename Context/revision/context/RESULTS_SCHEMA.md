@@ -38,7 +38,19 @@ images_per_s, gpu, workers`
 mean_psnr, mean_ssim, encoder_version, command, sha256_of_cache`
 
 ### bank_index.csv
-`arch, cond_id, model_id, n, file, logits_sha256, revcore_sha, mcdrop_passes`
+`arch, cond_id, model_id, n, file, logits_sha256, labels_sha256, revcore_sha, mcdrop_passes`
+
+### metrics.csv of a bank job (R03a/b/c, R07c)
+`job_id, model_id, revcore_sha, seed, n_images, arch, regime, variant, cond_id, family, mcdrop_passes, acc, top5,
+ece15, adaece15, nll, brier, conf_wrong, conf_right` (+ `acc_masked4` for `exdark4`; OOD cells carry `msp_mean`,
+`energy_mean` instead of the label-based columns)
+
+### bank_timing.csv
+`job_id, arch, cond_id, K, n, seconds, skipped, mcdrop_passes, amp, revcore_sha`
+
+### budget.csv (results/merged, tools/budget.py)
+`basis_timing, notebook, status (finished|running|todo), basis (actual|model|plan), shards, accelerator,
+provisional_h, projected_h, note`
 
 ### stitch.csv (R08c)
 `arch, cut, front_model, back_model, pair_type (scr→pre|pre→scr|pre→pre|scr→scr|imnet→scr),

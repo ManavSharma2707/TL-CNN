@@ -33,11 +33,13 @@
 | `corruptions.py` | v1 `jpeg`, `motion_blur`, `low_light(_batch)`, `fft_filter`; new `poisson_gaussian`, `fourier_basis(i,j,size)`, `gratings(f,theta,phase)` | v1 parts bit-identical |
 | `codecs.py` | `encode_jpeg_pil(img,q,subsampling)`, `encode_jpeg_cv2`, `encode_webp`, `ffmpeg_encode_stream(frames, codec, params) -> bytes, per_frame_sizes`, `ffmpeg_decode_stream(...) -> uint8[N,H,W,3]`, `psnr`, `ssim`; `assert_ffmpeg(encoders=[...])` | no fallbacks |
 | `cache.py` | Writer/reader for bitstream caches: `BitstreamCache(cond_id)` with `bytes` object array + `meta.json`; `ContainerCache` for ffmpeg streams; `ArrayCache` (uint8 npz/PNG dirs) for C̄, cstyle | D-004 |
-| `conditions.py` | Registry (`CONDITIONS: dict[cond_id, Condition]`), profiles, `make_dataset(cond, arch_eval_transform)` returning (tensor batches in [0,1] raw, labels, index) | CONDITIONS.md |
+| `conditions.py` | Registry (`CONDITIONS: dict[cond_id, Condition]`) and profiles; `make_dataset` lives in `condsets.py` | CONDITIONS.md |
+| `condsets.py` | `make_dataset(cond_id, Sources)` -> `CondSet` (torch Dataset of raw [0,1] 128 px tensors, labels, source index, optional device op, metadata) for every condition kind: bitstream decode in the DataLoader workers, ffmpeg containers decoded once into a uint8 memmap, cached arrays, CIFAR-10-C / OOD / ExDark, keyed low-light / Poisson-Gaussian noise in the workers, motion blur and low/high-pass filters as device ops. Transfer-dataset conditions (X6) come with S04 | S03, CONDITIONS.md |
 | `augment.py` | base aug + policies: `augmix` (+JSD), `pixmix` (fractal set), `photo`, `photo_heldout`, `webp_only`, `bright_only`, `augmix_photo`, `lowpass`; GPU-free, PIL/tensor ops | X10 |
 | `train.py` | `train_model(job)` = v1 train loop (AMP, one-cycle, best-val, checkpoint+RNG, resume) + hooks: epochs/steps override, param-group LR mults, frozen stages, trajectory logging (`traj` profile), epoch snapshots, JSD loss path for AugMix, time guard | v1 semantics |
-| `evalbank.py` | `run_bank(models: dict[model_id→module], profile, out_dir)`: for each condition, iterate decoded batches once, forward through every model (AMP, eval mode), store float16 logits `[K,N,C]`; MC-dropout mode; resumable per condition (skip existing npz with matching model set) | D-003, D-005 |
-| `metrics.py` | accuracy/top-5, CE/mCE/rel-mCE (both definitions), ECE-15, AdaECE-15, debiased L2-ECE, NLL, Brier, conf on wrong/right, AURC, acc@coverage, reliability bins, OOD (MSP, energy, max-logit, AUROC, AUPR in/out, FPR@95 with global ID threshold), temperature fitting (LBFGS) + `ts_clean/ts_loco/ts_oracle`, ensembles | X11, X3 |
+| `evalbank.py` | `run_bank(arch, models, cond_ids, ...)`: for each condition iterate the decoded batches once, forward through every resident model (fp32, eval mode; AMP only if `amp`), store float16 logits `[K,N,C]` plus the fp32 argmax `pred`; MC-dropout mode (trunk computed once, only the Dropout modules stochastic, mean softmax stored); resumable per condition (a complete file with the same model list in the working dir or any attached input is skipped / copied); `load_models`, `profile_conditions`, `read_bank_file` | D-003, D-005, D-037 |
+| `bankjobs.py` | the `bank` job: loads the manifest's checkpoints (best-val weights), runs `run_bank`, writes `bank_index.csv`, `metrics.csv`, `bank_timing.csv`; SMOKE variant with in-process tiny caches | S03 |
+| `metrics.py` | accuracy/top-5 (from logits or the stored `pred`), CE/mCE/relative mCE (both definitions), ECE-15 (equal width, last bin closed; `v1_compat` reproduces v1), adaptive ECE-15, debiased L2-ECE, NLL, Brier, confidence on wrong/right, AURC, accuracy at 80 % coverage, reliability bins, OOD (MSP, energy, max-logit; AUROC, AUPR-in/out, FPR@95TPR with the model's own ID threshold), temperature fitting (L-BFGS-B on log T) with `ts_clean` / `ts_loco` / `ts_oracle` (fixed halves keyed `('ts_split',0)`), ensembles, ExDark 4-class masking | X11, X3 |
 | `stats.py` | X2 battery: paired t, Wilcoxon exact, d_z + noncentral-t CI, Hedges g_z, BCa, hierarchical bootstrap (seed × image), Holm, TOST, McNemar + Fisher, power, crossover estimator (`crossover(x, d, axis)`), probit-fit ER | X2, X4, X7 |
 | `probes.py` | forward hooks per stage/Conv2d; RΔ; debiased linear CKA (unbiased HSIC); grating response + HFI; band sensitivity; per-layer variance check | X8d, X8f, X16 |
 | `fourier.py` | heat-map runner (grid, ε, chunked batched forward under `no_grad`) | X9a |
@@ -95,7 +97,7 @@ Unknown keys are an error. Job types as implemented are defined in `revcore/jobs
 | `build_cache` | `cache` (`c10_jpeg`, `c10_codecs`, `c10_cbar`, `c101`, `fractals`, `ext_*`) | `subset` |
 | `train` | `dataset`, `arch`, `regime` (`pre`/`scr`/`init:<model_id or path>`), `seed`, `epochs`, `img_size`, `aug` (`base` or policy), `eval_profile` | `steps`, `subset_n`, `subset_seed`, `intervention` {`reinit_first`,`reinit_last`,`reinit_only`,`freeze_first`,`lr_mult`,`shrink_perturb`,`transplant_from`}, `start_ckpt`, `log_traj`, `snapshots`, `num_classes`, `class_subset` |
 | `pretrain` | `dataset` (`tin200`, `tinA`), `arch`, `seed`, `epochs`(30), `aug` | |
-| `bank` | `arch`, `models` (list of model_ids or a glob), `profile` | `mcdrop_passes` |
+| `bank` | `arch`, `models` (list of model ids), `profile` (`core`, `extended`, `mcdrop`, `aug`, `ladder`, `stitch`, `dataeff`) | `mcdrop_passes` (required for, and only with, `mcdrop`), `amp` (default false) |
 | `stitch` | `arch`, `cut`, `front`, `back`, `epochs`(2) | |
 | `probe_layers` | `arch`, `models`, `n_images`(2000), `what` (`rdelta`,`cka_jpeg`,`gratings`,`band`) | |
 | `cka_ft` | `arch`, `seed` | |
@@ -174,12 +176,21 @@ All ──► S15 audit
 
 ## 7. Logit bank format
 
-`bank/<arch>/<cond_id>.npz`:
-- `logits`: float16 `[K, N, C]` (C = 10, or dataset classes)
-- `model_ids`: str `[K]`
-- `labels`: int16 `[N]`
+`bank/<arch>/<cond_id>.npz` (uncompressed; written to a temp name and renamed):
+- `logits`: float16 `[K, N, C]` (C = 10; raw logits of an fp32 forward)
+- `pred`: int8 `[K, N]` -- argmax of the **float32** logits (float16 logits can tie, so accuracies are computed
+  from `pred`; D-037)
+- `model_ids`: str `[K]` (the K axis; a file is reused only if this list equals the job's list)
+- `labels`: int16 `[N]` (CIFAR-10 class; -1 for the OOD sets; ExDark carries the CIFAR-10 index of its 4 classes and the
+  full 10-class logits, the 4-class masking happens in analysis)
 - `index`: int32 `[N]` (source image indices; lets analyses join across conditions)
-- `meta`: JSON string (cond params, n, mean_bpp, mean_psnr, revcore_sha, timestamp,
-  mcdrop passes if any — for mcdrop the array is `probs` float16 mean softmax)
-- `bank_index.csv` (one row per (arch, cond_id, model_id)) is appended after each file.
-MC-dropout files: `bank/<arch>/mcdrop__<cond_id>.npz`.
+- `meta`: JSON string (cond_id, family, params, n, K, arch, revcore_sha, timestamp, forward `fp32`/`amp-fp16`,
+  device, noise seed and key for the keyed conditions, bitstream statistics `mean_bpp` / `mean_psnr` /
+  `sha256_of_cache` for cached ones, `mcdrop_passes`)
+- MC-dropout files `bank/<arch>/mcdrop__<cond_id>.npz` hold `probs` (float16 `[K,N,C]`, mean softmax over the passes)
+  instead of `logits`, `pred` = argmax of the mean probabilities, and `mcdrop_seed` in `meta`.
+
+Per bank job (small files, go to git after ingest): `bank_index.csv` (one row per arch, cond_id, model_id: file,
+`logits_sha256`, `labels_sha256`, `revcore_sha`, `mcdrop_passes`), `metrics.csv` (per-cell acc, top5, ece15, adaece15, nll, brier,
+conf_wrong, conf_right; OOD cells: msp_mean, energy_mean; ExDark: acc_masked4) and `bank_timing.csv` (seconds per
+condition, feeds `tools/budget.py`). The large `.npz` files stay in the notebook output / dataset.
