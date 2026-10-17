@@ -259,7 +259,11 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
   non-cp1252 characters). Creating a dataset from a notebook output failed with "Directory already exists:
   summary": Kaggle unpacks zips, and `summary.zip` collided with the `summary/` folder. For notebooks built before
   2026-10-17 deselect `summary.zip` (and `revcore_src/`) in the file picker; the build template now writes
-  `results_bundle.zip` instead.
+  `results_bundle.zip` instead. Datasets are therefore made from small "publisher" notebooks
+  (`tools/make_publisher.py`): each attaches a finished notebook's output, copies only `ckpt/` + `out/` (`cache/` +
+  `out/` for the cache notebooks) and the small result files, and the dataset is created from the publisher's
+  Output tab. Pushed for R01a, R02a, R02b, R02c_s1, R02c_s2, R07a, R07b (all ran to COMPLETE); push metadata only
+  in the private folder.
 
 ## E. Session log (append below; newest last)
 
