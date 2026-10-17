@@ -163,7 +163,11 @@ def _walk_find(root, filename, max_depth=6):
 
 
 def _unique_dir(root, filename, what):
-    hits = _walk_find(root, filename)
+    """The one folder under `root` holding `filename`. A copy nested inside another hit is the
+    same dataset zipped twice (Kaggle mirrors do this: tiny-imagenet-200/tiny-imagenet-200), so only
+    the outermost hits count; two unrelated hits are still an error."""
+    found = _walk_find(root, filename)
+    hits = [h for h in found if not any(q != h and h.startswith(q + os.sep) for q in found)]
     if len(hits) != 1:
         raise config.InputNotFound(f'{what}: expected exactly one folder containing {filename!r} under '
                                    f'{root}, found {hits}')
