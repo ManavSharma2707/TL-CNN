@@ -346,4 +346,10 @@ def _register_train_handlers():
     HANDLERS.update(trainjobs.HANDLERS)
 
 
+def _register_bank_handlers():
+    from . import bankjobs
+    HANDLERS.update(bankjobs.HANDLERS)
+
+
 _register_train_handlers()
+_register_bank_handlers()

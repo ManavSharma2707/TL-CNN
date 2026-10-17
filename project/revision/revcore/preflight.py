@@ -83,6 +83,81 @@ def _weights(archs):
     return resolve
 
 
+def _models(ids):
+    def resolve():
+        if config.SMOKE:
+            return 'SMOKE: missing checkpoints become announced random stand-ins'
+        from .evalbank import missing_checkpoints
+        missing = missing_checkpoints(ids)
+        if missing:
+            raise config.InputNotFound(f'{len(missing)} of {len(ids)} checkpoints not found, e.g. {missing[:3]}')
+        return f'{len(ids)} checkpoints'
+    return resolve
+
+
+def _cifar10c():
+    from .data import cifar10c_dir
+    return cifar10c_dir()
+
+
+def _single(fragment, aliases=()):
+    def resolve():
+        return config.find_input(fragment, aliases=aliases)
+    return resolve
+
+
+def _cache_has(group, cond_ids):
+    """The cache dataset `tlcnn-cache-<group>` holding a complete (npz + json) file for every condition."""
+    def resolve():
+        root = config.find_cache(group)
+        names = set(os.listdir(root))
+        miss = [c for c in cond_ids if f'{c}.npz' not in names or f'{c}.json' not in names]
+        if miss:
+            raise config.InputNotFound(f'{root} lacks {len(miss)} of {len(cond_ids)} cached conditions, e.g. {miss[:3]}')
+        return f'{root} ({len(cond_ids)} conditions)'
+    return resolve
+
+
+def _ext_index():
+    root = config.find_cache('ext', must_contain='exdark4_index.csv')
+    return os.path.join(root, 'exdark4_index.csv')
+
+
+def _bank_requirements(jobs):
+    """Data inputs of `bank` jobs: checkpoints of the models, CIFAR-10 (and -C), the bitstream / array
+    caches, the OOD sets and ExDark, as far as the profiles' conditions need them."""
+    from . import evalbank
+    from .conditions import get as get_cond
+    from .jobs import model_id as mk_model_id
+    reqs = []
+    bank_jobs = [j for j in jobs if j['type'] == 'bank']
+    produced = {mk_model_id(j['dataset'], j['arch'], j['regime'], j['seed'], j.get('variant', 'base'))
+                for j in jobs if j['type'] == 'train'}
+    ids = sorted({m for j in bank_jobs for m in j['models']} - produced)
+    if ids:
+        reqs.append((f'model checkpoints ({len(ids)}) <model_id>.pt', _models(ids),
+                     'training notebook outputs (R02a/b/c, R07a/b), published as datasets'))
+    reqs.append(('cifar10 (folder name contains cifar-10 / cifar10, holds cifar-10-batches-py)', _cifar10,
+                 'public CIFAR-10 dataset'))
+    if config.SMOKE:
+        return reqs          # smoke evaluates only the conditions that need no external data (D-040)
+    conds = sorted({c for j in bank_jobs for c in evalbank.profile_conditions(j['profile'], include_optional=True)})
+    fam = {get_cond(c).family for c in conds}
+    if 'c10c' in fam:
+        reqs.append(('cifar-10-c (holds <corruption>.npy + labels.npy)', _cifar10c, 'public CIFAR-10-C dataset'))
+    c10_ids = [c for c in conds if get_cond(c).cache == 'c10']
+    if c10_ids:
+        reqs.append(('tlcnn-cache-c10 (bitstreams, C-bar, CIFAR-10.1)', _cache_has('c10', c10_ids),
+                     'R01a output, published as a dataset'))
+    if 'ood' in fam:
+        reqs += [('cifar-100', _single('cifar-100', ('cifar100',)), 'public CIFAR-100 dataset'),
+                 ('svhn', _single('svhn'), 'SVHN dataset'), ('dtd', _single('dtd'), 'DTD dataset')]
+    if 'exdark' in fam:
+        reqs += [('tlcnn-cache-ext (holds exdark4_index.csv)', _ext_index, 'R01b output, published as a dataset'),
+                 ('exdark images', _exdark, 'public ExDark dataset')]
+    return reqs
+
+
 def _cache_requirements(jobs):
     """Data inputs of build_cache jobs (R01a / R01b)."""
     reqs = []
@@ -113,6 +188,10 @@ def requirements_for_jobs(jobs):
     if types & {'gate_eval', 'gate_train', 'timing', 'train', 'import_ckpt'}:
         reqs.append(('cifar10 (folder name contains cifar-10 / cifar10, holds cifar-10-batches-py)',
                      _cifar10, 'public CIFAR-10 dataset'))
+    if 'bank' in types:
+        bank_reqs = _bank_requirements(jobs)
+        have = {r[0] for r in reqs}
+        reqs += [r for r in bank_reqs if r[0] not in have]
     reqs += _cache_requirements(jobs)
     pre_archs = sorted({j['arch'] for j in jobs if j['type'] == 'train' and j['regime'] == 'pre'})
     if pre_archs:

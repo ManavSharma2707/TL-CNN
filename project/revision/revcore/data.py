@@ -98,6 +98,16 @@ def load_cifar10(root, img_size, val_split=None, val_split_seed=VAL_SPLIT_SEED):
             'classes': train_full.classes}
 
 
+def cifar10_split_indices(n_total, val_split=None, val_split_seed=VAL_SPLIT_SEED):
+    """(train_indices, val_indices) of the v1 split without building any dataset: `random_split`
+    only uses the length and the generator, so the indices equal those inside `load_cifar10`
+    (asserted in tests). Used by the bank to rebuild the validation images as raw [0,1] tensors."""
+    n_val = config.val_split() if val_split is None else val_split
+    g = torch.Generator().manual_seed(val_split_seed)
+    train_part, val_part = random_split(range(n_total), [n_total - n_val, n_val], generator=g)
+    return list(train_part.indices), list(val_part.indices)
+
+
 def make_dataloader(dataset, batch_size, shuffle, num_workers, seed, drop_last=False):
     g = torch.Generator()
     g.manual_seed(seed)

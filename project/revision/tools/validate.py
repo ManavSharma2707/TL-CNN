@@ -28,17 +28,32 @@ NAN_OK = {'best_val_acc', 'max_abs_weight_diff_vs_repeat0', 'seed', 'best_epoch'
           'start_ckpt', 'train_wall_s'}   # models.csv: empty for from-scratch starts / imports / snapshots   # cache_meta rows of non-codec caches
 
 
+SHARDS = {'R03c': 2}        # notebooks whose shards share one manifest (jobs are dealt round-robin, as build_notebook --shard)
+
+
 def manifests_for(nb_id, explicit):
     if explicit:
         return explicit
     return sorted(glob.glob(os.path.join(REV, 'jobs', f'{nb_id}*.jsonl')))
 
 
+def shard_of(nb_id):
+    """('R03c', 1, 2) for 'R03c_s1' when R03c is a sharded single manifest, else None."""
+    base, sep, k = nb_id.rpartition('_s')
+    if sep and k.isdigit() and base in SHARDS and not glob.glob(os.path.join(REV, 'jobs', f'{nb_id}*.jsonl')):
+        return base, int(k), SHARDS[base]
+    return None
+
+
 def generic(nb_id, raw, mans):
     problems, info = [], {}
     expected = []
     for m in mans:
-        expected += [j['job_id'] for j in jobs_mod.load_manifest(m)]
+        jl = jobs_mod.load_manifest(m)
+        sh = shard_of(nb_id)
+        if sh:
+            jl = [j for k, j in enumerate(jl) if k % sh[2] == sh[1] - 1]
+        expected += [j['job_id'] for j in jl]
     expected = list(dict.fromkeys(expected))
     out = os.path.join(raw, 'out')
     present = set(os.listdir(out)) if os.path.isdir(out) else set()
@@ -238,7 +253,85 @@ def r01b(raw):
     return problems, info
 
 
-SPECIFIC = {'R00': r00, 'R01a': r01a, 'R01b': r01b}
+CIFAR_LABEL_FAMILIES = {'c10c', 'jpeg', 'mjpeg', 'webp', 'x264', 'x265', 'll_add', 'll_pg', 'lp', 'hp', 'mblur', 'cbar'}
+LABEL_COLS = ['acc', 'top5', 'ece15', 'adaece15', 'nll', 'brier']
+
+
+def r03(raw):
+    """Bank notebooks (R03a/b/c, R07c; S03 acceptance checks): every (model, condition) cell of the job's
+    profile is present once, the K models are exactly the manifest's, labels agree with the canonical CIFAR-10
+    test labels, NaNs appear only where defined, and for the three phase0 seeds the bank reproduces the v1
+    baseline (clean top-1 and JPEG-q5@128) to 0.01 points."""
+    from revcore import conditions as C, evalbank
+    problems, info = [], {}
+    e0 = pd.read_csv(os.path.join(os.path.dirname(REV), 'results', 'e0_baseline.csv'), comment='#')
+    base = {(r.arch, r.regime, int(r.seed)): r for r in e0.itertuples()}
+    jobs_seen = 0
+    for dj in sorted(glob.glob(os.path.join(raw, 'out', '*', 'done.json'))):
+        d = json.load(open(dj))
+        if d.get('type') != 'bank':
+            continue
+        jobs_seen += 1
+        jid, spec = d['job_id'], d['spec']
+        jd = os.path.dirname(dj)
+        met = pd.read_csv(os.path.join(jd, 'metrics.csv'))
+        idx = pd.read_csv(os.path.join(jd, 'bank_index.csv'))
+        K, models = len(spec['models']), spec['models']
+        core_ids = evalbank.profile_conditions(spec['profile'])
+        optional = [c for c in evalbank.profile_conditions('extended', True) if C.get(c).optional] \
+            if spec['profile'] == 'extended' else []
+        present = set(met.cond_id)
+        missing = [c for c in core_ids if c not in present]
+        if missing:
+            problems.append(f'{jid}: {len(missing)} of {len(core_ids)} profile conditions missing, e.g. {missing[:4]}')
+        if optional and 0 < len(present & set(optional)) < len(optional):
+            problems.append(f'{jid}: only part of the F2-gated MJPEG levels is present')
+        extra = sorted(present - set(core_ids) - set(optional))
+        if extra:
+            problems.append(f'{jid}: conditions outside the profile: {extra[:4]}')
+        per = met.groupby('cond_id').model_id.agg(lambda x: sorted(x))
+        bad = [c for c, ms in per.items() if ms != sorted(models)]
+        if bad:
+            problems.append(f'{jid}: model set differs from the manifest in {len(bad)} conditions, e.g. {bad[:3]}')
+        if met.duplicated(['model_id', 'cond_id']).any():
+            problems.append(f'{jid}: duplicated (model, condition) cells')
+        fam = met.cond_id.map(lambda c: C.get(c).family)
+        for col in LABEL_COLS:
+            if col in met and met.loc[fam != 'ood', col].isna().any():
+                problems.append(f'{jid}: NaN in {col} outside the OOD sets')
+        # labels: one hash per condition, and CIFAR-10-derived 10,000-image conditions share the test-label hash
+        lab = idx.groupby('cond_id').labels_sha256.nunique()
+        if (lab > 1).any():
+            problems.append(f'{jid}: labels differ between models in {lab[lab > 1].index.tolist()[:3]}')
+        if 'clean_test' in set(idx.cond_id):
+            ref = idx[idx.cond_id == 'clean_test'].labels_sha256.iloc[0]
+            n_of = idx.groupby('cond_id').n.first()
+            for c, h in idx.groupby('cond_id').labels_sha256.agg(set).items():
+                if C.get(c).family in CIFAR_LABEL_FAMILIES and n_of[c] == 10000 and h != {ref}:
+                    problems.append(f'{jid}: labels of {c} differ from the CIFAR-10 test labels')
+        tim = pd.read_csv(os.path.join(jd, 'bank_timing.csv'))
+        info[jid] = {'models': K, 'conditions': len(present), 'cells': len(met),
+                     'compute_h': round(float(tim[~tim.skipped].seconds.sum()) / 3600, 2)}
+        # acceptance check 3: phase0 seeds against e0_baseline
+        if spec['profile'] == 'core' and spec['models'][0].endswith('__base'):
+            checks = 0
+            for r in met[met.cond_id.isin(['clean_test', 'jpeg128_pil420_q005'])].itertuples():
+                pm = evalbank.parse_model_id(r.model_id)
+                key = (pm['arch'], 'pretrained' if pm['regime'] == 'pre' else 'scratch', pm['seed'])
+                if key in base and pm['variant'] == 'base':
+                    want = base[key].clean_top1 if r.cond_id == 'clean_test' else base[key].jpeg_q5_acc
+                    checks += 1
+                    if abs(r.acc - want) > 0.01 + 1e-9:
+                        problems.append(f'{jid}: {r.model_id} {r.cond_id} bank {r.acc:.4f} vs v1 {want:.4f}')
+            info[jid]['v1_baseline_checks'] = checks
+            if checks != 12:
+                problems.append(f'{jid}: expected 12 v1-baseline comparisons (6 phase0 models x 2 conditions), found {checks}')
+    if not jobs_seen:
+        problems.append('no bank job found')
+    return problems, info
+
+
+SPECIFIC = {'R00': r00, 'R01a': r01a, 'R01b': r01b, 'R03a': r03, 'R03b': r03, 'R03c_s1': r03, 'R03c_s2': r03, 'R07c': r03}
 
 
 def main(argv):
@@ -252,6 +345,8 @@ def main(argv):
         print(f'{raw} does not exist; run tools/ingest.py first')
         return 2
     mans = manifests_for(nb_id, explicit)
+    if not mans and shard_of(nb_id):
+        mans = [os.path.join(REV, 'jobs', f'{shard_of(nb_id)[0]}.jsonl')]
     if not mans:
         print(f'no manifest found for {nb_id}')
         return 2

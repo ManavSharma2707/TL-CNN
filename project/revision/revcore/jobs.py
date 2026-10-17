@@ -23,6 +23,8 @@ SCHEMA = {
               {'variant', 'log_traj', 'snapshots'}),
     # S02: copy a v1 phase0 checkpoint pair (pre + scr) of one arch/seed into the revision registry
     'import_ckpt': ({'arch', 'seed'}, set()),
+    # S03: K models of one architecture through a condition profile (logit bank); `amp` defaults to fp32
+    'bank': ({'arch', 'models', 'profile'}, {'mcdrop_passes', 'amp'}),
 }
 
 ARCH_NAMES = {'mobilenetv3', 'shufflenetv2', 'mobilevit'}
@@ -51,6 +53,8 @@ def validate_job(job):
         raise JobSpecError(f"job {job.get('job_id')!r}: unknown cache {job['cache']!r}")
     if t == 'train':
         _validate_train(job)
+    if t == 'bank':
+        _validate_bank(job)
     if t == 'import_ckpt':
         if job['arch'] not in ARCH_NAMES or job['seed'] not in (42, 123, 2026):
             raise JobSpecError(f"job {job.get('job_id')!r}: import_ckpt needs a long arch name and a "
@@ -85,6 +89,34 @@ def _validate_train(job):
         bad('snapshots are only defined for the base variant')
     if any((not isinstance(e, int)) or e < 1 or e > job['epochs'] for e in snaps):
         bad(f"snapshots {snaps} must be epochs within 1..{job['epochs']}")
+
+
+BANK_PROFILES = {'core', 'extended', 'mcdrop', 'aug', 'ladder', 'stitch', 'dataeff'}
+
+
+def _validate_bank(job):
+    jid = job.get('job_id')
+
+    def bad(msg):
+        raise JobSpecError(f'job {jid!r} (bank): {msg}')
+    if job['arch'] not in ARCH_NAMES:
+        bad(f"arch {job['arch']!r} must be one of {sorted(ARCH_NAMES)}")
+    if job['profile'] not in BANK_PROFILES:
+        bad(f"profile {job['profile']!r} must be one of {sorted(BANK_PROFILES)}")
+    models = job['models']
+    if not isinstance(models, list) or not models or len(set(models)) != len(models):
+        bad('models must be a non-empty list of distinct model ids')
+    from .config import ARCH_SHORT
+    for m in models:
+        parts = m.split('__') if isinstance(m, str) else []
+        if (len(parts) != 5 or parts[1] != ARCH_SHORT[job['arch']] or parts[2] not in ('pre', 'scr')
+                or not (parts[3].startswith('s') and parts[3][1:].isdigit())):
+            bad(f'model id {m!r} is not a {job["arch"]} model id (ds__arch__regime__s<seed>__variant)')
+    passes = job.get('mcdrop_passes', 0)
+    if not isinstance(passes, int) or isinstance(passes, bool) or passes < 0:
+        bad('mcdrop_passes must be a non-negative integer')
+    if (job['profile'] == 'mcdrop') != (passes > 0):
+        bad("mcdrop_passes > 0 is required for, and only allowed with, the 'mcdrop' profile")
 
 
 def load_manifest(path):

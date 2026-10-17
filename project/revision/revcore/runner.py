@@ -28,6 +28,9 @@ from .jobtypes import HANDLERS
 from .train import TimeBudgetExceeded
 
 
+RESUMABLE_TYPES = {'train', 'gate_train'}      # jobs that keep a per-epoch checkpoint to resume from
+
+
 class JobsFailed(RuntimeError):
     pass
 
@@ -229,7 +232,8 @@ def run(manifest_path, shard=None, gpus=1, time_budget_h=None):
     selected = _select(all_jobs, shard=shard)
     log(f'revcore_sha={env.revcore_sha()} jobs={len(selected)}/{len(all_jobs)} shard={shard} '
         f'gpus={gpus} budget={time_budget_h} h smoke={config.SMOKE}')
-    import_resume_state(log)
+    if any(j['type'] in RESUMABLE_TYPES for j in selected):
+        import_resume_state(log)       # bank / cache notebooks have no mid-job state and must not copy the inputs' checkpoints
     if gpus == 1:
         result = _run_jobs(selected, log, time_budget_h)
     elif gpus == 2:

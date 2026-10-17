@@ -62,6 +62,38 @@ def low_light_batch(x, brightness, sigma, image_indices, seed=0):
     return out.clamp(0, 1)
 
 
+def srgb_to_linear(x):
+    """sRGB transfer function (IEC 61966-2-1), numpy float64 in [0,1]."""
+    return np.where(x <= 0.04045, x / 12.92, ((x + 0.055) / 1.055) ** 2.4)
+
+
+def linear_to_srgb(y):
+    y = np.clip(y, 0.0, 1.0)
+    return np.where(y <= 0.0031308, y * 12.92, 1.055 * np.power(y, 1 / 2.4) - 0.055)
+
+
+def poisson_gaussian(x, brightness, photons, gain, image_idx, read_sigma=0.01, seed=0):
+    """Physical low-light model of EXPERIMENTS X12 on ONE raw image x [3,H,W] in [0,1]:
+
+        x_lin = srgb->linear(x);  lam = photons * brightness * x_lin
+        y = Poisson(lam) / photons + N(0, read_sigma^2)         (shot + read noise, linear domain)
+        if gain: y = y / brightness                              (analogue gain restores the exposure)
+        out = linear->srgb(clip(y, 0, 1))
+
+    `photons` is the photon count at full-scale white and brightness 1. The noise is keyed on
+    (image_idx, brightness, photons, gain, seed) with `deterministic_rng('pg', ...)`, never on
+    global RNG state (S03 decision D-038: the key tuple is the one CONDITIONS section 4 names)."""
+    arr = x.detach().cpu().numpy().astype(np.float64)
+    lam = float(photons) * float(brightness) * srgb_to_linear(arr)
+    rng = deterministic_rng('pg', int(image_idx), float(brightness), int(photons), int(gain), seed)
+    y = rng.poisson(lam).astype(np.float64) / float(photons)
+    y = y + rng.normal(0.0, read_sigma, size=arr.shape)
+    if int(gain):
+        y = y / float(brightness)
+    out = linear_to_srgb(y).astype(np.float32)
+    return torch.from_numpy(out).to(x.device, x.dtype)
+
+
 def fft_filter(x, radius, mode):
     B, C, H, W = x.shape
     freq = torch.fft.fft2(x)

@@ -249,5 +249,27 @@ def ffmpeg_decode_stream(stream, fmt, h, w, expected_frames):
     return np.frombuffer(raw, np.uint8).reshape(expected_frames, h, w, 3)
 
 
+def ffmpeg_decode_stream_to_memmap(stream, fmt, h, w, expected_frames, path):
+    """Decode an elementary stream through ffmpeg's stdout straight into a file and return it as a
+    read-only uint8 memmap [N,H,W,3] (the bank decodes a container condition once; DataLoader
+    workers then index the memmap). Asserts the frame count."""
+    ff = find_ffmpeg()
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with tempfile.TemporaryDirectory() as td:
+        p = os.path.join(td, 's.bin')
+        with open(p, 'wb') as f:
+            f.write(stream)
+        with open(path, 'wb') as out:
+            r = subprocess.run([ff, '-hide_banner', '-loglevel', 'error', '-f', fmt, '-i', p,
+                                '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=out, stderr=subprocess.PIPE)
+    if r.returncode != 0:
+        raise CodecError(f'ffmpeg decode failed ({r.returncode}): ' + r.stderr.decode('utf-8', 'replace')[-1500:])
+    per = h * w * 3
+    size = os.path.getsize(path)
+    if size % per != 0 or size // per != expected_frames:
+        raise CodecError(f'decoded {size / per:.2f} frames, expected {expected_frames}')
+    return np.memmap(path, dtype=np.uint8, mode='r', shape=(expected_frames, h, w, 3))
+
+
 def bpp(total_bytes_per_image, h, w):
     return 8.0 * float(total_bytes_per_image) / (h * w)
