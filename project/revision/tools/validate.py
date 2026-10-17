@@ -24,7 +24,8 @@ RES = os.environ.get('REVCORE_RESULTS', os.path.join(REV, 'results'))
 
 # CSV columns that are legitimately empty / NaN
 NAN_OK = {'best_val_acc', 'max_abs_weight_diff_vs_repeat0', 'seed', 'best_epoch',
-          'mean_bytes', 'median_bytes', 'mean_bpp', 'mean_psnr', 'mean_ssim'}   # cache_meta rows of non-codec caches
+          'mean_bytes', 'median_bytes', 'mean_bpp', 'mean_psnr', 'mean_ssim',
+          'start_ckpt', 'train_wall_s'}   # models.csv: empty for from-scratch starts / imports / snapshots   # cache_meta rows of non-codec caches
 
 
 def manifests_for(nb_id, explicit):
