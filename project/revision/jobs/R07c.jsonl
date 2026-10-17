@@ -1,0 +1,3 @@
+{"arch": "mobilenetv3", "job_id": "R07c__bank__mnv3__long60", "models": ["c10__mnv3__scr__s42__long60", "c10__mnv3__scr__s123__long60", "c10__mnv3__scr__s2026__long60"], "notes": "X7 long scratch models (60 epochs), full core bank", "profile": "core", "type": "bank"}
+{"arch": "shufflenetv2", "job_id": "R07c__bank__shuf__long60", "models": ["c10__shuf__scr__s42__long60", "c10__shuf__scr__s123__long60", "c10__shuf__scr__s2026__long60"], "notes": "X7 long scratch models (60 epochs), full core bank", "profile": "core", "type": "bank"}
+{"arch": "mobilevit", "job_id": "R07c__bank__mvit__long60", "models": ["c10__mvit__scr__s42__long60", "c10__mvit__scr__s123__long60"], "notes": "X7 long scratch models (60 epochs), full core bank", "profile": "core", "type": "bank"}
