@@ -397,7 +397,9 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
   accuracy): mnv3 scr 86.15 / 86.04 / 86.68 (s123 / s2026 / s42), shuf scr 81.01 / 81.27 / 81.13 (s123 / s2026 /
   s42), best-val 52-60 epochs of 60. Note `train_wall_s` of the resumed job (994 s) covers only the epochs after the
   resume. A resumed run is not bit-identical to an uninterrupted one (S00 finding); X7 trajectories for that one
-  model should be read with that in mind.
+  model should be read with that in mind. Dataset naming (decision): the complete R07a checkpoints are published as
+  `tlcnn-final-r07a`; the earlier `tlcnn-out-r07a` lacks the sixth model and must not be attached together with it
+  (the new name avoids the substring `tlcnn-out-r07a`, so `find_input` cannot match both).
 
 ## F. Open questions (resolve and strike through)
 

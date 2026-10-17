@@ -41,9 +41,12 @@ dataset is result files only — not an input.
 | `tlcnn-cache-c10` | R01a | JPEG/WebP/MJPEG bitstreams + metadata, C̄, C10.1, fractals | R02*, R03*, R07*, R08*, R09*, R10, R11 |
 | `tlcnn-cache-ext` | R01b | Tiny-IN split, Food-disjoint, GTSRB, cstyle caches, ExDark σ̂, STL styles, AdaIN weights | R03*, R04*, R05*, R06*, R12b |
 | `tlcnn-out-R02a`, `tlcnn-out-R02b`, `tlcnn-out-R02c-s1`, `tlcnn-out-R02c-s2` | R02a, R02b, R02c shard 1, R02c shard 2 | seeds 0-6 checkpoints, trajectories, snapshots | R03*, R08c, R10, R12b |
-| `tlcnn-out-R07a`, `tlcnn-out-R07b` | R07a, R07b | 60-epoch scratch checkpoints and trajectories (R07a is also attached to its own resume run) | R03 / S03 bank job, analyses |
+| `tlcnn-final-r07a`, `tlcnn-out-R07b` | R07a (output of the finished resume run, which holds all six final checkpoints), R07b | 60-epoch scratch checkpoints and trajectories | R03 / S03 bank job, analyses |
 | `tlcnn-out-R03a`, `-R03b`, `-R03c-s1`, `-R03c-s2` | R03a/b/c | logit banks (only if the analyses need them as inputs) | S10-S14 analyses |
 | `tlcnn-out-<id>` | every other training notebook (`R04a`, `R04b`, `R05a`, `R05b`, `R06a`-`R06c`, `R08a`-`R08c`, `R09a`, `R09b`, `R10`, `R11`, `R12a`, `R12b`) | checkpoints and result files; shard `k` of a sharded notebook is `tlcnn-out-<id>-s<k>` | downstream notebooks (R05b needs `tlcnn-out-R05a`) and analyses |
+
+`tlcnn-final-r07a` replaces the earlier `tlcnn-out-r07a` (which lacks the sixth model); never attach both, and keep the
+name free of the substring `tlcnn-out-r07a`.
 
 Naming rules: a dataset name is `tlcnn-out-` + the notebook id exactly as in PROGRESS (Kaggle lower-cases it;
 `find_input` is case-insensitive). A fragment must never be a prefix of another dataset's name that the same

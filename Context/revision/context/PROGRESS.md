@@ -51,7 +51,7 @@ Status per vocabulary above. Run logistics live only in the private notes.
 | R06a | 1 | X6c mnv3/shuf |  |  | todo |  |  |  |  |
 | R06b | 1 | X6c mvit part 1 |  |  | todo |  |  |  |  |
 | R06c | 1 | X6c mvit part 2 |  |  | todo |  |  |  |  |
-| R07a | 1 | X7 long scratch mnv3/shuf | S02 | ✔ (2026-10-16) | ingested+validated | 6 / 6 | PASS (5 jobs + resume run) | 2026-10-17 INGEST | resume run finished `shuf scr s2026 long60` (resumed from epoch 48, full 60-epoch trajectory); all six final checkpoints are in the resume output, so `tlcnn-out-r07a` needs a new version made from it (run the R07a publisher again, then New Version). Embedded sha 8a7cd5daf56a for all six jobs |
+| R07a | 1 | X7 long scratch mnv3/shuf | S02 | ✔ (2026-10-16) | ingested+validated | 6 / 6 | PASS (5 jobs + resume run) | 2026-10-17 INGEST | resume run finished `shuf scr s2026 long60` (resumed from epoch 48, full 60-epoch trajectory); all six final checkpoints are in the resume output, publish that output as the dataset `tlcnn-final-r07a` (the earlier `tlcnn-out-r07a` lacks the sixth model and is superseded; run the R07a publisher again, then New Dataset). Embedded sha 8a7cd5daf56a for all six jobs |
 | R07b | 1 | X7 long scratch mvit | S02 | ✔ (2026-10-16) | ingested+validated | 2 / 2 | PASS | 2026-10-17 INGEST | output -> `tlcnn-out-R07b`; the bank job is added by S03 |
 | R08a | 2 | X8a mnv3 ladders, X8b single-stage |  |  | todo | 0 / 59 |  |  |  |
 | R08b | 2 | X8a shuf/mvit, X8e |  |  | todo | 0 / 45 |  |  |  |
