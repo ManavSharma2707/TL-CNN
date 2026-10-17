@@ -1,13 +1,14 @@
 {
   "notebook": "R07a",
-  "source": "tlcnn-rev-r07a_small",
-  "files_copied": 27,
+  "source": "tlcnn-rev-r07a_resume",
+  "files_copied": 10,
   "files_left_out": 0,
   "jobs": {
     "R07a__train__mnv3__scr__s123__long60": "done",
     "R07a__train__mnv3__scr__s2026__long60": "done",
     "R07a__train__mnv3__scr__s42__long60": "done",
     "R07a__train__shuf__scr__s123__long60": "done",
+    "R07a__train__shuf__scr__s2026__long60": "done",
     "R07a__train__shuf__scr__s42__long60": "done"
   },
   "problems": [],

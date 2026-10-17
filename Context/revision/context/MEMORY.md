@@ -390,7 +390,14 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
   d*=6 with 38 clusters and 100/100 classes, Food-disjoint 90 classes, GTSRB 35,288/3,921/12,630, ExDark 2,853
   images) and failed 3: `ext_style` (STL-10 layout) and both `ext_cstyle` jobs (glass_blur / fog library
   incompatibilities). All fixed in code; R01b must be rebuilt, re-pushed and re-run.
-- Blockers: STL-10 labels (F15); datasets to publish from the web UI (D-034); R07a resume; R01b re-run.
+- Blockers: STL-10 labels (F15); R01b re-run.
+- R07a resume (2026-10-17): re-pushed with its own earlier output attached (same embedded sha as its first five jobs on
+  purpose); `import_resume_state` carried the five finished checkpoints and the interrupted run's resume file into the
+  new output, the sixth job resumed from epoch 48 and finished. Final long-run results (best-val model; clean test
+  accuracy): mnv3 scr 86.15 / 86.04 / 86.68 (s123 / s2026 / s42), shuf scr 81.01 / 81.27 / 81.13 (s123 / s2026 /
+  s42), best-val 52-60 epochs of 60. Note `train_wall_s` of the resumed job (994 s) covers only the epochs after the
+  resume. A resumed run is not bit-identical to an uninterrupted one (S00 finding); X7 trajectories for that one
+  model should be read with that in mind.
 
 ## F. Open questions (resolve and strike through)
 
