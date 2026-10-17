@@ -1,0 +1,1 @@
+{"cache": "ext_style", "job_id": "R01b__ext_style", "notes": "R01b job re-run alone with a labelled STL-10 copy (the first copy had no labels); STL-10 style pool (9 shared classes), AdaIN weights, 4-pair check grid (X9e)", "type": "build_cache"}

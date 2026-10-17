@@ -55,7 +55,20 @@ def _imageclasslist():
 
 
 def _stl10():
-    return config.find_input('stl10')
+    """STL-10 with class labels: the binary release (test_X.bin + test_y.bin) is the expected copy; the
+    loader also accepts class folders / flat PNGs with a label file, but a copy without any labels
+    (e.g. images only) fails here, in the first minute, instead of after the earlier jobs."""
+    from .data import _walk_find
+    root = config.find_input('stl10')
+    bins = _walk_find(root, 'test_X.bin')
+    if bins and os.path.exists(os.path.join(bins[0], 'test_y.bin')):
+        return f'{root} (binary release with labels)'
+    if any(r for r, _d, fs in os.walk(root) if any(q.lower().startswith('test') for q in r.split(os.sep))
+           and os.path.basename(r).lower() in ('airplane', 'bird', 'car', 'cat', 'deer', 'dog', 'horse', 'monkey',
+                                               'ship', 'truck')):
+        return f'{root} (class folders)'
+    raise config.InputNotFound(f'STL-10 under {root} has no test labels (need test_X.bin + test_y.bin, or test*/<class>/ '
+                               f'folders); top level: {sorted(os.listdir(root))[:10]}')
 
 
 def _weights(archs):

@@ -70,3 +70,19 @@ def test_stl10_flat_png_without_labels_fails_loudly(tmp_path):
     root = _stl_png_dir(tmp_path, with_labels=False)
     with pytest.raises(config.InputNotFound, match='label file'):
         data.stl10_test(root)
+
+
+def test_preflight_stl10_requires_labels(tmp_path, monkeypatch):
+    from revcore import preflight
+    monkeypatch.setenv('REVCORE_INPUT', str(tmp_path))
+    unl = tmp_path / 'stl10' / 'test_images'                      # the first public copy: images only
+    unl.mkdir(parents=True)
+    (unl / 'test_image_png_1.png').write_bytes(b'x')
+    with pytest.raises(config.InputNotFound, match='no test labels'):
+        preflight._stl10()
+    b = tmp_path / 'stl10labeled' / 'stl10_binary'                  # a labelled binary release
+    b.mkdir(parents=True)
+    (b / 'test_X.bin').write_bytes(b'x')
+    (b / 'test_y.bin').write_bytes(b'x')
+    monkeypatch.setenv('REVCORE_INPUT', str(tmp_path / 'stl10labeled'))
+    assert 'binary release with labels' in preflight._stl10()
