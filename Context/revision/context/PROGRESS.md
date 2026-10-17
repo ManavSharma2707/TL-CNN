@@ -13,7 +13,7 @@ Always update the "Updated" column with the date and session ID.
 | S00 | Bootstrap, v1 port, tests, R00 | S-DS (recommended) | done | 2026-10-16 S00 | revcore (v1 port, runner, 5 job types), tools, 50 tests green, R00 built + self-contained |
 | S01 | Cache builders R01a/R01b | S00 | done | 2026-10-16 S01 | revcore codecs/cache/conditions (965 ids, 12 profiles), 11 cache builders, R01a/R01b built + self-contained |
 | S02 | Training engine, R02a/b/c, R07a/b | S00, R00 gate (passed) | done | 2026-10-16 S02 | `train` + `import_ckpt` job types, stages() for shuf/mvit, 6 manifests, 12 notebooks (6 single-GPU + 6 `_x2`) self-contained; found and fixed a 2-GPU lane bug; pushed at wrap-up (single-GPU versions), all running |
-| S03 | Bank engine, metrics, R03, budget gate | S01, S02, R00 ingested | todo | | |
+| S03 | Bank engine, metrics, R03, budget gate | S01, S02, R00 ingested | done | 2026-10-17 S03 | `condsets`, `evalbank`, `bankjobs`, `metrics`, bank job type, `tools/budget.py`; R03a/b/c (+ R07c) manifests and 7 notebooks built + self-contained; 83 new tests (+1 build-tool regression test), 114 earlier tests still green. **Open: the budget gate needs the quota number (section 5); R03 notebooks are built but not pushed** |
 | S04 | Generalisation R04–R06 | S02, S03, R01b ingested | todo | | |
 | S05 | Layer-wise R08a/b/c | S02, S03 | todo | | |
 | S06 | Augmentation R09a/b | S02, S03, R01a ingested | todo | | |
@@ -41,9 +41,9 @@ Status per vocabulary above. Run logistics live only in the private notes.
 | R02a | 1 | X1 mnv3 | S02 | ✔ (2026-10-16) | ingested+validated | 17 / 17 | PASS; 3 imports exact vs v1; new seeds within 2 SD of phase0 | 2026-10-17 INGEST | output -> `tlcnn-out-R02a` (publish from the notebook Output page); sha 8a7cd5daf56a |
 | R02b | 1 | X1 shuf | S02 | ✔ (2026-10-16) | ingested+validated | 17 / 17 | PASS; 3 imports exact vs v1; new seeds within 2 SD of phase0 | 2026-10-17 INGEST | output -> `tlcnn-out-R02b` |
 | R02c | 2 | X1 mvit | S02 | ✔ (2026-10-16) | ingested+validated | 17 / 17 | PASS (both shards); imports exact; no outliers | 2026-10-17 INGEST | `R02c_s1` 11/11 and `R02c_s2` 6/6; outputs -> `tlcnn-out-R02c-s1` / `-s2` |
-| R03a | 1 | bank mnv3 core/ext/mcdrop |  |  | todo | 0 / 3 |  |  |  |
-| R03b | 1 | bank shuf |  |  | todo | 0 / 2 |  |  |  |
-| R03c | 2 | bank mvit |  |  | todo | 0 / 2 |  |  |  |
+| R03a | 1 | bank mnv3 core/ext/mcdrop | S03 | ✔ (2026-10-17) | built | 0 / 3 |  | 2026-10-17 S03 | not pushed (budget gate open). Needs `tlcnn-out-R02a`, cifar-10, cifar-10-c, `tlcnn-cache-c10`, `tlcnn-cache-ext`, cifar-100, svhn, dtd, exdark. sha 955451e925bb; `rev_R03a_x2` (two lanes) also built; ~3.3 h one GPU; output -> `tlcnn-out-R03a` |
+| R03b | 1 | bank shuf | S03 | ✔ (2026-10-17) | built | 0 / 2 |  | 2026-10-17 S03 | not pushed. Same inputs with `tlcnn-out-R02b`; `rev_R03b_x2` also built; ~2.1 h; output -> `tlcnn-out-R03b` |
+| R03c | 2 | bank mvit | S03 | ✔ (2026-10-17) | built | 0 / 2 |  | 2026-10-17 S03 | not pushed. `rev_R03c_s1` (core, ~3.9 h) and `rev_R03c_s2` (extended, ~2.3 h); inputs as R03a with `tlcnn-out-R02c-s1` and `-s2` both attached; outputs -> `tlcnn-out-R03c-s1` / `-s2`; ingest as `R03c_s1` / `R03c_s2` |
 | R04a | 1 | X6a GTSRB + Food mnv3/shuf |  |  | todo |  |  |  |  |
 | R04b | 1 | X6a Food mvit |  |  | todo |  |  |  |  |
 | R05a | 1 | X6b pretrain A + mnv3/shuf transfers |  |  | todo |  |  |  |  |
@@ -52,7 +52,8 @@ Status per vocabulary above. Run logistics live only in the private notes.
 | R06b | 1 | X6c mvit part 1 |  |  | todo |  |  |  |  |
 | R06c | 1 | X6c mvit part 2 |  |  | todo |  |  |  |  |
 | R07a | 1 | X7 long scratch mnv3/shuf | S02 | ✔ (2026-10-16) | ingested+validated | 6 / 6 | PASS (5 jobs + resume run) | 2026-10-17 INGEST | resume run finished `shuf scr s2026 long60` (resumed from epoch 48, full 60-epoch trajectory); all six final checkpoints are in the resume output, publish that output as the dataset `tlcnn-final-r07a` (the earlier `tlcnn-out-r07a` lacks the sixth model and is superseded; run the R07a publisher again, then New Dataset). Embedded sha 8a7cd5daf56a for all six jobs |
-| R07b | 1 | X7 long scratch mvit | S02 | ✔ (2026-10-16) | ingested+validated | 2 / 2 | PASS | 2026-10-17 INGEST | output -> `tlcnn-out-R07b`; the bank job is added by S03 |
+| R07b | 1 | X7 long scratch mvit | S02 | ✔ (2026-10-16) | ingested+validated | 2 / 2 | PASS | 2026-10-17 INGEST | output -> `tlcnn-out-R07b`; the bank of the long models is the separate notebook R07c (D-039) |
+| R07c | 1 | X7 bank of the 8 long scratch models (core profile) | S03 | ✔ (2026-10-17) | built | 0 / 3 |  | 2026-10-17 S03 | not pushed. Inputs: `tlcnn-final-r07a` and `tlcnn-out-R07b` (never the old `tlcnn-out-r07a`), cifar-10, cifar-10-c, `tlcnn-cache-c10`, `tlcnn-cache-ext`, cifar-100, svhn, dtd, exdark; ~1.1 h; output -> `tlcnn-out-R07c` |
 | R08a | 2 | X8a mnv3 ladders, X8b single-stage |  |  | todo | 0 / 59 |  |  |  |
 | R08b | 2 | X8a shuf/mvit, X8e |  |  | todo | 0 / 45 |  |  |  |
 | R08c | 1 | X8c stitch, X8d probes, X8f |  |  | todo |  |  |  | needs R02 outputs |
@@ -88,13 +89,14 @@ Status per vocabulary above. Run logistics live only in the private notes.
 
 | Item | Value | Updated |
 |---|---|---|
-| Projected GPU-h (budget.csv) | 149 (provisional) | |
+| Projected GPU-h (budget.csv) | 173 h still to run (R03a/b/c + R07c 13.3 h from the bank model, R04-R12 from SCHEDULE rescaled by the R00 epoch times; SCHEDULE provisional total was 149 h); 23.9 h already used by finished notebooks (job wall time) | 2026-10-17 S03 |
 | Projected S02 runtime (T4, R00 epoch times + ~11 s/epoch trajectory eval) | R02a ~4.3 h, R02b ~4.3 h, R02c ~4.5 h (2 shards), R07a ~8.6 h, R07b ~3.1 h; total ~25 h single-GPU | 2026-10-16 S02 |
 | Measured epoch times (R00) | T4, 12-epoch run ~15 min for every arch: ~75 s mnv3 / ~75 s shuf / ~80 s mvit per epoch (loader bound, 2 workers); eval 10k ~5.5 s; JPEG-q5 condition pass ~15 s | 2026-10-16 INGEST |
-| Reductions applied | none | |
+| Reductions applied | none (no quota number was given to S03; `results/merged/budget_reductions.csv` lists r1-r10 with savings) | 2026-10-17 S03 |
 | GPU-h consumed so far | – (see private notes) | |
 
 ## 5. Blockers / issues
 
 | Date | Item | Description | Owner | Resolved |
 |---|---|---|---|---|
+| 2026-10-17 | Budget gate (S03 step 4) | The quota number (remaining GPU-hours) and whether two-GPU sessions cost extra quota were not given, so the projection (173 h still to run) was NOT compared with the quota and no SCHEDULE section 4 reduction was applied. Run `python tools/budget.py --available <hours> --two-gpu yes\|no\|unknown` and apply r1.. in order until it fits; r9 and r10 change the R03 manifests, so R03 is not pushed before the gate is resolved | human | no |

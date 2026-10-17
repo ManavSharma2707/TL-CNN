@@ -276,6 +276,47 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
   must be built from committed sources only; when the tree is dirty, build from a `git archive HEAD` export and check
   the embedded sha equals the committed `bundle_sha`.
 
+- **D-037** Bank numerics. The bank forward pass is **fp32** (AMP only if a bank job sets `amp`), logits are stored as
+  float16 and the argmax of the fp32 logits is stored next to them as `pred` (int8 [K,N]); accuracies are computed from
+  `pred`. Reason: X1 acceptance check 3 compares the bank with the v1 baseline to 0.01 points = one test image, and an
+  fp16 round trip can tie or flip near-equal top-2 logits by a few images; AMP would flip some more. Cost: AMP would
+  save roughly 40 % of the bank GPU time (R03 + R07c projection 13.3 h -> 8.0 h); switch with `amp: true` in the manifest only
+  with a D-entry that drops the exactness check. Normalisation stays on the device (`normalize_batch`), the same
+  arithmetic R00's JPEG gate already matched bit for bit.
+- **D-038** Noise keys. Additive low-light uses the v1 key `deterministic_rng('low_light', image_idx, B, S, seed)` with
+  per-image indices = CIFAR-10 test index and **seed 0** (the F1 default; recorded in every file's meta, so the
+  condition ids stay as in CONDITIONS). Poisson-Gaussian (X12) is `corruptions.poisson_gaussian`: sRGB -> linear,
+  `Poisson(a*B*x_lin)/a + N(0, 0.01^2)`, optional gain `/B`, clip, linear -> sRGB, in float64; key
+  `deterministic_rng('pg', idx, B, a, gain, 0)` with B a float and a, gain ints.
+- **D-039** The bank of the eight X7 long scratch models is its own notebook **R07c** (3 bank jobs, core profile)
+  instead of extra jobs in the finished R07b (amends D-031 (1)): re-running R07b with a new revcore would have mixed two
+  `revcore_sha` values in one notebook and validate/ingest flag that. Inputs are `tlcnn-final-r07a` and `tlcnn-out-R07b`.
+- **D-040** Bank SMOKE semantics (extends D-020): the first two models of a job (a missing checkpoint becomes a loudly
+  announced random initialisation), only those conditions of the profile that need no external data (clean, val,
+  motion blur, one JPEG@128, one JPEG@32, one WebP, one MJPEG container when ffmpeg exists, one low-light, one
+  Poisson-Gaussian, one low-pass, one high-pass), with their bitstream caches built in-process from the 64-image
+  synthetic CIFAR; the preflight in SMOKE asks only for CIFAR-10 and the (stand-in) checkpoints. The external kinds
+  (CIFAR-10-C, OOD sets, ExDark, C-bar, CIFAR-10.1) are exercised by `tests/test_evalbank.py` on synthetic fixtures.
+- **D-041** Metric definitions (differences from v1 in bold): ECE-15 equal-width with the **last bin closed** (v1 dropped
+  confidence exactly 1.0; `v1_compat=True` reproduces v1); adaptive ECE-15 with equal-mass bins; debiased L2-ECE = sqrt of
+  the clipped Kumar-Liang-Ma estimator on 15 equal-mass bins; AURC = mean over k of the error rate among the k most
+  confident; **FPR@95TPR threshold = the 5th percentile ('lower') of that model's own ID scores, applied to every OOD set**
+  (the spec text says "95th percentile of the ID score" for a 95 % TPR, i.e. 95 % of ID accepted); temperature = L-BFGS-B
+  on log T; ts_oracle / ts_loco use the fixed halves `deterministic_rng('ts_split', 0)` and evaluate H2 with the T fitted on
+  H1 and vice versa; mCE = mean over corruptions of (1 - mean accuracy over severities); both relative-mCE definitions are
+  returned.
+- **D-042** MC dropout (X11): only the Dropout modules are stochastic (BatchNorm stays in eval mode). MobileNetV3 has its
+  only dropout in the classifier, so the trunk (features + avgpool) is computed once per batch and only the classifier is
+  repeated 20 times (exactly torchvision's forward; a test compares it with the full forward under the same seed). Other
+  architectures have no active Dropout (defect B4): the engine raises instead of returning a copy of the deterministic
+  output. The seed is a function of the condition id.
+- **D-043** Budget gate method. `tools/budget.py` takes finished notebooks from their job wall times, the bank notebooks
+  from a per-condition model (max of loader time at the measured 1.78k img/s and K x n / forward throughput, forward
+  throughput = R00 synthetic 128 px training rate x 3 / 1.75 for fp32), and the notebooks without a manifest from
+  SCHEDULE rescaled by the measured/provisional epoch time of their architecture mix (R00: 75 s per epoch for mnv3 and
+  shuf, 80 s for mvit, versus the provisional 50 / 40 / 100 s). The two bank assumptions (forward = train/3, fp32 =
+  AMP/1.75) are not measured by R00; the first R03 run's `bank_timing.csv` replaces them.
+
 ## E. Session log (append below; newest last)
 
 <!-- template:
@@ -412,6 +453,33 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
   `tlcnn-final-r07a`; the earlier `tlcnn-out-r07a` lacks the sixth model and must not be attached together with it
   (the new name avoids the substring `tlcnn-out-r07a`, so `find_input` cannot match both).
 
+### 2026-10-17 — S03 — Logit-bank engine, metrics, R03 manifests, budget gate
+- Done: `metrics.py` (full metric set), `condsets.py` (`make_dataset` for every condition kind except the X6 transfer
+  sets, which S04 adds), `evalbank.py` (multi-model, resumable per condition, fp16 logits + fp32 argmax, MC dropout),
+  `bankjobs.py` (`bank` job type), schema + preflight for it, `corruptions.poisson_gaussian`, `tools/make_R03.py`
+  (R03a 3 jobs, R03b 2, R03c 2, R07c 3), `tools/budget.py`, bank validator in `tools/validate.py`. 7 notebooks built and
+  `check_selfcontained` PASS (R03a, R03a_x2, R03b, R03b_x2, R03c_s1, R03c_s2, R07c; embedded sha 955451e925bb). 83 new
+  tests (metrics 17, evalbank 39, bank jobs 27 incl. the validator and SMOKE runs through the runner) plus one build-tool
+  regression test; the 114 earlier tests all pass.
+- Decisions: D-037 to D-043.
+- Surprises / numbers: (1) **build_notebook bug**: the embedded manifest of a shard was sharded a second time by the
+  runner, so the single job of shard 2 of R03c was dropped (caught by the self-containment run, fixed, regression test).
+  (2) Freshly initialised networks collapse to an input-independent constant output (activations ~1e-8), so the bank tests
+  calibrate BatchNorm statistics on random images first; otherwise every comparison is trivially true. (3) The runner used
+  to copy every `ckpt/*.pt` of the attached inputs into the working dir of any notebook; it now does so only for notebooks
+  with training jobs (a bank notebook would have copied the inputs' checkpoints for nothing and put them into its output). (4) The R00 timing
+  shows that evaluation is loader-bound (5.4 s per 10k images for every architecture, ~1.8k img/s with 2 workers), so a
+  bank condition costs max(5.4 s, K x 10k / forward rate); with 20 models the GPU term dominates. Projection: R03a 3.25 h,
+  R03b 2.1 h, R03c 6.8 h (shards 3.9 h + 2.3 h), R07c 1.1 h; all remaining work 173 h versus 149 h in SCHEDULE.
+  (5) The F2 levels (MJPEG qscale 40-120) belong to the extended profile (R01a confirmed them): 208 conditions, 24 of them
+  MJPEG (8 of those are the optional levels at two resolutions); the core profile has 185. (6) A concurrent session was changing the same branch (R01b rebuild,
+  D-035/D-036); the S03 commits touch no file of theirs.
+- Budget gate: **not resolved.** No quota number and no answer on the two-GPU cost were given. `results/merged/budget.csv`
+  and `budget_reductions.csv` are written; nothing was reduced and the R03 notebooks were not pushed (r9 and r10 would change
+  their manifests).
+- Blockers: quota number (F16). Before the first R03 push the R02 output datasets must exist and the cache-ext dataset must
+  hold the ExDark index (`exdark4_index.csv`, R01b).
+
 ## F. Open questions (resolve and strike through)
 
 - ~~F13~~ **Answered (INGEST R00): yes, bit-exact (max diff 1.4e-14).** First real R00: does re-evaluating on a T4 reproduce `e0_baseline.csv` to 0.01 points? (the
@@ -420,6 +488,8 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
 - ~~F14~~ **Answered:** `timm:mobilevit_xxs.cvnets_in1k` (timm 1.0.29). `weights_export` records the timm tag for mobilevit_xxs in `weights_manifest.json` (this is
   also F7); copy it into section A after R00 is ingested.
 
+- F16 S03 budget gate: remaining GPU quota in hours and whether a two-GPU session costs extra quota (also F6). Needed for `python tools/budget.py --available <h> --two-gpu yes|no|unknown`; until then nothing is reduced and R03 is not pushed.
+- F17 S03: the bank's forward-throughput assumptions (forward = train/3, fp32 = AMP/1.75) are untested; the first R03a run's `bank_timing.csv` gives the real seconds per condition. If it is >30 % slower than the projection, re-run `tools/budget.py`.
 - F11 S00: `find_input` must support exclusion/alias lists (see DATASETS_REQUIRED N1).
 - ~~F15~~ **Answered (2026-10-17):** the image-only copy has no labels; use the labelled binary release (D-035). Earlier note: the public STL-10 copy is flat PNG folders (`train_images` 5,000, `test_images` 8,000, `unlabeled_images`)
   and the file listing showed no label file in its first 205 pages. The class labels needed for the shared-9 style
