@@ -133,7 +133,7 @@ Model ID convention: `{ds}__{arch}__{regime}__s{seed}__{variant}`
 6. `revcore.env.capture_env()` → `env.json` (prints it); runs before the preflight cell.
 7. `revcore.runner.run("/kaggle/working/manifest.jsonl", shard=..., gpus=...)`.
 8. Final cell: summary — list jobs done/skipped/failed, disk usage, and zip small outputs
-   (`out/**/*.csv`, `done.json`, `env.json`, `run_log.txt`) into `summary.zip` for quick
+   (`out/**/*.csv`, `done.json`, `env.json`, `run_log.txt`) into `results_bundle.zip` (not `summary.zip`: Kaggle unpacks zips when a dataset is created from the output, and `summary.zip` collides with the `summary/` folder) for quick
    download.
 
 ## 5. Kaggle I/O conventions

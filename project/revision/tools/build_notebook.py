@@ -103,7 +103,7 @@ source, the job manifest and the source hash below; no code is imported from any
 {req_lines}
 
 **After the run:** {('publish ' + meta['publish'] + '. ') if meta.get('publish') else ''}Download the output
-(`summary.zip` has the small result files) for ingestion.
+(`results_bundle.zip` has the small result files) for ingestion.
 """
     cells = [md_cell(header)]
     pip_libs = meta.get('pip') or []
@@ -164,12 +164,12 @@ source, the job manifest and the source hash below; no code is imported from any
         "print(f'done jobs: {len(done)} / {len(JOBS)}; failed: {len(failed)}')\n"
         "total = sum(os.path.getsize(os.path.join(r, f)) for r, _d, fs in os.walk(config.work_dir()) for f in fs)\n"
         "print(f'disk usage of working dir: {total/1e9:.2f} GB')\n"
-        "with zipfile.ZipFile(os.path.join(config.work_dir(), 'summary.zip'), 'w', zipfile.ZIP_DEFLATED) as z:\n"
+        "with zipfile.ZipFile(os.path.join(config.work_dir(), 'results_bundle.zip'), 'w', zipfile.ZIP_DEFLATED) as z:\n"
         "    for pat in ('out/*/*.csv', 'out/*/done.json', 'out/*/error.txt', 'out/*/*.json', 'summary/*.csv',\n"
         "                'env.json', 'run_log*.txt', 'manifest.jsonl', 'weights/weights_manifest.json'):\n"
         "        for p in glob.glob(os.path.join(config.work_dir(), pat)):\n"
         "            z.write(p, os.path.relpath(p, config.work_dir()))\n"
-        "print('wrote summary.zip')\n"))
+        "print('wrote results_bundle.zip')\n"))
     cells.append(code_cell(
         "gate_failed = [os.path.basename(os.path.dirname(p)) for p in done\n"
         "               if json.load(open(p)).get('summary', {}).get('gate_pass') is False]\n"

@@ -256,7 +256,10 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
   path and downloading checkpoints over the local link keeps failing. INGEST fetches only the small result files
   with `kaggle kernels output --file-pattern '\.(csv|json|txt|log)$'` (resumable: files already up to date are
   skipped); the checkpoints never need to be local. Set `PYTHONUTF8=1` for the CLI on Windows (log files contain
-  non-cp1252 characters).
+  non-cp1252 characters). Creating a dataset from a notebook output failed with "Directory already exists:
+  summary": Kaggle unpacks zips, and `summary.zip` collided with the `summary/` folder. For notebooks built before
+  2026-10-17 deselect `summary.zip` (and `revcore_src/`) in the file picker; the build template now writes
+  `results_bundle.zip` instead.
 
 ## E. Session log (append below; newest last)
 

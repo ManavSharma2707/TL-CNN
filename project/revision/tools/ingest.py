@@ -3,7 +3,7 @@
 usage: python tools/ingest.py <Rxx> <downloaded_dir_or_zip>
 
 Accepts the Kaggle output folder (containing `out/`, `env.json`, `run_log.txt`, `summary/`,
-...) or the `summary.zip`. Copies everything except large artefacts (bank/, ckpt/, *.pt,
+...) or the `results_bundle.zip` (older notebooks: `summary.zip`). Copies everything except large artefacts (bank/, ckpt/, *.pt,
 *.npz > 5 MB -- those stay out of git), verifies every done.json (valid JSON, job id equals
 folder name, listed outputs exist), records revcore_sha consistency in
 `ingest_report.json`, and merges same-named per-job CSVs into results/merged/<Rxx>_<name>.csv.
@@ -64,7 +64,7 @@ def ingest(nb_id, src):
             if not keep(rel, os.path.getsize(full)):
                 skipped.append(rel)
                 continue
-            if rel.startswith('summary.zip'):
+            if rel.startswith(('summary.zip', 'results_bundle.zip')):
                 continue
             to = os.path.join(dest, rel)
             os.makedirs(os.path.dirname(to), exist_ok=True)
