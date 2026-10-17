@@ -140,6 +140,41 @@ def done_hours(names):
     return tot / 3600.0, n
 
 
+# SCHEDULE section 4 (the provisional savings quoted there; r9 / r10 are recomputed from the bank model because their
+# manifests exist). Order matters: reductions are applied in this order until the projection fits.
+REDUCTIONS = [
+    ('r1', 'X13b optional sizes {1000, 5000} not run (already the default)', 0.0, 'schedule'),
+    ('r2', 'X6c mvit: seeds {42,123} only', 3.3, 'schedule'),
+    ('r3', 'X10a mvit: seeds {42,123} only', 2.5, 'schedule'),
+    ('r4', 'X8b mvit ladder: k in {0,2,4}, freeze {2}', 2.0, 'schedule'),
+    ('r5', 'X7 mvit long scratch: seed 42 only', 1.7, 'schedule'),
+    ('r6', 'X13b mvit: seeds {42,123}', 1.3, 'schedule'),
+    ('r7', 'X6a Food mvit: seeds {42,123}', 1.6, 'schedule'),
+    ('r8', 'X8b single-stage (mnv3): seed 123 only for i in 0..6', 1.0, 'schedule'),
+    ('r9', '`extended` profile seeds {42,123,2026} instead of ext5', None, 'model'),
+    ('r10', 'core grid: 8 seeds (drop 5, 6), never below 5', None, 'model'),
+]
+
+
+def _bank_hours(bank_jobs, timing, keep):
+    """Bank hours of the R03 jobs when each job's model list is filtered by keep(job, model_id)."""
+    tot = 0.0
+    for j in bank_jobs:
+        j2 = dict(j, models=[m for m in j['models'] if keep(j, m)])
+        tot += bank_seconds(j2, timing) if j2['models'] else 0.0
+    return tot * SERIAL_OVERHEAD / 3600.0
+
+
+def reduction_table(timing):
+    jl = [j for nb in ('R03a', 'R03b', 'R03c') for j in jobs_mod.load_manifest(os.path.join(REV, 'jobs', f'{nb}.jsonl'))]
+    base = _bank_hours(jl, timing, lambda j, m: True)
+    seed = lambda m: int(m.split('__')[3][1:])      # noqa: E731
+    r9 = base - _bank_hours(jl, timing, lambda j, m: j['profile'] != 'extended' or seed(m) in (42, 123, 2026))
+    r10 = base - _bank_hours(jl, timing, lambda j, m: seed(m) not in (5, 6))
+    return pd.DataFrame([{'reduction': rid, 'description': text, 'saves_h': round({'r9': r9, 'r10': r10}.get(rid, h), 2),
+                          'basis': src} for rid, text, h, src in REDUCTIONS])
+
+
 # ------------------------------------------------------------------------------ table
 def build_table(timing):
     ratio = speed_ratio(timing)
@@ -221,7 +256,12 @@ def main(argv=None):
     lines, remaining, verdict = summarise(df, a.available, a.two_gpu)
     print()
     print('\n'.join(lines))
-    print(f'wrote {a.out}')
+    red = reduction_table(timing)
+    red.to_csv(os.path.join(os.path.dirname(a.out), 'budget_reductions.csv'), index=False)
+    print()
+    print('Pre-declared reductions (SCHEDULE section 4; apply in this order, only if the projection exceeds the quota):')
+    print(red.to_string(index=False))
+    print(f'wrote {a.out} and budget_reductions.csv')
     return df, remaining, verdict
 
 
