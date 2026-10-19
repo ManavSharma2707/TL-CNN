@@ -329,3 +329,20 @@ def test_checkpoint_lookup_uses_one_walk_of_the_inputs(tmp_path, monkeypatch):
     evalbank._PT_INDEX.clear()
     with pytest.raises(config.InputNotFound, match='ambiguous'):
         evalbank.find_checkpoint('c10__mnv3__pre__s9__base', str(tmp_path / 'nowhere'))
+
+
+def test_exdark_images_are_not_confused_with_the_cache_folder_that_has_exdark_in_its_name(tmp_path, monkeypatch):
+    """R03 failed on Kaggle: tlcnn-cache-ext holds out/R01b__ext_exdark, which matched the fragment 'exdark'."""
+    from revcore import data
+    (tmp_path / 'tlcnn-cache-ext' / 'out' / 'R01b__ext_exdark').mkdir(parents=True)
+    (tmp_path / 'tlcnn-cache-ext' / 'cache' / 'ext').mkdir(parents=True)
+    (tmp_path / 'exdark-dataset' / 'ExDark' / 'Cat').mkdir(parents=True)
+    (tmp_path / 'exdark-dataset' / 'ExDark' / 'Cat' / 'a.png').write_bytes(b'x')
+    monkeypatch.setenv('REVCORE_INPUT', str(tmp_path))
+    assert 'a.png' in data.exdark_image_index()
+    assert os.path.basename(condsets_sources().exdark()) == 'exdark-dataset'
+
+
+def condsets_sources():
+    from revcore import condsets
+    return condsets.Sources()

@@ -80,7 +80,7 @@ class Sources:
         return self._get('dtd', lambda: config.find_input('dtd'))
 
     def exdark(self):
-        return self._get('exdark', lambda: config.find_input('exdark'))
+        return self._get('exdark', lambda: config.find_input('exdark', exclude=('tlcnn', 'ext_exdark')))
 
     def work(self):
         return self._o.get('work') or config.work_dir()

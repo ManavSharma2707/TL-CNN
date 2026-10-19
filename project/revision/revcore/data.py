@@ -266,7 +266,7 @@ def read_imageclasslist(path):
 
 def exdark_image_index(root=None):
     """lower-case file name -> path for every ExDark image (names are unique)."""
-    root = root or config.find_input('exdark')
+    root = root or config.find_input('exdark', exclude=('tlcnn', 'ext_exdark'))
     idx = {}
     for p in list_images(root):
         k = os.path.basename(p).lower()
