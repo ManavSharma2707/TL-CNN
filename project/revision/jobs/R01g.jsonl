@@ -1,0 +1,2 @@
+{"cache": "ext_food", "job_id": "R01b__ext_food", "notes": "Food-disjoint class list (WordNet + manual) and stratified 400/50 + official test (X6a)", "type": "build_cache"}
+{"after": "R01b__ext_food", "cache": "ext_cstyle", "job_id": "R01b__ext_cstyle__food", "notes": "C-style 15 x 5 corruptions of 1,000 stratified Food-disjoint test images at 224 px", "subset": "food", "type": "build_cache"}

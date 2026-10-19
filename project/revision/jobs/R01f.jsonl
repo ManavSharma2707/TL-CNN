@@ -1,0 +1,2 @@
+{"cache": "ext_gtsrb", "job_id": "R01b__ext_gtsrb", "notes": "GTSRB index: train/val split seed 42, labelled test (X6a)", "type": "build_cache"}
+{"after": "R01b__ext_gtsrb", "cache": "ext_cstyle", "job_id": "R01b__ext_cstyle__gtsrb", "notes": "C-style 15 x 5 corruptions of 1,000 stratified GTSRB test images at 128 px", "subset": "gtsrb", "type": "build_cache"}
