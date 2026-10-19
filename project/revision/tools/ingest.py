@@ -39,6 +39,8 @@ def keep(rel, size):
     parts = rel.replace('\\', '/').split('/')
     if any(p in SKIP_DIRS for p in parts):
         return False
+    if rel.endswith('.log'):                     # Kaggle's raw kernel log names the attached datasets and their owners (single-voice rule)
+        return False
     if rel.endswith('.pt') or (rel.endswith('.npz') and size > BIG):
         return False
     return True

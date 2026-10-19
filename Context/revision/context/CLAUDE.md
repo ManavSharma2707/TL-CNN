@@ -153,6 +153,11 @@ Refs: S<session-id>[, X#, R##, B##]
   deleting, no other downloads, no publishing of anything not listed, no other use. A notebook is pushed only after it passed
   `check_selfcontained` and is marked "Self-contained ✔". Push metadata is generated into
   `_private/push/` (git-ignored), never tracked. S-PUSH (SESSIONS.md) is the stand-alone form.
+- **Push notebooks one at a time.** One `kernels push` per call, then check that notebook's status before the next
+  push (never a loop or batch over several notebooks). A push of a notebook that is already queued or running
+  cancels or duplicates that run and a batch of pushes leaves several notebooks queued instead of running;
+  re-push only a notebook that is not currently queued or running (status COMPLETE, ERROR or cancelled), unless the
+  human asks for it explicitly. Never push while another session is at the limit of parallel GPU sessions.
 - Do not configure remotes, do not change branches the human is on without being asked.
   Work on the current branch; if the current branch is `main`/`master`, create and switch
   to `revision/<session-id>-<short-topic>` before the first commit and tell the human.
