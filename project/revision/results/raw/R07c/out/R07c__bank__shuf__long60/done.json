@@ -1,0 +1,36 @@
+{
+  "job_id": "R07c__bank__shuf__long60",
+  "type": "bank",
+  "spec": {
+    "arch": "shufflenetv2",
+    "job_id": "R07c__bank__shuf__long60",
+    "models": [
+      "c10__shuf__scr__s42__long60",
+      "c10__shuf__scr__s123__long60",
+      "c10__shuf__scr__s2026__long60"
+    ],
+    "notes": "X7 long scratch models (60 epochs), full core bank",
+    "profile": "core",
+    "type": "bank"
+  },
+  "revcore_sha": "e3d6bd3eed7adcc4e55446bd1ec6fb7f2736e672ffd7d0522e63939d69250143",
+  "started": "2026-10-19T07:53:22+00:00",
+  "finished": "2026-10-19T08:09:45+00:00",
+  "wall_s": 983.07,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "bank_index.csv",
+    "metrics.csv",
+    "bank_timing.csv"
+  ],
+  "summary": {
+    "arch": "shufflenetv2",
+    "profile": "core",
+    "models": 3,
+    "conditions": 185,
+    "computed": 185,
+    "skipped_complete": 0,
+    "compute_seconds": 972.0699999999999,
+    "mcdrop_passes": 0
+  }
+}

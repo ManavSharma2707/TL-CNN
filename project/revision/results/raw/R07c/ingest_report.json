@@ -1,0 +1,20 @@
+{
+  "notebook": "R07c",
+  "source": "R07c",
+  "files_copied": 17,
+  "files_left_out": 1,
+  "jobs": {
+    "R07c__bank__mnv3__long60": "done",
+    "R07c__bank__mvit__long60": "done",
+    "R07c__bank__shuf__long60": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "e3d6bd3eed7adcc4e55446bd1ec6fb7f2736e672ffd7d0522e63939d69250143"
+  ],
+  "merged": [
+    "merged/R07c_bank_index.csv",
+    "merged/R07c_bank_timing.csv",
+    "merged/R07c_metrics.csv"
+  ]
+}

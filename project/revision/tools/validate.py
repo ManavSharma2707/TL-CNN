@@ -25,7 +25,10 @@ RES = os.environ.get('REVCORE_RESULTS', os.path.join(REV, 'results'))
 # CSV columns that are legitimately empty / NaN
 NAN_OK = {'best_val_acc', 'max_abs_weight_diff_vs_repeat0', 'seed', 'best_epoch',
           'mean_bytes', 'median_bytes', 'mean_bpp', 'mean_psnr', 'mean_ssim',
-          'start_ckpt', 'train_wall_s'}   # models.csv: empty for from-scratch starts / imports / snapshots   # cache_meta rows of non-codec caches
+          'start_ckpt', 'train_wall_s',
+          # bank metrics.csv: label-based columns are empty for the OOD cells and msp/energy/masked4 for the others (r03() checks where)
+          'acc', 'top5', 'ece15', 'adaece15', 'nll', 'brier', 'conf_wrong', 'conf_right', 'msp_mean', 'energy_mean',
+          'acc_masked4'}   # models.csv: empty for from-scratch starts / imports / snapshots   # cache_meta rows of non-codec caches
 
 
 SHARDS = {'R03c': 2}        # notebooks whose shards share one manifest (jobs are dealt round-robin, as build_notebook --shard)

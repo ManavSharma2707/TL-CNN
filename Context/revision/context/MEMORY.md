@@ -494,6 +494,17 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
 - Gateway facts: a GPU account can hold two batch sessions at once ("Maximum batch GPU session count of 2"); re-pushing a
   notebook that is queued or running can cancel or duplicate the run.
 
+### 2026-10-19 — S03 follow-up — second round of failures, R03c_s1 and R07c ingested
+- Two more input problems found only on Kaggle and fixed in `revcore`: (1) `find_input('exdark')` also matched the folder
+  `out/R01b__ext_exdark` inside `tlcnn-cache-ext` (ambiguous); (2) the re-hosted SVHN test file is named `test_32x32 (1).mat`
+  (R03b died at condition 181 of 185 after 1.5 h). Both have regression tests. Notebooks R03a/b/c_s1/R07c were rebuilt
+  (sha e3d6bd3eed7a); R03c_s2 keeps sha 955451e925bb (it evaluates neither dataset).
+- R03c_s1 (MobileViT core, 20 models x 185 conditions, 2.81 h) and R07c (3 bank jobs, 0.9 h) ingested, `validate.py` PASS.
+  Acceptance check 3 passed: the bank reproduces the v1 clean and JPEG-q5 accuracy of the six phase0 models to 0.01 points.
+  Mean over the 10 seeds, clean / JPEG-q5@128: mvit pre 94.74 / 31.59, scr 80.08 / 65.98.
+- validate.py: the label-based bank columns are allowed to be empty in the generic NaN check (OOD cells), r03() checks where.
+- Process: a CLAUDE.md rule now requires pushing notebooks one at a time with a status check in between.
+
 ## F. Open questions (resolve and strike through)
 
 - ~~F13~~ **Answered (INGEST R00): yes, bit-exact (max diff 1.4e-14).** First real R00: does re-evaluating on a T4 reproduce `e0_baseline.csv` to 0.01 points? (the
