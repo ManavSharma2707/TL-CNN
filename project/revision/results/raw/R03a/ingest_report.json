@@ -1,0 +1,20 @@
+{
+  "notebook": "R03a",
+  "source": "R03a",
+  "files_copied": 17,
+  "files_left_out": 1,
+  "jobs": {
+    "R03a__bank__mnv3__core": "done",
+    "R03a__bank__mnv3__ext": "done",
+    "R03a__bank__mnv3__mcdrop": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "e3d6bd3eed7adcc4e55446bd1ec6fb7f2736e672ffd7d0522e63939d69250143"
+  ],
+  "merged": [
+    "merged/R03a_bank_index.csv",
+    "merged/R03a_bank_timing.csv",
+    "merged/R03a_metrics.csv"
+  ]
+}

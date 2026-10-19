@@ -40,7 +40,7 @@ RES = os.environ.get('REVCORE_RESULTS', os.path.join(REV, 'results'))
 
 # --- assumptions that R00 did not measure (documented, refined from bank_timing.csv after the first bank run)
 FWD_OVER_TRAIN = 3.0        # a forward pass costs about a third of forward + backward
-FP32_OVER_AMP = 1.75        # fp32 inference vs AMP on a T4 for these small networks
+FP32_OVER_AMP = 1.15        # fp32 inference vs AMP; measured by R03 (was assumed 1.75): mnv3 1.04, shuf 1.1, mvit 1.2
 TRAJ_EVAL_S = 11.0          # per-epoch clean + JPEG-q5 test evaluation of the trajectory logger (S02 measurement)
 FINAL_EVAL_S = 20.0         # final evaluation + checkpoint writing per train job
 CONTAINER_DECODE_S = 4.0    # ffmpeg decode of 10,000 frames into the memmap, per container condition
@@ -68,7 +68,8 @@ PLAN = {
 PROVISIONAL_12EP_MIN = {'mobilenetv3': 10.0, 'shufflenetv2': 8.0, 'mobilevit': 20.0}   # SCHEDULE section 1 header
 
 DONE = {'R00': ['R00'], 'R01a': ['R01a'], 'R02a': ['R02a'], 'R02b': ['R02b'], 'R02c': ['R02c_s1', 'R02c_s2'],
-        'R07a': ['R07a'], 'R07b': ['R07b']}
+        'R07a': ['R07a'], 'R07b': ['R07b'], 'R03a': ['R03a'], 'R03b': ['R03b'],
+        'R03c': ['R03c_s1', 'R03c_s2'], 'R07c': ['R07c']}
 CPU_ONLY = {'R01a', 'R01b'}
 
 
@@ -193,6 +194,8 @@ def build_table(timing):
     # bank notebooks from manifests (R03a/b/c, R07c)
     prov = {'R03a': 1.5, 'R03b': 1.5, 'R03c': 3.5, 'R07c': None}
     for nb in ('R03a', 'R03b', 'R03c', 'R07c'):
+        if nb in DONE:
+            continue                              # finished: the `actual` row above
         p = os.path.join(REV, 'jobs', f'{nb}.jsonl')
         parts = manifest_seconds(p, timing)
         h = sum(parts.values()) * SERIAL_OVERHEAD / 3600.0

@@ -505,6 +505,17 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
 - validate.py: the label-based bank columns are allowed to be empty in the generic NaN check (OOD cells), r03() checks where.
 - Process: a CLAUDE.md rule now requires pushing notebooks one at a time with a status check in between.
 
+### 2026-10-19 — S03 closing — R03a and R03b ingested
+- R03a (mnv3: core 20 x 185, extended 10 x 208, MC dropout 20 x 35; 2.07 h) and R03b (shuf: core and extended; 1.55 h) ingested,
+  `validate.py` PASS, v1 baseline reproduced to 0.01 points for the phase0 models (acceptance check 3). All five R03/R07c bank
+  notebooks are done: 28 jobs-worth of banks (3 archs x core + extended, MNv3 MC dropout, 8 long models).
+- Means over the 10 seeds (clean / JPEG-q5@128, pretrained vs scratch): mnv3 93.94 / 50.01 vs 80.73 / 68.74; shuf 89.34 / 18.31 vs
+  62.55 / 56.34; mvit 94.74 / 31.59 vs 80.08 / 65.98. MC dropout (mnv3, 35 corrupted/clean cells): mean acc 76.5 pre vs 64.7 scr,
+  ECE-15 0.126 vs 0.104.
+- Timing (answers F17): the bank is faster than projected: fp32 forward ~ AMP/1.04 (mnv3), /1.1 (shuf), /1.2 (mvit), so
+  R03 + R07c took 9.0 h wall against 13.3 h projected. `tools/budget.py` now uses FP32_OVER_AMP = 1.15 and the measured rows;
+  remaining projection 160 h (R04-R12, SCHEDULE rescaled). The quota gate (F16) is still open.
+
 ## F. Open questions (resolve and strike through)
 
 - ~~F13~~ **Answered (INGEST R00): yes, bit-exact (max diff 1.4e-14).** First real R00: does re-evaluating on a T4 reproduce `e0_baseline.csv` to 0.01 points? (the
@@ -514,7 +525,7 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
   also F7); copy it into section A after R00 is ingested.
 
 - F16 S03 budget gate: remaining GPU quota in hours and whether a two-GPU session costs extra quota (also F6). Needed for `python tools/budget.py --available <h> --two-gpu yes|no|unknown`; until then nothing is reduced and R03 is not pushed.
-- F17 S03: the bank's forward-throughput assumptions (forward = train/3, fp32 = AMP/1.75) are untested; the first R03a run's `bank_timing.csv` gives the real seconds per condition. If it is >30 % slower than the projection, re-run `tools/budget.py`.
+- ~~F17~~ **Answered (R03 runs, 2026-10-19):** fp32 is within 4-20 % of AMP speed; the assumption was too pessimistic. Earlier text: the bank's forward-throughput assumptions (forward = train/3, fp32 = AMP/1.75) are untested; the first R03a run's `bank_timing.csv` gives the real seconds per condition. If it is >30 % slower than the projection, re-run `tools/budget.py`.
 - F11 S00: `find_input` must support exclusion/alias lists (see DATASETS_REQUIRED N1).
 - ~~F15~~ **Answered (2026-10-17):** the image-only copy has no labels; use the labelled binary release (D-035). Earlier note: the public STL-10 copy is flat PNG folders (`train_images` 5,000, `test_images` 8,000, `unlabeled_images`)
   and the file listing showed no label file in its first 205 pages. The class labels needed for the shared-9 style

@@ -1,0 +1,19 @@
+{
+  "notebook": "R03b",
+  "source": "R03b",
+  "files_copied": 13,
+  "files_left_out": 1,
+  "jobs": {
+    "R03b__bank__shuf__core": "done",
+    "R03b__bank__shuf__ext": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "e3d6bd3eed7adcc4e55446bd1ec6fb7f2736e672ffd7d0522e63939d69250143"
+  ],
+  "merged": [
+    "merged/R03b_bank_index.csv",
+    "merged/R03b_bank_timing.csv",
+    "merged/R03b_metrics.csv"
+  ]
+}

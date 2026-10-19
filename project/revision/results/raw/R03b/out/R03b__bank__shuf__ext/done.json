@@ -1,0 +1,43 @@
+{
+  "job_id": "R03b__bank__shuf__ext",
+  "type": "bank",
+  "spec": {
+    "arch": "shufflenetv2",
+    "job_id": "R03b__bank__shuf__ext",
+    "models": [
+      "c10__shuf__pre__s42__base",
+      "c10__shuf__scr__s42__base",
+      "c10__shuf__pre__s123__base",
+      "c10__shuf__scr__s123__base",
+      "c10__shuf__pre__s2026__base",
+      "c10__shuf__scr__s2026__base",
+      "c10__shuf__pre__s0__base",
+      "c10__shuf__scr__s0__base",
+      "c10__shuf__pre__s1__base",
+      "c10__shuf__scr__s1__base"
+    ],
+    "notes": "X4/X5/X12 extended profile, ext5 seeds (10 models)",
+    "profile": "extended",
+    "type": "bank"
+  },
+  "revcore_sha": "e3d6bd3eed7adcc4e55446bd1ec6fb7f2736e672ffd7d0522e63939d69250143",
+  "started": "2026-10-19T12:01:45+00:00",
+  "finished": "2026-10-19T12:48:16+00:00",
+  "wall_s": 2790.95,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "bank_index.csv",
+    "metrics.csv",
+    "bank_timing.csv"
+  ],
+  "summary": {
+    "arch": "shufflenetv2",
+    "profile": "extended",
+    "models": 10,
+    "conditions": 208,
+    "computed": 208,
+    "skipped_complete": 0,
+    "compute_seconds": 2753.75,
+    "mcdrop_passes": 0
+  }
+}
