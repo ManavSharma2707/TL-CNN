@@ -31,7 +31,7 @@ from bundle_sha import bundle_sha  # noqa: E402
 
 THIRD_PARTY = {'torch', 'torchvision', 'timm', 'numpy', 'pandas', 'scipy', 'sklearn', 'statsmodels',
                'skimage', 'cv2', 'nltk', 'PIL', 'matplotlib', 'tqdm', 'imagecorruptions'}
-PIP_ALLOWED_IN = ('R01a', 'R01b')
+PIP_ALLOWED_IN = ('R01a', 'R01b', 'R01f', 'R01g')      # R01f / R01g are pieces of R01b (same libraries)
 # Third-party reference code fetched at run time by R01a from a pinned commit and verified against
 # sha256 constants embedded in revcore/thirdparty.py (D-025). Allowed as an import only when those
 # pins are present in the notebook's own sources.

@@ -73,7 +73,7 @@ notebook file**:
   embedded sources) into the notebook itself. Nothing is imported from a code dataset,
   a GitHub clone, a pip package we authored, or a utility script. `sys.path` only points
   at the directory the notebook itself just wrote.
-- **No network for code.** `pip install` is allowed only in R01a/R01b (internet-on
+- **No network for code.** `pip install` is allowed only in R01a/R01b and the R01b pieces R01f/R01g (internet-on
   notebooks) and only for third-party libraries listed in their header. All other
   notebooks run with internet off and rely only on the Kaggle image's preinstalled
   libraries; R00 import-checks every library any notebook needs, so a missing library is
