@@ -346,3 +346,16 @@ def test_exdark_images_are_not_confused_with_the_cache_folder_that_has_exdark_in
 def condsets_sources():
     from revcore import condsets
     return condsets.Sources()
+
+
+def test_svhn_test_file_with_a_download_suffix_is_found(tmp_path):
+    """The re-hosted SVHN copy is named 'test_32x32 (1).mat'."""
+    from scipy.io import savemat
+    from revcore import data
+    savemat(str(tmp_path / 'test_32x32 (1).mat'),
+            {'X': np.zeros((32, 32, 3, 5), np.uint8), 'y': np.arange(5).reshape(-1, 1) % 10 + 1})
+    x, y = data.load_svhn_test(str(tmp_path))
+    assert x.shape == (5, 32, 32, 3) and list(y) == [1, 2, 3, 4, 5]
+    savemat(str(tmp_path / 'test_32x32.mat'), {'X': np.zeros((32, 32, 3, 5), np.uint8), 'y': np.ones((5, 1))})
+    with pytest.raises(config.InputNotFound, match='exactly one'):
+        data.load_svhn_test(str(tmp_path))

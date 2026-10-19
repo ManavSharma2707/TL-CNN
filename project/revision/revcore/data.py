@@ -223,8 +223,12 @@ def load_svhn_test(root=None):
     """SVHN test split (26,032 images) -> uint8 [N,32,32,3], labels 0-9."""
     from scipy.io import loadmat
     root = root or config.find_input('svhn')
-    d = _unique_dir(root, 'test_32x32.mat', 'SVHN')
-    m = loadmat(os.path.join(d, 'test_32x32.mat'))
+    # the re-hosted copy is called 'test_32x32 (1).mat' (browser download suffix): accept test_32x32*.mat
+    hits = sorted(os.path.join(r, f) for r, _d, fs in os.walk(root) for f in fs
+                  if f.startswith('test_32x32') and f.endswith('.mat'))
+    if len(hits) != 1:
+        raise config.InputNotFound(f'SVHN: expected exactly one test_32x32*.mat under {root}, found {hits}')
+    m = loadmat(hits[0])
     x = np.ascontiguousarray(m['X'].transpose(3, 0, 1, 2))
     y = m['y'].reshape(-1).astype(np.int64) % 10
     return x, y
