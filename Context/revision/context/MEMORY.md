@@ -317,6 +317,23 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
   shuf, 80 s for mvit, versus the provisional 50 / 40 / 100 s). The two bank assumptions (forward = train/3, fp32 =
   AMP/1.75) are not measured by R00; the first R03 run's `bank_timing.csv` replaces them.
 
+- **D-044** S04 layout. The X6 blocks of SCHEDULE are grouped by architecture into eleven notebooks instead of seven so they run in
+  parallel on different accounts and fit the time guard: R04a GTSRB (3 archs), R04b/c/d Food-disjoint (mvit / mnv3 / shuf), R05a/b/c
+  Tiny-IN A->B (mnv3 / mvit / shuf), R06a/d Tiny-IN-200 (mnv3 / shuf), R06b (mvit seeds 42, 123), R06c (mvit seed 2026). R05b is
+  independent of R05a (it pre-trains its own MobileViT on A). The Tiny-IN-200 notebooks run with a 10.5 h time guard (projected 9.5 h).
+- **D-045** X6 protocol choices made by S04. (1) A-pretrained transfer: mnv3 transfer seeds {123, 1} start from the seed-123
+  pre-training on A, {42, 2026, 0} from seed 42; shuf and mvit have one pre-training (seed 42). (2) X6c seed 42 is retrained, not imported
+  from the v1 E1 checkpoints (one recipe; no dependency on the v1 files). (3) Tiny-IN sets (30 epochs, 200 / 100 classes) hold out a random
+  10 % of the train images for validation (RandomState(42)); `tb` / `ti` are tested on the official validation images of their classes;
+  `ta` has no test set. (4) `base` means 12 epochs for gt / fd / tb and 30 for ta / ti (dataset definition; the schema enforces it).
+  (5) Food-disjoint is trained and evaluated at 224 px (Resize 256 -> CenterCrop 224), everything else at 128 px.
+- **D-046** X6 evaluation. "Native" conditions (jpegN, webpN, mjpegN) start from the image FILE at its native size, round-trip it through
+  the codec and then apply the eval geometry; "jpegR" applies Pillow JPEG to the eval-geometry (train-resolution) image; low-light and
+  Poisson-Gaussian use the keyed per-image noise on the eval-geometry image (position = test index). The MJPEG round trip is one ffmpeg
+  process per image (about 60 img/s); the 224 px Food conditions are loader-bound. C-style conditions read the cached PNG subsets of
+  R01b/f/g (gt, fd; 1,000 stratified test images); Tiny-IN-C cells are restricted to the target classes with a stratified subset of 1,000.
+  Models of one bank job share one dataset; the stored argmax is int16 when there are more than 127 classes.
+
 ## E. Session log (append below; newest last)
 
 <!-- template:

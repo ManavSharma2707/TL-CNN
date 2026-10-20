@@ -14,7 +14,7 @@ Always update the "Updated" column with the date and session ID.
 | S01 | Cache builders R01a/R01b | S00 | done | 2026-10-16 S01 | revcore codecs/cache/conditions (965 ids, 12 profiles), 11 cache builders, R01a/R01b built + self-contained |
 | S02 | Training engine, R02a/b/c, R07a/b | S00, R00 gate (passed) | done | 2026-10-16 S02 | `train` + `import_ckpt` job types, stages() for shuf/mvit, 6 manifests, 12 notebooks (6 single-GPU + 6 `_x2`) self-contained; found and fixed a 2-GPU lane bug; pushed at wrap-up (single-GPU versions), all running |
 | S03 | Bank engine, metrics, R03, budget gate | S01, S02, R00 ingested | done | 2026-10-17 S03 | `condsets`, `evalbank`, `bankjobs`, `metrics`, bank job type, `tools/budget.py`; R03a/b/c (+ R07c) manifests and 7 notebooks built + self-contained; 83 new tests (+1 build-tool regression test), 114 earlier tests still green. **Open: the budget gate needs the quota number (section 5); R03 notebooks are built but not pushed** |
-| S04 | Generalisation R04–R06 | S02, S03, R01b ingested | todo | | |
+| S04 | Generalisation R04–R06 | S02, S03, R01b ingested | done | 2026-10-21 S04 | `xfer.py` (GTSRB, Food-disjoint, Tiny-IN A/B/200 data, native-resolution codec conditions), `pretrain` job and `init:<model>` transfers, bank for 43/90/100/200 classes, 11 notebooks (8 pushed 2026-10-21, 3 waiting for a free GPU slot); 15 new tests |
 | S05 | Layer-wise R08a/b/c | S02, S03 | todo | | |
 | S06 | Augmentation R09a/b | S02, S03, R01a ingested | todo | | |
 | S07 | Data-eff/probe/prevention R10, R11 | S02–S04 | todo | | |
@@ -45,13 +45,17 @@ Status per vocabulary above. Run logistics live only in the private notes.
 | R03a | 1 | bank mnv3 core/ext/mcdrop | S03 | ✔ (2026-10-17) | ingested+validated | 3 / 3 | PASS (core 20 x 185, ext 10 x 208, mcdrop 20 x 35); v1 baseline reproduced (12 checks) | 2026-10-19 INGEST | 2.07 h wall; output -> `tlcnn-out-R03a` still to be published as a dataset (bank files) |
 | R03b | 1 | bank shuf | S03 | ✔ (2026-10-17) | ingested+validated | 2 / 2 | PASS (core 20 x 185, ext 10 x 208); v1 baseline reproduced (12 checks) | 2026-10-19 INGEST | 1.55 h wall; output -> `tlcnn-out-R03b` still to be published |
 | R03c | 2 | bank mvit | S03 | ✔ (2026-10-17) | ingested+validated | 2 / 2 | PASS both shards; shard 1: 20 models x 185 conditions, bank reproduces the v1 baseline of the 6 phase0 models (clean and JPEG-q5, 12 comparisons) to 0.01 | 2026-10-19 INGEST | shard 1 2.81 h, shard 2 1.86 h wall; outputs -> `tlcnn-out-R03c-s1` / `-s2` still to be published as datasets (bank files); ingest as `R03c_s1` / `R03c_s2`. Mean clean / JPEG-q5@128 (pre / scr): 94.74 / 80.08 and 31.59 / 65.98 |
-| R04a | 1 | X6a GTSRB + Food mnv3/shuf |  |  | todo |  |  |  |  |
-| R04b | 1 | X6a Food mvit |  |  | todo |  |  |  |  |
-| R05a | 1 | X6b pretrain A + mnv3/shuf transfers |  |  | todo |  |  |  |  |
-| R05b | 1 | X6b mvit |  |  | todo |  |  |  |  |
-| R06a | 1 | X6c mnv3/shuf |  |  | todo |  |  |  |  |
-| R06b | 1 | X6c mvit part 1 |  |  | todo |  |  |  |  |
-| R06c | 1 | X6c mvit part 2 |  |  | todo |  |  |  |  |
+| R04a | 1 | X6a GTSRB, 3 archs | S04 | ✔ (2026-10-21) | running | 0 / 21 |  | 2026-10-21 S04 | 18 runs + 3 banks; ~6.2 h; sha 02e5980f5557; output -> `tlcnn-out-R04a` |
+| R04b | 1 | X6a Food-disjoint, mvit | S04 | ✔ (2026-10-21) | running | 0 / 7 |  | 2026-10-21 S04 | 6 runs + bank; ~4.4 h; output -> `tlcnn-out-R04b` |
+| R04c | 1 | X6a Food-disjoint, mnv3 | S04 | ✔ (2026-10-21) | built (not pushed yet: all 8 GPU slots busy) | 0 / 7 |  | 2026-10-21 S04 | added by S04 (D-044); ~4.2 h; output -> `tlcnn-out-R04c` |
+| R04d | 1 | X6a Food-disjoint, shuf | S04 | ✔ (2026-10-21) | built (not pushed yet: all 8 GPU slots busy) | 0 / 7 |  | 2026-10-21 S04 | added by S04 (D-044); ~4.2 h; output -> `tlcnn-out-R04d` |
+| R05a | 1 | X6b mnv3: pre-training A (seeds 42, 123) + 15 transfers | S04 | ✔ (2026-10-21) | running | 0 / 18 |  | 2026-10-21 S04 | ~6.5 h; output -> `tlcnn-out-R05a` |
+| R05b | 1 | X6b mvit: pre-training A + 9 transfers | S04 | ✔ (2026-10-21) | running | 0 / 11 |  | 2026-10-21 S04 | ~3.9 h; output -> `tlcnn-out-R05b` |
+| R05c | 1 | X6b shuf: pre-training A + 15 transfers | S04 | ✔ (2026-10-21) | built (not pushed yet: all 8 GPU slots busy) | 0 / 17 |  | 2026-10-21 S04 | added by S04 (D-044); ~5.7 h; output -> `tlcnn-out-R05c` |
+| R06a | 1 | X6c Tiny-IN-200, mnv3 | S04 | ✔ (2026-10-21) | running | 0 / 7 |  | 2026-10-21 S04 | 6 runs x 30 epochs + bank; ~9.6 h (time guard 10.5 h); output -> `tlcnn-out-R06a` |
+| R06b | 1 | X6c Tiny-IN-200, mvit seeds 42, 123 | S04 | ✔ (2026-10-21) | running | 0 / 5 |  | 2026-10-21 S04 | ~6.6 h; output -> `tlcnn-out-R06b` |
+| R06c | 1 | X6c Tiny-IN-200, mvit seed 2026 | S04 | ✔ (2026-10-21) | running | 0 / 3 |  | 2026-10-21 S04 | ~3.5 h; output -> `tlcnn-out-R06c` |
+| R06d | 1 | X6c Tiny-IN-200, shuf | S04 | ✔ (2026-10-21) | running | 0 / 7 |  | 2026-10-21 S04 | added by S04 (D-044); ~9.5 h (time guard 10.5 h); output -> `tlcnn-out-R06d` |
 | R07a | 1 | X7 long scratch mnv3/shuf | S02 | ✔ (2026-10-16) | ingested+validated | 6 / 6 | PASS (5 jobs + resume run) | 2026-10-17 INGEST | resume run finished `shuf scr s2026 long60` (resumed from epoch 48, full 60-epoch trajectory); all six final checkpoints are in the resume output, publish that output as the dataset `tlcnn-final-r07a` (the earlier `tlcnn-out-r07a` lacks the sixth model and is superseded; run the R07a publisher again, then New Dataset). Embedded sha 8a7cd5daf56a for all six jobs |
 | R07b | 1 | X7 long scratch mvit | S02 | ✔ (2026-10-16) | ingested+validated | 2 / 2 | PASS | 2026-10-17 INGEST | output -> `tlcnn-out-R07b`; the bank of the long models is the separate notebook R07c (D-039) |
 | R07c | 1 | X7 bank of the 8 long scratch models (core profile) | S03 | ✔ (2026-10-17) | ingested+validated | 3 / 3 | PASS (3 jobs x 185 conditions) | 2026-10-19 INGEST | 0.9 h wall for the three jobs; ran with the R07a dataset under its old name (all 8 checkpoints were found); output -> `tlcnn-out-R07c` still to be published |
