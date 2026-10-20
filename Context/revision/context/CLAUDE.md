@@ -159,6 +159,11 @@ Refs: S<session-id>[, X#, R##, B##]
   attaches the finished run(s) and copies only the data folders; the human creates the dataset from the publisher's
   Output tab. Several outputs of one dataset are merged by one publisher, so all of them must be readable by the
   account that owns that publisher.
+- **Every dataset is verified after it is created.** `tools/make_dataset_check.py <out_dir> <fragment> ...` generates a CPU
+  notebook that attaches the dataset(s) and checks their content against the registry and the job manifests (expected
+  files, job `done.json`, checkpoints, every bank file's model list and shape, the C-style folders of the ext cache);
+  it fails (red run) if anything is missing. A dataset counts as published only when its check run is COMPLETE; record
+  that in PROGRESS. Check the datasets before any consumer notebook is pushed.
 - **Push notebooks one at a time.** One `kernels push` per call, then check that notebook's status before the next
   push (never a loop or batch over several notebooks). A push of a notebook that is already queued or running
   cancels or duplicates that run and a batch of pushes leaves several notebooks queued instead of running;
