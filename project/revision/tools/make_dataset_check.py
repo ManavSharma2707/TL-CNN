@@ -55,6 +55,10 @@ def spec_for(fragment):
                 ck += [J.model_id(j['dataset'], j['arch'], j['regime'], j['seed'], f'ep{e}') for e in j.get('snapshots', [])]
             elif j['type'] == 'import_ckpt':
                 ck += [J.model_id('c10', j['arch'], r, j['seed'], 'base') for r in ('pre', 'scr')]
+        if fragment == 'tlcnn-out-r07a':
+            # the dataset is the output of the resume run: it holds all six final checkpoints but the done.json of the
+            # one job that ran in it (the other five finished in the earlier run)
+            ids = ['R07a__train__shuf__scr__s2026__long60']
         return {'kind': 'train', 'jobs': ids, 'ckpts': [f'{m}.pt' for m in ck]}
     if fragment in BANK_SETS:
         nb, shard = BANK_SETS[fragment]
