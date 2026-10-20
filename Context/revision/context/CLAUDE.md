@@ -153,6 +153,12 @@ Refs: S<session-id>[, X#, R##, B##]
   deleting, no other downloads, no publishing of anything not listed, no other use. A notebook is pushed only after it passed
   `check_selfcontained` and is marked "Self-contained ✔". Push metadata is generated into
   `_private/push/` (git-ignored), never tracked. S-PUSH (SESSIONS.md) is the stand-alone form.
+- **Datasets are made from publisher notebooks, never straight from a runner notebook's Output page.** Creating a
+  dataset directly from a runner output failed repeatedly (an unpacked archive colliding with an existing folder,
+  oversized or file-heavy outputs). `tools/make_publisher.py <id> train|cache|bank|meta` generates a CPU notebook that
+  attaches the finished run(s) and copies only the data folders; the human creates the dataset from the publisher's
+  Output tab. Several outputs of one dataset are merged by one publisher, so all of them must be readable by the
+  account that owns that publisher.
 - **Push notebooks one at a time.** One `kernels push` per call, then check that notebook's status before the next
   push (never a loop or batch over several notebooks). A push of a notebook that is already queued or running
   cancels or duplicates that run and a batch of pushes leaves several notebooks queued instead of running;
