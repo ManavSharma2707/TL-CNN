@@ -164,6 +164,10 @@ Refs: S<session-id>[, X#, R##, B##]
   files, job `done.json`, checkpoints, every bank file's model list and shape, the C-style folders of the ext cache);
   it fails (red run) if anything is missing. A dataset counts as published only when its check run is COMPLETE; record
   that in PROGRESS. Check the datasets before any consumer notebook is pushed.
+  **Check only what is new.** Verify a dataset once, when it is created or when a new version of it is created; record
+  `checked ✔ <date>` for it in PROGRESS (section "Datasets") and never re-check a dataset that is already marked, unless
+  a new version of it was published or a consumer notebook reports a problem with it. Datasets of one account go into
+  one check notebook; do not re-run checks for datasets that already passed.
 - **Push notebooks one at a time.** One `kernels push` per call, then check that notebook's status before the next
   push (never a loop or batch over several notebooks). A push of a notebook that is already queued or running
   cancels or duplicates that run and a batch of pushes leaves several notebooks queued instead of running;

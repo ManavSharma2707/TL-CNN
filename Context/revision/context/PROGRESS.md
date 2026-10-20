@@ -101,3 +101,19 @@ Status per vocabulary above. Run logistics live only in the private notes.
 | Date | Item | Description | Owner | Resolved |
 |---|---|---|---|---|
 | 2026-10-17 | Budget gate (S03 step 4) | The quota number (remaining GPU-hours) and whether two-GPU sessions cost extra quota were not given, so the projection (160 h still to run after the R03 runs; the R03 bank notebooks were pushed on the human's instruction without the gate) was NOT compared with the quota and no SCHEDULE section 4 reduction was applied. Run `python tools/budget.py --available <hours> --two-gpu yes\|no\|unknown` and apply r1.. in order until it fits; r9 and r10 no longer matter: the R03 banks are finished | human | no |
+
+## 6. Datasets (verification log)
+
+A dataset is verified once with `tools/make_dataset_check.py` (CLAUDE.md section 4.3) and marked here; marked datasets are
+not checked again unless a new version is published. Neutral names only (fragments).
+
+| Dataset | Content | Checked ✔ | Notes |
+|---|---|---|---|
+| `tlcnn-weights` | ImageNet state_dicts | ✔ 2026-10-20 | 3/3 files |
+| `tlcnn-cache-c10` | R01a caches | ✔ 2026-10-20 | 230/230 conditions |
+| `tlcnn-cache-ext` | style pool, ExDark index, Tiny-IN split, Food / GTSRB indices, C-style caches | ✔ 2026-10-20 | merged from R01c, R01d, R01e, R01f, R01g by the publisher; C-style 75/75 for GTSRB and Food |
+| `tlcnn-out-r02a`, `-r02b`, `-r02c-s1`, `-r02c-s2` | X1 training outputs | ✔ 2026-10-20 | 17/17, 17/17, 11/11, 6/6 jobs; all checkpoints present |
+| `tlcnn-out-r07b` | X7 mvit long runs | ✔ 2026-10-20 | 2/2 jobs |
+| `tlcnn-out-r07a` | X7 mnv3 / shuf long runs (resume output, holds all 6 checkpoints) | pending | checkpoints 6/6; re-check running after the check itself was corrected (it only has the done.json of the resumed job) |
+| `tlcnn-out-r03b`, `tlcnn-out-r03c-s1`, `tlcnn-out-r03c-s2`, `tlcnn-out-r07c` | logit banks | ✔ 2026-10-20 | all bank files present with the right model lists, 0 bad |
+| `tlcnn-out-r03a` | logit bank mnv3 | pending | check running |
