@@ -1,0 +1,7 @@
+{"arch": "shufflenetv2", "aug": "base", "dataset": "ti", "epochs": 30, "eval_profile": "none", "img_size": 128, "job_id": "R06d__train__shuf__ti__pre__s42", "regime": "pre", "seed": 42, "type": "train"}
+{"arch": "shufflenetv2", "aug": "base", "dataset": "ti", "epochs": 30, "eval_profile": "none", "img_size": 128, "job_id": "R06d__train__shuf__ti__scr__s42", "regime": "scr", "seed": 42, "type": "train"}
+{"arch": "shufflenetv2", "aug": "base", "dataset": "ti", "epochs": 30, "eval_profile": "none", "img_size": 128, "job_id": "R06d__train__shuf__ti__pre__s123", "regime": "pre", "seed": 123, "type": "train"}
+{"arch": "shufflenetv2", "aug": "base", "dataset": "ti", "epochs": 30, "eval_profile": "none", "img_size": 128, "job_id": "R06d__train__shuf__ti__scr__s123", "regime": "scr", "seed": 123, "type": "train"}
+{"arch": "shufflenetv2", "aug": "base", "dataset": "ti", "epochs": 30, "eval_profile": "none", "img_size": 128, "job_id": "R06d__train__shuf__ti__pre__s2026", "regime": "pre", "seed": 2026, "type": "train"}
+{"arch": "shufflenetv2", "aug": "base", "dataset": "ti", "epochs": 30, "eval_profile": "none", "img_size": 128, "job_id": "R06d__train__shuf__ti__scr__s2026", "regime": "scr", "seed": 2026, "type": "train"}
+{"arch": "shufflenetv2", "job_id": "R06d__bank__shuf__ti", "models": ["ti__shuf__pre__s42__base", "ti__shuf__scr__s42__base", "ti__shuf__pre__s123__base", "ti__shuf__scr__s123__base", "ti__shuf__pre__s2026__base", "ti__shuf__scr__s2026__base"], "notes": "", "profile": "xfer_ti", "type": "bank"}

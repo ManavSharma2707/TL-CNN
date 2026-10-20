@@ -1,0 +1,7 @@
+{"arch": "mobilenetv3", "aug": "base", "dataset": "fd", "epochs": 12, "eval_profile": "none", "img_size": 224, "job_id": "R04c__train__mnv3__fd__pre__s42", "regime": "pre", "seed": 42, "type": "train"}
+{"arch": "mobilenetv3", "aug": "base", "dataset": "fd", "epochs": 12, "eval_profile": "none", "img_size": 224, "job_id": "R04c__train__mnv3__fd__scr__s42", "regime": "scr", "seed": 42, "type": "train"}
+{"arch": "mobilenetv3", "aug": "base", "dataset": "fd", "epochs": 12, "eval_profile": "none", "img_size": 224, "job_id": "R04c__train__mnv3__fd__pre__s123", "regime": "pre", "seed": 123, "type": "train"}
+{"arch": "mobilenetv3", "aug": "base", "dataset": "fd", "epochs": 12, "eval_profile": "none", "img_size": 224, "job_id": "R04c__train__mnv3__fd__scr__s123", "regime": "scr", "seed": 123, "type": "train"}
+{"arch": "mobilenetv3", "aug": "base", "dataset": "fd", "epochs": 12, "eval_profile": "none", "img_size": 224, "job_id": "R04c__train__mnv3__fd__pre__s2026", "regime": "pre", "seed": 2026, "type": "train"}
+{"arch": "mobilenetv3", "aug": "base", "dataset": "fd", "epochs": 12, "eval_profile": "none", "img_size": 224, "job_id": "R04c__train__mnv3__fd__scr__s2026", "regime": "scr", "seed": 2026, "type": "train"}
+{"arch": "mobilenetv3", "job_id": "R04c__bank__mnv3__fd", "models": ["fd__mnv3__pre__s42__base", "fd__mnv3__scr__s42__base", "fd__mnv3__pre__s123__base", "fd__mnv3__scr__s123__base", "fd__mnv3__pre__s2026__base", "fd__mnv3__scr__s2026__base"], "notes": "", "profile": "xfer_fd", "type": "bank"}

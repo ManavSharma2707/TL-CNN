@@ -1,0 +1,3 @@
+{"arch": "mobilevit", "aug": "base", "dataset": "ti", "epochs": 30, "eval_profile": "none", "img_size": 128, "job_id": "R06c__train__mvit__ti__pre__s2026", "regime": "pre", "seed": 2026, "type": "train"}
+{"arch": "mobilevit", "aug": "base", "dataset": "ti", "epochs": 30, "eval_profile": "none", "img_size": 128, "job_id": "R06c__train__mvit__ti__scr__s2026", "regime": "scr", "seed": 2026, "type": "train"}
+{"arch": "mobilevit", "job_id": "R06c__bank__mvit__ti", "models": ["ti__mvit__pre__s2026__base", "ti__mvit__scr__s2026__base"], "notes": "", "profile": "xfer_ti", "type": "bank"}
