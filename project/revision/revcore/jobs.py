@@ -21,6 +21,8 @@ SCHEMA = {
     # S02: base-recipe CIFAR-10 training; later sessions widen the allowed values (see validate_job)
     'train': ({'dataset', 'arch', 'regime', 'seed', 'epochs', 'img_size', 'aug', 'eval_profile'},
               {'variant', 'log_traj', 'snapshots'}),
+    # S04: training from random init on the Tiny-ImageNet A classes (the pre-training of X6b); saves the whole model
+    'pretrain': ({'dataset', 'arch', 'seed', 'epochs', 'img_size', 'aug'}, {'variant'}),
     # S02: copy a v1 phase0 checkpoint pair (pre + scr) of one arch/seed into the revision registry
     'import_ckpt': ({'arch', 'seed'}, set()),
     # S03: K models of one architecture through a condition profile (logit bank); `amp` defaults to fp32
@@ -51,7 +53,7 @@ def validate_job(job):
         raise JobSpecError(f"job {job.get('job_id')!r} ({t}): missing keys {sorted(missing)}")
     if t == 'build_cache' and job['cache'] not in CACHE_KINDS:
         raise JobSpecError(f"job {job.get('job_id')!r}: unknown cache {job['cache']!r}")
-    if t == 'train':
+    if t in ('train', 'pretrain'):
         _validate_train(job)
     if t == 'bank':
         _validate_bank(job)
@@ -62,36 +64,49 @@ def validate_job(job):
     return job
 
 
+TRAIN_IMG_SIZE = {'c10': 128, 'gt': 128, 'fd': 224, 'ta': 128, 'tb': 128, 'ti': 128}     # = xfer.IMG_SIZE (tested)
+TRAIN_EPOCHS = {'c10': 12, 'gt': 12, 'fd': 12, 'ta': 30, 'tb': 12, 'ti': 30}              # = xfer.EPOCHS (tested)
+
+
 def _validate_train(job):
     jid = job.get('job_id')
+    t = job['type']
 
     def bad(msg):
-        raise JobSpecError(f'job {jid!r} (train): {msg}')
-    if job['dataset'] != 'c10':
-        bad(f"dataset {job['dataset']!r} is not implemented yet (only 'c10')")
+        raise JobSpecError(f'job {jid!r} ({t}): {msg}')
+    ds = job['dataset']
+    if ds not in TRAIN_IMG_SIZE or (t == 'train' and ds == 'ta') or (t == 'pretrain' and ds != 'ta'):
+        bad(f"dataset {ds!r} is not valid for a {t} job ({'ta' if t == 'pretrain' else 'c10, gt, fd, tb, ti'})")
     if job['arch'] not in ARCH_NAMES:
         bad(f"arch {job['arch']!r} must be one of {sorted(ARCH_NAMES)}")
-    if job['regime'] not in ('pre', 'scr'):
-        bad(f"regime {job['regime']!r} is not implemented yet (only 'pre' / 'scr')")
+    regime = job.get('regime', 'scr')
+    if not (regime in ('pre', 'scr') or (isinstance(regime, str) and regime.startswith('init:') and len(regime) > 5)):
+        bad(f"regime {regime!r} must be 'pre', 'scr' or 'init:<model_id>'")
+    if regime.startswith('init:') and ds not in ('tb',):
+        bad('init:<model_id> transfer is defined for the Tiny-ImageNet B target (tb) only')
     if job['aug'] != 'base':
         bad(f"aug {job['aug']!r} is not implemented yet (only 'base')")
-    if job['img_size'] != 128:
-        bad('img_size must be 128 (frozen recipe)')
-    if job['eval_profile'] != 'traj':
-        bad("eval_profile must be 'traj' (the core / extended banks are separate bank jobs)")
+    if job['img_size'] != TRAIN_IMG_SIZE[ds]:
+        bad(f'img_size must be {TRAIN_IMG_SIZE[ds]} for {ds} (frozen recipe / dataset definition)')
+    want_eval = 'traj' if ds == 'c10' else 'none'
+    if t == 'train' and job['eval_profile'] != want_eval:
+        bad(f"eval_profile must be {want_eval!r} for {ds} (banks are separate bank jobs)")
     if not isinstance(job['epochs'], int) or job['epochs'] < 1:
         bad('epochs must be a positive integer')
     variant = job.get('variant', 'base')
-    if (job['epochs'] != 12) == (variant == 'base'):
-        bad(f"epochs={job['epochs']} needs a named variant (e.g. 'long60'); 'base' means exactly 12 epochs")
+    if (job['epochs'] != TRAIN_EPOCHS[ds]) == (variant == 'base'):
+        bad(f"epochs={job['epochs']} needs a named variant (e.g. 'long60'); 'base' means exactly {TRAIN_EPOCHS[ds]} epochs for {ds}")
     snaps = job.get('snapshots', [])
-    if snaps and variant != 'base':
-        bad('snapshots are only defined for the base variant')
+    if snaps and (variant != 'base' or ds != 'c10'):
+        bad('snapshots are only defined for the base variant of c10')
     if any((not isinstance(e, int)) or e < 1 or e > job['epochs'] for e in snaps):
         bad(f"snapshots {snaps} must be epochs within 1..{job['epochs']}")
+    if job.get('log_traj') and ds != 'c10':
+        bad('log_traj (clean / JPEG-q5 trajectory) is defined for c10 only')
 
 
-BANK_PROFILES = {'core', 'extended', 'mcdrop', 'aug', 'ladder', 'stitch', 'dataeff'}
+BANK_PROFILES = {'core', 'extended', 'mcdrop', 'aug', 'ladder', 'stitch', 'dataeff', 'xfer_gt', 'xfer_fd', 'xfer_tb', 'xfer_ti'}
+DATASET_CODES = ('c10', 'gt', 'fd', 'ta', 'tb', 'ti')
 
 
 def _validate_bank(job):
@@ -109,9 +124,16 @@ def _validate_bank(job):
     from .config import ARCH_SHORT
     for m in models:
         parts = m.split('__') if isinstance(m, str) else []
-        if (len(parts) != 5 or parts[1] != ARCH_SHORT[job['arch']] or parts[2] not in ('pre', 'scr')
-                or not (parts[3].startswith('s') and parts[3][1:].isdigit())):
+        if (len(parts) != 5 or parts[0] not in DATASET_CODES or parts[1] != ARCH_SHORT[job['arch']]
+                or parts[2] not in ('pre', 'scr', 'tinA') or not (parts[3].startswith('s') and parts[3][1:].isdigit())):
             bad(f'model id {m!r} is not a {job["arch"]} model id (ds__arch__regime__s<seed>__variant)')
+    ds = {m.split('__')[0] for m in models}
+    if len(ds) != 1:
+        bad(f'the models of one bank job must share one dataset, got {sorted(ds)}')
+    ds = ds.pop()
+    prof = job['profile']
+    if prof.startswith('xfer_') != (ds != 'c10') or (ds != 'c10' and prof != f'xfer_{ds}'):
+        bad(f"profile {prof!r} does not fit the models' dataset {ds!r} (c10 -> core/extended/...; gt -> xfer_gt; ...)")
     passes = job.get('mcdrop_passes', 0)
     if not isinstance(passes, int) or isinstance(passes, bool) or passes < 0:
         bad('mcdrop_passes must be a non-negative integer')

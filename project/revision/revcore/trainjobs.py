@@ -94,6 +94,8 @@ def _fp16_state(model):
 
 
 def train(spec, ctx):
+    if spec['dataset'] != 'c10':
+        return train_xfer(spec, ctx)
     arch, regime, seed = spec['arch'], spec['regime'], spec['seed']
     variant = spec.get('variant', 'base')
     epochs = effective_epochs(spec)
@@ -245,4 +247,97 @@ def import_ckpt(spec, ctx):
     return {'imported': summary}, outputs
 
 
-HANDLERS = {'train': train, 'import_ckpt': import_ckpt}
+# ------------------------------------------------------------------ transfer datasets (S04; X6)
+def regime_code(regime):
+    """Model-id code of a training regime: pre / scr, or `tinA` for a backbone pre-trained on the Tiny-IN A classes."""
+    if regime in ('pre', 'scr'):
+        return regime
+    src = regime.split(':', 1)[1]
+    if src.split('__')[0] != 'ta':
+        raise ValueError(f'init regime {regime!r}: the source model must be a Tiny-ImageNet A model (ta__...)')
+    return 'tinA'
+
+
+def build_start_model(arch, regime, nc, src_sources, ckpt_dir):
+    """Model for a transfer run: ImageNet weights (pre), random (scr) or the backbone of a saved pre-training
+    (`init:<model_id>`: load its best-validation weights, then swap in a fresh head for `nc` classes)."""
+    from . import xfer
+    from .evalbank import find_checkpoint
+    from .models import replace_head
+    if regime == 'pre':
+        return build_model(arch, pretrained=True, num_classes=nc)
+    if regime == 'scr':
+        return build_model(arch, pretrained=False, num_classes=nc)
+    src_id = regime.split(':', 1)[1]
+    path = find_checkpoint(src_id, ckpt_dir)
+    if path is None:
+        raise config.InputNotFound(f'pre-training checkpoint {src_id}.pt not found in {ckpt_dir} or under the inputs')
+    nc_src = xfer.num_classes('ta', src_sources)
+    model = build_model(arch, pretrained=False, num_classes=nc_src)
+    model.load_state_dict(best_state_of(load_checkpoint(path, map_location='cpu')))
+    return replace_head(model, arch, nc)
+
+
+def train_xfer(spec, ctx):
+    """`train` on gt / fd / tb / ti and `pretrain` on ta: the frozen recipe (12 epochs; 30 for the Tiny-IN sets, a
+    dataset definition) at the dataset's image size, best-validation selection, test accuracy of the final model where
+    the dataset has a test set. Rows carry job_id, model_id, revcore_sha, seed, n_images."""
+    from . import xfer
+    ds, arch, seed = spec['dataset'], spec['arch'], spec['seed']
+    regime = spec.get('regime', 'scr')
+    variant = spec.get('variant', 'base')
+    epochs = effective_epochs(spec)
+    code = regime_code(regime)
+    mid = model_id(ds, arch, code, seed, variant)
+    run_name = f'{mid}__run'
+    device = ctx.device
+    xs = xfer.XferSources()
+    if config.SMOKE:
+        xfer.smoke_indices()
+    seed_everything(seed)
+    d, train_loader, val_loader, test_loader = xfer.xfer_loaders(ds, seed, xs)
+    model = build_start_model(arch, regime, d.num_classes, xs, ctx.ckpt_dir)
+    spe = len(train_loader)
+    t0 = time.time()
+    model, best_val, hist = train_model(model, train_loader, val_loader, run_name, epochs=epochs, resume=True,
+                                        device=device, ckpt_dir=ctx.ckpt_dir, stop_check=ctx.should_stop)
+    train_wall = time.time() - t0
+    n_test = len(d.test)
+    clean = evaluate_clean(model, test_loader, device) if test_loader is not None else None
+    last_state = {k: v.detach().cpu() for k, v in torch.load(ckpt_path(run_name, ctx.ckpt_dir), map_location='cpu',
+                                                           weights_only=False)['model'].items()}
+    best_state = {k: v.detach().cpu() for k, v in model.state_dict().items()}
+    final = ckpt_path(mid, ctx.ckpt_dir)
+    torch.save({'best_model': best_state, 'model': last_state, 'epoch': epochs - 1, 'best_epoch': hist['best_epoch'],
+                'best_val_acc': best_val, 'metrics_history': hist, 'model_id': mid, 'spec': spec,
+                'num_classes': d.num_classes, 'revcore_sha': ctx.sha}, final + '.tmp')
+    os.replace(final + '.tmp', final)
+    sha = file_sha256(final)
+    ident = lambda: _identity(ctx, spec, mid, n_test)  # noqa: E731
+    nan = float('nan')
+    rows = [{**ident(), 'epoch': k + 1, 'step': (k + 1) * spe, 'lr': hist['lr'][k], 'train_loss': hist['train_loss'][k],
+             'train_acc': hist['train_acc'][k] * 100, 'val_acc': hist['val_acc'][k] * 100, 'test_clean_acc': nan,
+             'test_jpeg128_q005_acc': nan, 'is_best': k == hist['best_epoch']} for k in range(len(hist['epoch']))]
+    outputs = [_write_csv(ctx, 'trajectory.csv', rows)]
+    start = regime.split(':', 1)[1] if regime.startswith('init:') else ''
+    test_acc = clean['top1_acc'] * 100 if clean else nan
+    mrow = {**ident(), 'dataset': ds, 'arch': arch, 'regime': code, 'seed': seed, 'variant': variant, 'source': 'trained',
+            'ckpt_relpath': os.path.join('ckpt', os.path.basename(final)).replace(os.sep, '/'), 'ckpt_sha256': sha,
+            'num_classes': d.num_classes, 'img_size': spec['img_size'], 'epochs': epochs, 'steps': epochs * spe,
+            'aug': spec['aug'], 'intervention_json': '{}', 'start_ckpt': start, 'best_val_acc': best_val * 100,
+            'best_epoch': hist['best_epoch'] + 1, 'test_clean_acc': test_acc, 'train_wall_s': round(train_wall, 1)}
+    outputs.append(_write_csv(ctx, 'models.csv', [mrow]))
+    outputs.append(_write_csv(ctx, 'metrics.csv', [{**ident(), 'best_val_acc': best_val * 100,
+                                                    'best_epoch': hist['best_epoch'] + 1, 'test_clean_top1': test_acc,
+                                                    'test_clean_top5': clean['top5_acc'] * 100 if clean else nan,
+                                                    'test_jpeg128_q005_acc': nan}]))
+    try:
+        os.remove(ckpt_path(run_name, ctx.ckpt_dir))
+    except OSError:
+        pass
+    return {'model_id': mid, 'best_val_acc': best_val * 100, 'best_epoch': hist['best_epoch'] + 1,
+            'test_clean_acc': None if clean is None else test_acc, 'epochs': epochs, 'ckpt_sha256': sha,
+            'num_classes': d.num_classes}, outputs
+
+
+HANDLERS = {'train': train, 'pretrain': train_xfer, 'import_ckpt': import_ckpt}

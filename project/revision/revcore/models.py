@@ -75,6 +75,16 @@ def _replace_head(model, arch, num_classes):
     return model
 
 
+def replace_head(model, arch, num_classes):
+    """Swap the classification layer for a freshly initialised one with `num_classes` outputs (the init draws
+    from the global torch RNG, so seed before calling). Public form of the head swap used by `build_model`;
+    also handles MobileViT (timm `reset_classifier`)."""
+    if arch == 'mobilevit':
+        model.reset_classifier(num_classes)
+        return model
+    return _replace_head(model, arch, num_classes)
+
+
 def _pretrained_source(arch, source='auto'):
     if source == 'download':
         return 'download', None

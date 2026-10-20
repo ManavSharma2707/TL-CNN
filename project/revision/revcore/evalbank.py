@@ -88,7 +88,7 @@ def missing_checkpoints(model_ids, ckpt_dir=None):
     return [m for m in model_ids if find_checkpoint(m, ckpt_dir) is None]
 
 
-def load_models(arch, model_ids, device, ckpt_dir=None, allow_random_in_smoke=True):
+def load_models(arch, model_ids, device, ckpt_dir=None, allow_random_in_smoke=True, num_classes=10):
     """Ordered {model_id: eval-mode module on device} with each model's best-validation weights.
     All missing checkpoints are reported at once. SMOKE only: a missing checkpoint becomes a loudly
     announced random initialisation (never valid for real runs)."""
@@ -101,11 +101,11 @@ def load_models(arch, model_ids, device, ckpt_dir=None, allow_random_in_smoke=Tr
         info = parse_model_id(mid)
         if info['arch'] != arch:
             raise BankError(f'model {mid} is not a {arch} model')
-        model = build_model(arch, pretrained=False)
+        model = build_model(arch, pretrained=False, num_classes=num_classes)
         path = find_checkpoint(mid, ckpt_dir)
         if path is None:
             torch.manual_seed(deterministic_rng('smoke_model', mid).integers(2 ** 31))
-            model = build_model(arch, pretrained=False)
+            model = build_model(arch, pretrained=False, num_classes=num_classes)
             print(f'[SMOKE] checkpoint of {mid} replaced by a random initialisation (never valid for real runs)', flush=True)
         else:
             model.load_state_dict(best_state_of(load_checkpoint(path, map_location='cpu')))
@@ -129,8 +129,10 @@ def f2_confirmed(sources=None):
 
 def profile_conditions(profile, include_optional=False):
     """cond_ids of a bank profile (xfer/tin profiles belong to S04 and are rejected here)."""
-    if profile not in PROFILES or profile.startswith(('xfer', 'tin')) or profile == 'extended_f2':
-        raise BankError(f'profile {profile!r} cannot be run by the S03 bank engine')
+    ok_xfer = profile in ('xfer_gt', 'xfer_fd', 'xfer_tb', 'xfer_ti')
+    if profile not in PROFILES or (profile.startswith(('xfer', 'tin')) and not ok_xfer) or profile == 'extended_f2':
+        raise BankError(f'profile {profile!r} cannot be run by the bank engine (use one of core, extended, mcdrop, aug, '
+                        f'ladder, stitch, dataeff, xfer_gt, xfer_fd, xfer_tb, xfer_ti)')
     ids = list(PROFILES[profile])
     if profile == 'extended' and include_optional:
         ids += PROFILES['extended_f2']
@@ -182,7 +184,8 @@ def input_bank_files(base=None, max_depth=7):
 
 def write_bank_file(path, logits_or_probs, pred, model_ids, labels, index, meta, mc=False):
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    arrays = {('probs' if mc else 'logits'): logits_or_probs, 'pred': pred.astype(np.int8),
+    arrays = {('probs' if mc else 'logits'): logits_or_probs,
+              'pred': pred.astype(np.int8 if logits_or_probs.shape[-1] <= 127 else np.int16),
               'model_ids': np.array(model_ids), 'labels': labels.astype(np.int16),
               'index': index.astype(np.int32), 'meta': np.array(json.dumps(meta, default=str))}
     tmp = path + '.tmp.npz'

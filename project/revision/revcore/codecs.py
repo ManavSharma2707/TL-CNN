@@ -249,6 +249,30 @@ def ffmpeg_decode_stream(stream, fmt, h, w, expected_frames):
     return np.frombuffer(raw, np.uint8).reshape(expected_frames, h, w, 3)
 
 
+# ------------------------------------------------- single-image round trips (native-resolution conditions, X6)
+def jpeg_roundtrip(arr, quality):
+    """uint8 HxWx3 -> Pillow JPEG at `quality` (default 4:2:0) -> uint8 HxWx3."""
+    return decode_image(encode_jpeg_pil(arr, quality))
+
+
+def webp_roundtrip(arr, quality, method=4):
+    return decode_image(encode_webp(arr, quality, method))
+
+
+def mjpeg_roundtrip(arr, qscale):
+    """One frame through ffmpeg's MJPEG encoder (`-q:v qscale`, yuvj420p) and back. Odd sizes are padded by
+    ffmpeg's encoder; the decoded frame has the input size. No fallback: ffmpeg must exist."""
+    ff = find_ffmpeg()
+    h, w, _ = arr.shape
+    args, _fmt = codec_args('mjpeg', qscale)
+    enc = subprocess.run([ff, '-hide_banner', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
+                          '-s', f'{w}x{h}', '-i', 'pipe:0', *args, '-frames:v', '1', '-f', 'mjpeg', 'pipe:1'],
+                         input=np.ascontiguousarray(arr).tobytes(), capture_output=True)
+    if enc.returncode != 0 or not enc.stdout:
+        raise CodecError(f'ffmpeg mjpeg encode failed ({enc.returncode}): ' + enc.stderr.decode('utf-8', 'replace')[-500:])
+    return decode_image(enc.stdout)
+
+
 def ffmpeg_decode_stream_to_memmap(stream, fmt, h, w, expected_frames, path):
     """Decode an elementary stream through ffmpeg's stdout straight into a file and return it as a
     read-only uint8 memmap [N,H,W,3] (the bank decodes a container condition once; DataLoader

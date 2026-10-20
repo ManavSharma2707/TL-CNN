@@ -123,6 +123,62 @@ def _ext_index():
     return os.path.join(root, 'exdark4_index.csv')
 
 
+def _produced_models(jobs):
+    """Model ids that train / pretrain jobs of the same manifest create (they need no checkpoint input)."""
+    from .jobs import model_id as mk_model_id
+    from .trainjobs import regime_code
+    out = set()
+    for j in jobs:
+        if j['type'] in ('train', 'pretrain'):
+            out.add(mk_model_id(j['dataset'], j['arch'], regime_code(j.get('regime', 'scr')), j['seed'],
+                                j.get('variant', 'base')))
+    return out
+
+
+def _ext_has(files):
+    def resolve():
+        root = config.find_cache('ext')
+        miss = [f for f in files if not os.path.exists(os.path.join(root, f))]
+        if miss:
+            raise config.InputNotFound(f'{root} lacks {miss}')
+        return root
+    return resolve
+
+
+def _xfer_requirements(jobs):
+    """Data inputs of the transfer-dataset jobs (X6): the ext cache indices, the image datasets, and for the
+    evaluation of tb / ti also Tiny-ImageNet-C."""
+    ds = set()
+    for j in jobs:
+        if j['type'] in ('train', 'pretrain') and j['dataset'] != 'c10':
+            ds.add(j['dataset'])
+        if j['type'] == 'bank' and not j['models'][0].startswith('c10__'):
+            ds.add(j['models'][0].split('__')[0])
+    if not ds:
+        return []
+    reqs = []
+    banks = {j['models'][0].split('__')[0] for j in jobs if j['type'] == 'bank'}
+    ext_files = []
+    if 'gt' in ds:
+        ext_files += ['gtsrb_index.csv'] + (['cstyle/gtsrb/index.csv'] if 'gt' in banks else [])
+    if 'fd' in ds:
+        ext_files += ['food_disjoint_index.csv'] + (['cstyle/food/index.csv'] if 'fd' in banks else [])
+    if ds & {'ta', 'tb', 'ti'}:
+        ext_files += ['tin_split.json']
+    if not config.SMOKE:
+        reqs.append((f'tlcnn-cache-ext (holds {", ".join(ext_files)})', _ext_has(ext_files),
+                     'R01b pieces (R01c-R01g) merged by the publisher, published as a dataset'))
+    if 'gt' in ds:
+        reqs.append(('gtsrb (holds Train.csv, Test.csv)', _gtsrb, 'public GTSRB dataset'))
+    if 'fd' in ds:
+        reqs.append(('food-101 (holds meta/classes.txt and images/)', _food, 'public Food-101 dataset'))
+    if ds & {'ta', 'tb', 'ti'}:
+        reqs.append(('tiny-imagenet (holds wnids.txt)', _tin, 'public Tiny-ImageNet dataset'))
+    if banks & {'tb', 'ti'} and not config.SMOKE:
+        reqs.append(('tiny-imagenet-c', _single('tiny-imagenet-c'), 'public Tiny-ImageNet-C dataset'))
+    return reqs
+
+
 def _bank_requirements(jobs):
     """Data inputs of `bank` jobs: checkpoints of the models, CIFAR-10 (and -C), the bitstream / array
     caches, the OOD sets and ExDark, as far as the profiles' conditions need them."""
@@ -131,15 +187,16 @@ def _bank_requirements(jobs):
     from .jobs import model_id as mk_model_id
     reqs = []
     bank_jobs = [j for j in jobs if j['type'] == 'bank']
-    produced = {mk_model_id(j['dataset'], j['arch'], j['regime'], j['seed'], j.get('variant', 'base'))
-                for j in jobs if j['type'] == 'train'}
-    ids = sorted({m for j in bank_jobs for m in j['models']} - produced)
+    ids = sorted({m for j in bank_jobs for m in j['models']} - _produced_models(jobs))
     if ids:
         reqs.append((f'model checkpoints ({len(ids)}) <model_id>.pt', _models(ids),
-                     'training notebook outputs (R02a/b/c, R07a/b), published as datasets'))
-    reqs.append(('cifar10 (folder name contains cifar-10 / cifar10, holds cifar-10-batches-py)', _cifar10,
-                 'public CIFAR-10 dataset'))
-    if config.SMOKE:
+                     'training notebook outputs (R02a/b/c, R04-R07), published as datasets'))
+    c10_bank = [j for j in bank_jobs if j['models'][0].startswith('c10__')]
+    if c10_bank:
+        reqs.append(('cifar10 (folder name contains cifar-10 / cifar10, holds cifar-10-batches-py)', _cifar10,
+                     'public CIFAR-10 dataset'))
+    bank_jobs = c10_bank
+    if config.SMOKE or not bank_jobs:
         return reqs          # smoke evaluates only the conditions that need no external data (D-040)
     conds = sorted({c for j in bank_jobs for c in evalbank.profile_conditions(j['profile'], include_optional=True)})
     fam = {get_cond(c).family for c in conds}
@@ -185,9 +242,18 @@ def requirements_for_jobs(jobs):
     """List of (name, resolver, producer) needed by a job list."""
     reqs = []
     types = {j['type'] for j in jobs}
-    if types & {'gate_eval', 'gate_train', 'timing', 'train', 'import_ckpt'}:
+    c10_train = any(j['type'] == 'train' and j['dataset'] == 'c10' for j in jobs)
+    if types & {'gate_eval', 'gate_train', 'timing', 'import_ckpt'} or c10_train:
         reqs.append(('cifar10 (folder name contains cifar-10 / cifar10, holds cifar-10-batches-py)',
                      _cifar10, 'public CIFAR-10 dataset'))
+    xr = _xfer_requirements(jobs)
+    have = {r[0] for r in reqs}
+    reqs += [r for r in xr if r[0] not in have]
+    init_src = sorted({j['regime'].split(':', 1)[1] for j in jobs if j['type'] == 'train' and
+                       str(j.get('regime', '')).startswith('init:')} - _produced_models(jobs))
+    if init_src:
+        reqs.append((f'pre-training checkpoints ({len(init_src)}) <model_id>.pt', _models(init_src),
+                     'the pre-training notebook output (R05a), published as a dataset'))
     if 'bank' in types:
         bank_reqs = _bank_requirements(jobs)
         have = {r[0] for r in reqs}

@@ -285,11 +285,6 @@ def test_exdark_uses_the_index_order_and_cifar_class_labels(fx):
     assert all(l in metrics.EXDARK_ALLOWED for l in cs.labels)
 
 
-def test_transfer_conditions_are_not_in_this_session(fx):
-    with pytest.raises(NotImplementedError, match='S04'):
-        condsets.make_dataset('gtclean', fx['src'])
-
-
 def test_real_runs_require_the_registry_image_count(fx, monkeypatch):
     monkeypatch.setattr(config, 'SMOKE', False)
     with pytest.raises(AssertionError, match='registry says 10000'):
@@ -553,7 +548,9 @@ def test_profiles_resolve_to_registry_conditions_with_optional_mjpeg_levels():
     ext_f2 = evalbank.profile_conditions('extended', include_optional=True)
     assert set(ext) < set(ext_f2) and len(ext_f2) - len(ext) == 8        # 4 optional MJPEG levels at 2 resolutions
     assert len(evalbank.profile_conditions('mcdrop')) == 2 + 15 + 15 + 3
-    for p in ('xfer', 'tin', 'xfer_gt', 'extended_f2', 'nope'):
+    assert len(evalbank.profile_conditions('xfer_gt')) == 146 and len(evalbank.profile_conditions('xfer_fd')) == 134
+    assert len(evalbank.profile_conditions('xfer_tb')) == 146 == len(evalbank.profile_conditions('xfer_ti'))
+    for p in ('xfer', 'tin', 'xfer_ta', 'extended_f2', 'nope'):
         with pytest.raises(evalbank.BankError):
             evalbank.profile_conditions(p)
     for pid in core + ext_f2:

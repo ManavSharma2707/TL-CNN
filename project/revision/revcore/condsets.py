@@ -20,7 +20,7 @@ How each kind is produced (every step is deterministic):
 Labels: CIFAR-10-derived conditions carry the CIFAR-10 test labels (CIFAR-10-C's own label file
 must agree, asserted); OOD sets carry -1; ExDark carries the CIFAR-10 class index of its 4 classes
 (the 4-class masking happens in analysis, the bank stores the full 10-class logits).
-Transfer-dataset conditions (X6: gt/fd/tb/ti prefixes) are implemented by S04.
+Transfer-dataset conditions (X6: gt/fd/tb/ti prefixes) are built by xfer.py.
 """
 import os
 import shutil
@@ -47,12 +47,13 @@ class Sources:
     other callers can override any location by keyword."""
 
     def __init__(self, **override):
-        known = {'cifar10', 'cifar10c', 'cache_c10', 'cache_ext', 'cifar100', 'svhn', 'dtd', 'exdark', 'work'}
+        known = {'cifar10', 'cifar10c', 'cache_c10', 'cache_ext', 'cifar100', 'svhn', 'dtd', 'exdark', 'work', 'xfer'}
         bad = set(override) - known
         if bad:
             raise TypeError(f'unknown source override(s) {sorted(bad)}')
         self._o = override
         self._memo = {}
+        self._xfer = override.get('xfer')
 
     def _get(self, key, fn):
         if key in self._o:
@@ -84,6 +85,14 @@ class Sources:
 
     def work(self):
         return self._o.get('work') or config.work_dir()
+
+    @property
+    def xfer(self):
+        """XferSources of the transfer-dataset conditions (X6), created on first use."""
+        if self._xfer is None:
+            from .xfer import XferSources
+            self._xfer = XferSources()
+        return self._xfer
 
     def cifar10_arrays(self, train):
         """uint8 [N,32,32,3] and int64 labels of the CIFAR-10 test (train=False) or train set."""
@@ -339,4 +348,7 @@ def make_dataset(cond, sources=None):
         return _ood(cond, src)
     if fam == 'exdark':
         return _exdark(cond, src)
-    raise NotImplementedError(f'{cond.cond_id}: condition family {fam!r} (transfer datasets, X6) is built by S04')
+    if fam.startswith('xfer_') or fam in ('cstyle', 'tinc'):
+        from .xfer import make_xfer_condset
+        return make_xfer_condset(cond, src)
+    raise NotImplementedError(f'{cond.cond_id}: condition family {fam!r} has no dataset builder')
