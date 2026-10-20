@@ -46,15 +46,17 @@ FINAL_EVAL_S = 20.0         # final evaluation + checkpoint writing per train jo
 CONTAINER_DECODE_S = 4.0    # ffmpeg decode of 10,000 frames into the memmap, per container condition
 SERIAL_OVERHEAD = 1.10      # model loading, preflight, imports, zip: +10 % on every notebook
 
+# --- transfer datasets (S04): sizes and throughput assumptions (R00 measured 600 img/s for training with 2 workers on
+# CIFAR; the 224 px Food images decode slower; the native-codec conditions open and re-encode each file)
+XFER_TRAIN_N = {'gt': 35288, 'fd': 36000, 'ta': 45000, 'tb': 45000, 'ti': 90000}
+XFER_TEST_N = {'gt': 12630, 'fd': 22500, 'tb': 5000, 'ti': 10000}
+XFER_TRAIN_IPS = {'gt': 600, 'fd': 300, 'ta': 600, 'tb': 600, 'ti': 600}
+XFER_ARRAY_IPS = {'gt': 3000, 'fd': 1500, 'tb': 3000, 'ti': 3000}      # conditions computed from the eval-geometry array
+XFER_NATIVE_IPS = {'gt': 500, 'fd': 200, 'tb': 500, 'ti': 500}         # jpegN / webpN conditions from the files
+XFER_MJPEG_IPS = 60                                                     # one ffmpeg process per image
+
 # SCHEDULE section 1: notebook -> (provisional hours, {arch: share of the training work} or None, shards, note)
 PLAN = {
-    'R04a': (8.0, {'mobilenetv3': 0.35, 'shufflenetv2': 0.35, 'mobilevit': 0.30}, 1, 'X6a GTSRB (3 archs) + Food mnv3/shuf'),
-    'R04b': (5.5, {'mobilevit': 1.0}, 1, 'X6a Food mvit'),
-    'R05a': (7.0, {'mobilenetv3': 0.5, 'shufflenetv2': 0.5}, 1, 'X6b pretrain A + mnv3/shuf transfers'),
-    'R05b': (4.0, {'mobilevit': 1.0}, 1, 'X6b mvit'),
-    'R06a': (6.5, {'mobilenetv3': 0.5, 'shufflenetv2': 0.5}, 1, 'X6c mnv3/shuf'),
-    'R06b': (5.0, {'mobilevit': 1.0}, 1, 'X6c mvit part 1'),
-    'R06c': (5.0, {'mobilevit': 1.0}, 1, 'X6c mvit part 2'),
     'R08a': (11.0, {'mobilenetv3': 1.0}, 2, 'X8a mnv3 ladders + X8b'),
     'R08b': (10.0, {'shufflenetv2': 0.5, 'mobilevit': 0.5}, 2, 'X8a shuf/mvit ladders + X8e'),
     'R08c': (3.0, None, 1, 'X8c stitching, X8d probes, X8f (small jobs; no rescaling)'),
@@ -118,10 +120,35 @@ def bank_seconds(j, timing, optional_f2=True):
     return total
 
 
+def xfer_train_seconds(j, timing):
+    ds = j['dataset']
+    return j['epochs'] * XFER_TRAIN_N[ds] / XFER_TRAIN_IPS[ds] * 1.1 + FINAL_EVAL_S
+
+
+def xfer_bank_seconds(j, timing):
+    ds = j['models'][0].split('__')[0]
+    arch, K, n = j['arch'], len(j['models']), XFER_TEST_N[ds]
+    gpu = K * n / fwd_ips(timing, arch)
+    tot = n / XFER_ARRAY_IPS[ds]                                       # one pass to build the eval-geometry array
+    for cid in evalbank.profile_conditions(j['profile']):
+        c = get_cond(cid)
+        fam = c.family
+        if fam in ('cstyle', 'tinc'):
+            tot += max(1000 * K / fwd_ips(timing, arch), 1000 / 500)
+            continue
+        ips = XFER_MJPEG_IPS if fam == 'xfer_mjpegN' else XFER_NATIVE_IPS[ds] if fam in ('xfer_jpegN', 'xfer_webpN')             else XFER_ARRAY_IPS[ds]
+        tot += max(n / ips, gpu)
+    return tot
+
+
 def manifest_seconds(path, timing):
     parts = {'train': 0.0, 'bank': 0.0, 'import': 0.0}
     for j in jobs_mod.load_manifest(path):
-        if j['type'] == 'train':
+        if j['type'] in ('train', 'pretrain') and j['dataset'] != 'c10':
+            parts['train'] += xfer_train_seconds(j, timing)
+        elif j['type'] == 'bank' and not j['models'][0].startswith('c10__'):
+            parts['bank'] += xfer_bank_seconds(j, timing)
+        elif j['type'] == 'train':
             parts['train'] += train_seconds(j, timing)
         elif j['type'] == 'bank':
             parts['bank'] += bank_seconds(j, timing)
@@ -192,8 +219,9 @@ def build_table(timing):
     add('R01b', 'plan', 3.5, 'running', accel='CPU', note='CPU notebook (not GPU quota); re-run of 7 jobs, ~3.5 h expected')
 
     # bank notebooks from manifests (R03a/b/c, R07c)
-    prov = {'R03a': 1.5, 'R03b': 1.5, 'R03c': 3.5, 'R07c': None}
-    for nb in ('R03a', 'R03b', 'R03c', 'R07c'):
+    prov = {'R03a': 1.5, 'R03b': 1.5, 'R03c': 3.5, 'R04a': 8.0, 'R04b': 5.5, 'R05a': 7.0, 'R05b': 4.0, 'R06a': 6.5, 'R06b': 5.0, 'R06c': 5.0}.get
+    for nb in ('R03a', 'R03b', 'R03c', 'R07c', 'R04a', 'R04b', 'R04c', 'R04d', 'R05a', 'R05b', 'R05c', 'R06a', 'R06b',
+               'R06c', 'R06d'):
         if nb in DONE:
             continue                              # finished: the `actual` row above
         p = os.path.join(REV, 'jobs', f'{nb}.jsonl')
@@ -201,8 +229,8 @@ def build_table(timing):
         h = sum(parts.values()) * SERIAL_OVERHEAD / 3600.0
         shards = 2 if nb == 'R03c' else 1
         js = jobs_mod.load_manifest(p)
-        detail = ', '.join(f"{j['job_id'].split('__', 1)[1]} {bank_seconds(j, timing) / 3600:.2f} h" for j in js)
-        add(nb, 'model', h, 'todo', shards=shards, prov=prov[nb], note=detail)
+        detail = f"{len(js)} jobs, train {parts['train'] / 3600:.2f} h + bank {parts['bank'] / 3600:.2f} h"             if nb[:3] in ('R04', 'R05', 'R06') else             ', '.join(f"{j['job_id'].split('__', 1)[1]} {bank_seconds(j, timing) / 3600:.2f} h" for j in js)
+        add(nb, 'model', h, 'todo', shards=shards, prov=prov(nb), note=detail)
     for nb, (ph, mix, shards, note) in PLAN.items():
         if mix is None:
             f = 1.0

@@ -1,0 +1,16 @@
+{
+  "notebook": "R01e",
+  "source": "R01e",
+  "files_copied": 6,
+  "files_left_out": 1,
+  "jobs": {
+    "R01b__ext_tin_split": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "e3d6bd3eed7adcc4e55446bd1ec6fb7f2736e672ffd7d0522e63939d69250143"
+  ],
+  "merged": [
+    "merged/R01e_cache_meta.csv"
+  ]
+}

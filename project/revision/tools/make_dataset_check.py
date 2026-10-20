@@ -23,6 +23,8 @@ from revcore.config import ARCH_SHORT, CIFAR10C_CORRUPTIONS  # noqa: E402
 
 TRAIN_SETS = {'tlcnn-out-r02a': 'R02a', 'tlcnn-out-r02b': 'R02b', 'tlcnn-out-r02c-s1': 'R02c_s1',
               'tlcnn-out-r02c-s2': 'R02c_s2', 'tlcnn-out-r07a': 'R07a', 'tlcnn-out-r07b': 'R07b'}
+S04_SETS = ('R04a', 'R04b', 'R04c', 'R04d', 'R05a', 'R05b', 'R05c', 'R06a', 'R06b', 'R06c', 'R06d')    # train + bank
+CLASSES = {'gt': 43, 'fd': 90, 'tb': 100, 'ti': 200}
 BANK_SETS = {'tlcnn-out-r03a': ('R03a', None), 'tlcnn-out-r03b': ('R03b', None), 'tlcnn-out-r03c-s1': ('R03c', 0),
              'tlcnn-out-r03c-s2': ('R03c', 1), 'tlcnn-out-r07c': ('R07c', None)}
 
@@ -60,6 +62,21 @@ def spec_for(fragment):
             # one job that ran in it (the other five finished in the earlier run)
             ids = ['R07a__train__shuf__scr__s2026__long60']
         return {'kind': 'train', 'jobs': ids, 'ckpts': [f'{m}.pt' for m in ck]}
+    s04 = {n.lower(): n for n in S04_SETS}
+    if fragment.startswith('tlcnn-out-') and fragment[len('tlcnn-out-'):] in s04:
+        nb = s04[fragment[len('tlcnn-out-'):]]
+        jl = man(nb)
+        ck, ids, banks = [], [], []
+        for j in jl:
+            ids.append(j['job_id'])
+            if j['type'] in ('train', 'pretrain'):
+                code = 'tinA' if str(j.get('regime', '')).startswith('init:') else j.get('regime', 'scr')
+                ck.append(f"{J.model_id(j['dataset'], j['arch'], code, j['seed'], j.get('variant', 'base'))}.pt")
+            elif j['type'] == 'bank':
+                ds = j['models'][0].split('__')[0]
+                banks.append({'job': j['job_id'], 'arch': j['arch'], 'models': j['models'], 'mc': False,
+                              'files': [c for c in evalbank.profile_conditions(j['profile'])], 'classes': CLASSES[ds]})
+        return {'kind': 'mixed', 'train': {'jobs': ids, 'ckpts': ck}, 'banks': banks}
     if fragment in BANK_SETS:
         nb, shard = BANK_SETS[fragment]
         jl = man(nb)
@@ -163,44 +180,48 @@ for frag, spec in SPECS.items():
                 need(n_ok == total, f'{frag}: cstyle/{ds}: {n_ok} of {total} corruption-severity folders complete (1,000 PNGs + _done)')
                 parts.append(f'{ds} {n_ok}/{total}')
             detail = 'files ok; C-style ' + ', '.join(parts)
-    elif kind == 'train':
-        out = locate(root, 'out')
-        ck = locate(root, 'ckpt')
-        need(out is not None and ck is not None, f'{frag}: needs out/ and ckpt/ folders')
-        if out and ck:
-            miss_j = [j for j in spec['jobs'] if not os.path.exists(os.path.join(out, j, 'done.json'))]
-            have = set(os.listdir(ck))
-            miss_c = [c for c in spec['ckpts'] if c not in have]
-            need(not miss_j, f'{frag}: {len(miss_j)} jobs without done.json, e.g. {miss_j[:3]}')
-            need(not miss_c, f'{frag}: {len(miss_c)} checkpoints missing, e.g. {miss_c[:3]}')
-            detail = f'{len(spec["jobs"]) - len(miss_j)}/{len(spec["jobs"])} jobs, {len(spec["ckpts"]) - len(miss_c)}/{len(spec["ckpts"])} checkpoints'
-    elif kind == 'bank':
-        parts = []
-        for b in spec['banks']:
-            bank = locate(root, f'bank/{b["arch"]}')
-            out = locate(root, f'out/{b["job"]}/done.json')
-            need(out is not None, f'{frag}: {b["job"]} has no done.json')
-            if not need(bank is not None, f'{frag}: no bank/{b["arch"]} folder'):
-                continue
-            have = set(os.listdir(bank))
-            miss = [f for f in b['files'] if f + '.npz' not in have]
-            need(not miss, f'{frag}: {b["job"]}: {len(miss)} of {len(b["files"])} bank files missing, e.g. {miss[:3]}')
-            bad = 0
-            for f in b['files']:
-                p = os.path.join(bank, f + '.npz')
-                if not os.path.exists(p):
+    elif kind in ('train', 'mixed', 'bank'):
+        dparts = []
+        if kind in ('train', 'mixed'):
+            tspec = spec if kind == 'train' else spec['train']
+            out = locate(root, 'out')
+            ck = locate(root, 'ckpt')
+            need(out is not None and ck is not None, f'{frag}: needs out/ and ckpt/ folders')
+            if out and ck:
+                miss_j = [j for j in tspec['jobs'] if not os.path.exists(os.path.join(out, j, 'done.json'))]
+                have = set(os.listdir(ck))
+                miss_c = [c for c in tspec['ckpts'] if c not in have]
+                need(not miss_j, f'{frag}: {len(miss_j)} jobs without done.json, e.g. {miss_j[:3]}')
+                need(not miss_c, f'{frag}: {len(miss_c)} checkpoints missing, e.g. {miss_c[:3]}')
+                dparts.append(f'{len(tspec["jobs"]) - len(miss_j)}/{len(tspec["jobs"])} jobs, {len(tspec["ckpts"]) - len(miss_c)}/{len(tspec["ckpts"])} checkpoints')
+        if kind in ('bank', 'mixed'):
+            parts = []
+            for b in spec['banks']:
+                bank = locate(root, f'bank/{b["arch"]}')
+                out = locate(root, f'out/{b["job"]}/done.json')
+                need(out is not None, f'{frag}: {b["job"]} has no done.json')
+                if not need(bank is not None, f'{frag}: no bank/{b["arch"]} folder'):
                     continue
-                try:
-                    z = np.load(p, allow_pickle=False)
-                    ids = [str(m) for m in z['model_ids']]
-                    arr = z['probs'] if b['mc'] else z['logits']
-                    if ids != b['models'] or arr.shape[0] != len(ids) or arr.shape[2] != 10 or not z['labels'].shape[0] == arr.shape[1]:
+                have = set(os.listdir(bank))
+                miss = [f for f in b['files'] if f + '.npz' not in have]
+                need(not miss, f'{frag}: {b["job"]}: {len(miss)} of {len(b["files"])} bank files missing, e.g. {miss[:3]}')
+                bad = 0
+                for f in b['files']:
+                    p = os.path.join(bank, f + '.npz')
+                    if not os.path.exists(p):
+                        continue
+                    try:
+                        z = np.load(p, allow_pickle=False)
+                        ids = [str(m) for m in z['model_ids']]
+                        arr = z['probs'] if b['mc'] else z['logits']
+                        if ids != b['models'] or arr.shape[0] != len(ids) or arr.shape[2] != b.get('classes', 10) or not z['labels'].shape[0] == arr.shape[1]:
+                            bad += 1
+                    except Exception:
                         bad += 1
-                except Exception:
-                    bad += 1
-            need(bad == 0, f'{frag}: {b["job"]}: {bad} bank files unreadable or with a wrong model list / shape')
-            parts.append(f'{b["arch"]} {len(b["files"]) - len(miss)}/{len(b["files"])} files, {bad} bad')
-        detail = '; '.join(parts)
+                need(bad == 0, f'{frag}: {b["job"]}: {bad} bank files unreadable or with a wrong model list / shape')
+                parts.append(f'{b["arch"]} {len(b["files"]) - len(miss)}/{len(b["files"])} files, {bad} bad')
+            dparts.append('; '.join(parts))
+        detail = ' | '.join(dparts)
     report.append((frag, ('OK ' if len(problems) == n_before else 'PROBLEMS ') + detail))
 
 print('DATASET CHECK')

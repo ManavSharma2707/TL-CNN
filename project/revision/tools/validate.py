@@ -28,7 +28,9 @@ NAN_OK = {'best_val_acc', 'max_abs_weight_diff_vs_repeat0', 'seed', 'best_epoch'
           'start_ckpt', 'train_wall_s',
           # bank metrics.csv: label-based columns are empty for the OOD cells and msp/energy/masked4 for the others (r03() checks where)
           'acc', 'top5', 'ece15', 'adaece15', 'nll', 'brier', 'conf_wrong', 'conf_right', 'msp_mean', 'energy_mean',
-          'acc_masked4'}   # models.csv: empty for from-scratch starts / imports / snapshots   # cache_meta rows of non-codec caches
+          'acc_masked4',
+          # transfer-dataset training: the A pre-training has no test set
+          'test_clean_acc', 'test_clean_top1', 'test_clean_top5', 'test_jpeg128_q005_acc'}   # models.csv: empty for from-scratch starts / imports / snapshots   # cache_meta rows of non-codec caches
 
 
 SHARDS = {'R03c': 2}        # notebooks whose shards share one manifest (jobs are dealt round-robin, as build_notebook --shard)
@@ -336,7 +338,28 @@ def r03(raw):
     return problems, info
 
 
-SPECIFIC = {'R00': r00, 'R01a': r01a, 'R01b': r01b, 'R03a': r03, 'R03b': r03, 'R03c_s1': r03, 'R03c_s2': r03, 'R07c': r03}
+
+def xfer_nb(raw):
+    """S04 notebooks (R04*, R05*, R06*): the bank checks of r03() plus sanity of the trained models: every model with a
+    test set must beat twice the chance accuracy, and the pre-training checkpoints (ta) must exist."""
+    problems, info = r03(raw)
+    low, n = [], 0
+    for mp in sorted(glob.glob(os.path.join(raw, 'out', '*', 'models.csv'))):
+        m = pd.read_csv(mp)
+        for r in m.itertuples():
+            n += 1
+            if r.dataset != 'ta' and not np.isnan(r.test_clean_acc):
+                if r.test_clean_acc < 2 * 100.0 / r.num_classes:
+                    low.append(f'{r.model_id}: test {r.test_clean_acc:.1f} % (chance {100.0 / r.num_classes:.1f} %)')
+            if r.dataset == 'ta' and not r.best_val_acc > 2 * 100.0 / r.num_classes:
+                low.append(f'{r.model_id}: pre-training val {r.best_val_acc:.1f} %')
+    info['trained_models'] = n
+    if low:
+        problems.append(f'{len(low)} model(s) near chance: {low[:4]}')
+    return problems, info
+
+SPECIFIC = {'R00': r00, 'R01a': r01a, 'R01b': r01b, 'R03a': r03, 'R03b': r03, 'R03c_s1': r03, 'R03c_s2': r03, 'R07c': r03,
+            **{nb: xfer_nb for nb in ('R04a', 'R04b', 'R04c', 'R04d', 'R05a', 'R05b', 'R05c', 'R06a', 'R06b', 'R06c', 'R06d')}}
 
 
 def main(argv):

@@ -69,3 +69,31 @@ def test_every_dataset_has_a_spec_from_the_manifests(frag):
     assert s['kind'] in ('files', 'cache', 'ext', 'train', 'bank')
     if s['kind'] == 'bank':
         assert all(b['files'] and b['models'] for b in s['banks'])
+
+
+def test_transfer_notebook_datasets_check_train_and_bank_with_their_class_counts():
+    for frag, ncls in (('tlcnn-out-r04a', {43}), ('tlcnn-out-r04c', {90}), ('tlcnn-out-r05b', {100}), ('tlcnn-out-r06d', {200})):
+        s = M.spec_for(frag)
+        assert s['kind'] == 'mixed' and {b['classes'] for b in s['banks']} == ncls
+        assert all(c.endswith('.pt') for c in s['train']['ckpts']) and s['train']['jobs']
+    assert sum(c.startswith('ta__') for c in M.spec_for('tlcnn-out-r05a')['train']['ckpts']) == 2      # the two A pre-trainings
+
+
+def test_mixed_dataset_passes_and_a_missing_checkpoint_fails(tmp_path):
+    root = tmp_path / 'tlcnn-out-r0x'
+    (root / 'ckpt').mkdir(parents=True)
+    (root / 'out' / 'J1').mkdir(parents=True)
+    (root / 'out' / 'J1' / 'done.json').write_text('{}')
+    (root / 'out' / 'JB').mkdir(parents=True)
+    (root / 'out' / 'JB' / 'done.json').write_text('{}')
+    (root / 'ckpt' / 'a.pt').write_bytes(b'x')
+    bank = root / 'bank' / 'mobilenetv3'
+    bank.mkdir(parents=True)
+    np.savez(bank / 'c1.npz', logits=np.zeros((2, 3, 43), np.float16), labels=np.zeros(3, np.int16), model_ids=np.array(['m1', 'm2']))
+    spec = {'tlcnn-out-r0x': {'kind': 'mixed', 'train': {'jobs': ['J1'], 'ckpts': ['a.pt']},
+                              'banks': [{'job': 'JB', 'arch': 'mobilenetv3', 'models': ['m1', 'm2'], 'files': ['c1'], 'mc': False,
+                                         'classes': 43}]}}
+    assert run(spec, tmp_path).returncode == 0
+    spec['tlcnn-out-r0x']['train']['ckpts'].append('b.pt')
+    p = run(spec, tmp_path)
+    assert p.returncode != 0 and '1 checkpoints missing' in p.stderr

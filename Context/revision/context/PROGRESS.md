@@ -114,6 +114,6 @@ not checked again unless a new version is published. Neutral names only (fragmen
 | `tlcnn-cache-ext` | style pool, ExDark index, Tiny-IN split, Food / GTSRB indices, C-style caches | ✔ 2026-10-20 | merged from R01c, R01d, R01e, R01f, R01g by the publisher; C-style 75/75 for GTSRB and Food |
 | `tlcnn-out-r02a`, `-r02b`, `-r02c-s1`, `-r02c-s2` | X1 training outputs | ✔ 2026-10-20 | 17/17, 17/17, 11/11, 6/6 jobs; all checkpoints present |
 | `tlcnn-out-r07b` | X7 mvit long runs | ✔ 2026-10-20 | 2/2 jobs |
-| `tlcnn-out-r07a` | X7 mnv3 / shuf long runs (resume output, holds all 6 checkpoints) | pending | checkpoints 6/6; re-check running after the check itself was corrected (it only has the done.json of the resumed job) |
+| `tlcnn-out-r07a` | X7 mnv3 / shuf long runs (resume output, holds all 6 checkpoints) | ✔ 2026-10-21 | checkpoints 6/6 and the done.json of the resumed job |
 | `tlcnn-out-r03b`, `tlcnn-out-r03c-s1`, `tlcnn-out-r03c-s2`, `tlcnn-out-r07c` | logit banks | ✔ 2026-10-20 | all bank files present with the right model lists, 0 bad |
-| `tlcnn-out-r03a` | logit bank mnv3 | pending | check running |
+| `tlcnn-out-r03a` | logit bank mnv3 | ✔ 2026-10-21 | 185/185 + 208/208 + 35/35 bank files, 0 bad |

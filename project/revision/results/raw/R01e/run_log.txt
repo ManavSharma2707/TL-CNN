@@ -1,0 +1,4 @@
+[2026-10-19T15:30:34+00:00] revcore_sha=e3d6bd3eed7adcc4e55446bd1ec6fb7f2736e672ffd7d0522e63939d69250143 jobs=1/1 shard=None gpus=1 budget=8.0 h smoke=False
+[2026-10-19T15:30:45+00:00] START R01b__ext_tin_split (build_cache)
+[2026-10-19T15:33:46+00:00] DONE R01b__ext_tin_split in 181.66 s: {"d_star": 6, "n_A": 100, "n_B": 100, "max_shared_depth": 5, "n_clusters": 38}
+[2026-10-19T15:33:46+00:00] SUMMARY jobs=1 done=1 skipped=0 failed=0 stopped=0 not_started=0

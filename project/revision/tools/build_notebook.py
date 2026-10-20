@@ -50,6 +50,41 @@ META = {
     'R01g': {'title': 'Food-disjoint index and its C-style corruption caches (R01b jobs ext_food + ext_cstyle__food re-run alone)',
              'accelerator': 'CPU (no GPU)', 'internet': True, 'hours': 1.8, 'pip': ['imagecorruptions', 'PyWavelets'],
              'publish': 'merged into the dataset `tlcnn-cache-ext` by the publisher notebook'},
+    'R04a': {'title': 'X6a GTSRB (43 classes, 128 px): MobileNetV3 / ShuffleNetV2 / MobileViT x {ImageNet, scratch} x 3 seeds, with the xfer_gt condition bank',
+             'accelerator': 'GPU T4 x1', 'internet': False, 'hours': 6.2,
+             'publish': 'the output as a dataset whose name contains `tlcnn-out-R04a`'},
+    'R04b': {'title': 'X6a Food-disjoint (90 classes, 224 px), MobileViT x {ImageNet, scratch} x 3 seeds, with the xfer_fd condition bank',
+             'accelerator': 'GPU T4 x1', 'internet': False, 'hours': 4.4,
+             'publish': 'the output as a dataset whose name contains `tlcnn-out-R04b`'},
+    'R04c': {'title': 'X6a Food-disjoint (90 classes, 224 px), MobileNetV3 x {ImageNet, scratch} x 3 seeds, with the xfer_fd condition bank',
+             'accelerator': 'GPU T4 x1', 'internet': False, 'hours': 4.2,
+             'publish': 'the output as a dataset whose name contains `tlcnn-out-R04c`'},
+    'R04d': {'title': 'X6a Food-disjoint (90 classes, 224 px), ShuffleNetV2 x {ImageNet, scratch} x 3 seeds, with the xfer_fd condition bank',
+             'accelerator': 'GPU T4 x1', 'internet': False, 'hours': 4.2,
+             'publish': 'the output as a dataset whose name contains `tlcnn-out-R04d`'},
+    'R05a': {'title': 'X6b MobileNetV3: pre-training on Tiny-ImageNet classes A (seeds 42, 123), transfer to classes B from {A-pretrained, scratch, ImageNet} x 5 seeds, with the xfer_tb bank',
+             'accelerator': 'GPU T4 x1', 'internet': False, 'hours': 6.5,
+             'publish': 'the output as a dataset whose name contains `tlcnn-out-R05a`'},
+    'R05b': {'title': 'X6b MobileViT: pre-training on Tiny-ImageNet classes A (seed 42), transfer to classes B from {A-pretrained, scratch, ImageNet} x 3 seeds, with the xfer_tb bank',
+             'accelerator': 'GPU T4 x1', 'internet': False, 'hours': 3.9,
+             'publish': 'the output as a dataset whose name contains `tlcnn-out-R05b`'},
+    'R05c': {'title': 'X6b ShuffleNetV2: pre-training on Tiny-ImageNet classes A (seed 42), transfer to classes B from {A-pretrained, scratch, ImageNet} x 5 seeds, with the xfer_tb bank',
+             'accelerator': 'GPU T4 x1', 'internet': False, 'hours': 5.7,
+             'publish': 'the output as a dataset whose name contains `tlcnn-out-R05c`'},
+    'R06a': {'title': 'X6c Tiny-ImageNet-200 (30 epochs), MobileNetV3 x {ImageNet, scratch} x 3 seeds, with the xfer_ti bank',
+             'accelerator': 'GPU T4 x1', 'internet': False, 'hours': 9.6,
+             'time_budget_h': 10.5,
+             'publish': 'the output as a dataset whose name contains `tlcnn-out-R06a`'},
+    'R06b': {'title': 'X6c Tiny-ImageNet-200 (30 epochs), MobileViT seeds 42, 123 x {ImageNet, scratch}, with the xfer_ti bank',
+             'accelerator': 'GPU T4 x1', 'internet': False, 'hours': 6.6,
+             'publish': 'the output as a dataset whose name contains `tlcnn-out-R06b`'},
+    'R06c': {'title': 'X6c Tiny-ImageNet-200 (30 epochs), MobileViT seed 2026 x {ImageNet, scratch}, with the xfer_ti bank',
+             'accelerator': 'GPU T4 x1', 'internet': False, 'hours': 3.5,
+             'publish': 'the output as a dataset whose name contains `tlcnn-out-R06c`'},
+    'R06d': {'title': 'X6c Tiny-ImageNet-200 (30 epochs), ShuffleNetV2 x {ImageNet, scratch} x 3 seeds, with the xfer_ti bank',
+             'accelerator': 'GPU T4 x1', 'internet': False, 'hours': 9.5,
+             'time_budget_h': 10.5,
+             'publish': 'the output as a dataset whose name contains `tlcnn-out-R06d`'},
     'R02a': {'title': 'X1 core grid, MobileNetV3-Small: seeds 0-6 trained (pretrained + scratch) with trajectories and epoch snapshots; phase0 seeds 42/123/2026 imported',
              'accelerator': 'GPU T4 x1', 'internet': False, 'hours': 4.3,
              'publish': 'the output as a dataset whose name contains `tlcnn-out-R02a`'},
@@ -123,7 +158,7 @@ source, the job manifest and the source hash below; no code is imported from any
 | jobs in this notebook | {len(job_list)} |
 | accelerator | {accelerator}{' (two lanes, one per GPU)' if gpus == 2 else ''} |
 | internet | {'**ON**' if internet else 'off'} |
-| expected runtime | ~{hours} h (time guard: no new job after 8 h, resumable) |
+| expected runtime | ~{hours} h (time guard: no new job after {meta.get('time_budget_h', 8)} h, resumable) |
 | embedded revcore_sha | `{sha}` |
 
 **Required data inputs** (attached as input data; located by folder-name fragment):
@@ -148,7 +183,8 @@ source, the job manifest and the source hash below; no code is imported from any
         "os.makedirs(SRC_ROOT + '/revcore', exist_ok=True)\n"
         "os.makedirs(WORK, exist_ok=True)\n"
         "os.environ.setdefault('REVCORE_WORK', WORK)\n"
-        "print('writing embedded revcore sources to', SRC_ROOT)\n"))
+        + (f"os.environ.setdefault('TIME_BUDGET_H', '{meta['time_budget_h']}')\n" if meta.get('time_budget_h') else '')
+        + "print('writing embedded revcore sources to', SRC_ROOT)\n"))
     for fn in module_files():
         text = open(os.path.join(REV, 'revcore', fn), encoding='utf-8').read().replace('\r\n', '\n')
         text = text.rstrip('\n') + '\n'

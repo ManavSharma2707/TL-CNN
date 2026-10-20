@@ -1,0 +1,2 @@
+job_id,model_id,revcore_sha,seed,n_images,cond_id,family,codec,level,resolution_encoded,n,sha256_of_cache,encoder_version,command
+R01b__ext_tin_split,cache,e3d6bd3eed7adcc4e55446bd1ec6fb7f2736e672ffd7d0522e63939d69250143,,200,tin_split,tin_split,none,0,0,200,f575f368b30084c7065acd2cd2a22e88eaf5af483e9c3fd5a6be5c787bd0ec60,revcore.extbuild,R01b__ext_tin_split
