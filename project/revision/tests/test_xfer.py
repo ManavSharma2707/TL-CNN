@@ -253,3 +253,35 @@ def test_bank_pred_dtype_holds_200_classes(tmp_path):
     evalbank.write_bank_file(str(tmp_path / 'x.npz'), z, np.full((1, 4), 199), ['m'], np.zeros(4), np.arange(4), {'cond_id': 'x'})
     got = np.load(tmp_path / 'x.npz')
     assert got['pred'].dtype == np.int16 and int(got['pred'].max()) == 199
+
+
+def test_tinc_root_finds_the_nested_public_layout(tmp_path):
+    base = tmp_path / 'tiny-imagenet-c' / 'Tiny-ImageNet-C'
+    (base / 'brightness' / '1' / 'n01').mkdir(parents=True)
+    assert xfer._find_tinc_root(str(tmp_path / 'tiny-imagenet-c')) == str(base)
+    flat = tmp_path / 'flat'
+    (flat / 'brightness').mkdir(parents=True)
+    assert xfer._find_tinc_root(str(flat)) == str(flat)
+    with pytest.raises(config.InputNotFound, match='no folder with the corruption folders'):
+        xfer._find_tinc_root(str(tmp_path / 'nothing'))
+
+
+def test_eval_input_check_names_what_is_missing(env):
+    src = env['src']
+    # smoke: gt needs the C-style cache, which this module only partly builds
+    with pytest.raises(config.InputNotFound, match='C-style cache'):
+        xfer.check_eval_inputs('gt', src)
+    root = os.path.join(env['base'], 'input', 'tinc-full')
+    d = src.info('tb')
+    for c in C.CSTYLE_CORRUPTIONS:
+        for s in range(1, 6):
+            for w in d.extra['wnids']:
+                os.makedirs(os.path.join(root, c, str(s), w), exist_ok=True)
+    src._o['tinc'] = root
+    try:
+        assert '75 Tiny-ImageNet-C cells' in xfer.check_eval_inputs('tb', src)
+        os.rmdir(os.path.join(root, 'fog', '3', d.extra['wnids'][0]))
+        with pytest.raises(config.InputNotFound, match='lacks 1 class folders'):
+            xfer.check_eval_inputs('tb', src)
+    finally:
+        src._o.pop('tinc')

@@ -239,12 +239,19 @@ source, the job manifest and the source hash below; no code is imported from any
         "if gate_failed:\n"
         "    print('GATE FAILED:', gate_failed)\n"
         "if run_error is not None:\n"
-        "    raise RuntimeError(f'failed jobs: {run_error}')\n"
+        "    # D-047: a failed job must not turn the whole run red -- the trained checkpoints of the other jobs would\n"
+        "    # then be unusable as inputs of the next notebook (R06c: 6 h of training behind a failed bank job).\n"
+        "    # The failure is recorded in FAILED_JOBS.txt, the run log and the job's error.txt; ingest / validate\n"
+        "    # report every manifest job without done.json.\n"
+        "    open(os.path.join(config.work_dir(), 'FAILED_JOBS.txt'), 'w').write(str(run_error) + chr(10))\n"
+        "    print('#' * 72)\n"
+        "    print('JOBS FAILED (the notebook still completes so that its output can be reused):', run_error)\n"
+        "    print('#' * 72)\n"
         "if config.SMOKE:\n"
         "    print('SMOKE mode: gate results are not enforced (random stand-in weights)')\n"
         "elif gate_failed:\n"
         "    raise RuntimeError(f'gate failures: {gate_failed}')\n"
-        "print('ALL DONE')\n"))
+        "print('ALL DONE' if run_error is None else 'DONE WITH FAILED JOBS')\n"))
 
     nb = {'cells': cells,
           'metadata': {'kernelspec': {'display_name': 'Python 3', 'language': 'python', 'name': 'python3'},

@@ -75,8 +75,12 @@ def generic(nb_id, raw, mans):
         problems.append(f'missing jobs ({len(missing)}): {missing[:10]}{" ..." if len(missing) > 10 else ""}')
     if unexpected:
         problems.append(f'unexpected jobs: {unexpected}')
-    if len(shas) > 1:
-        problems.append(f'revcore_sha mixture: {sorted(map(str, shas))}')
+    if len(shas) > 1 and not os.path.exists(os.path.join(raw, 'sha_note.txt')):
+        problems.append(f'revcore_sha mixture: {sorted(map(str, shas))} (a resumed run with fixed code is declared in '
+                        f'results/raw/<nb>/sha_note.txt)')
+    ff = os.path.join(raw, 'FAILED_JOBS.txt')
+    if os.path.exists(ff):
+        problems.append('FAILED_JOBS.txt present: ' + open(ff).read().strip()[:300])
     for jid in sorted(done):
         for f in glob.glob(os.path.join(out, jid, '*.csv')):
             df = pd.read_csv(f)

@@ -131,3 +131,13 @@ def test_sharded_notebook_embeds_its_own_jobs_and_does_not_shard_again(tmp_path,
     assert len(man) == 1 and man[0].count('"type"') == 1 and job in man[0]
     run = [c for c in cells if 'runner.run(' in c]
     assert len(run) == 1 and 'shard=None' in run[0]
+
+
+def test_failed_jobs_do_not_turn_the_notebook_red(tmp_path):
+    """D-047: the final cell records failures but does not raise, so the output of a partly failed run stays usable."""
+    subprocess.run([sys.executable, os.path.join(TOOLS, 'build_notebook.py'), os.path.join(REV, 'jobs', 'R03b.jsonl'),
+                    '--out-dir', str(tmp_path)], check=True, capture_output=True)
+    cells = [''.join(c['source']) for c in json.load(open(tmp_path / 'rev_R03b.ipynb', encoding='utf-8'))['cells']]
+    last = [c for c in cells if 'FAILED_JOBS.txt' in c]
+    assert len(last) == 1 and "raise RuntimeError(f'failed jobs" not in last[0] and 'JOBS FAILED' in last[0]
+    assert "raise RuntimeError(f'gate failures" in last[0]          # the R00 gate still fails the run

@@ -123,6 +123,11 @@ def _ext_index():
     return os.path.join(root, 'exdark4_index.csv')
 
 
+def _xfer_eval(prefix):
+    from . import xfer
+    return xfer.check_eval_inputs(prefix)
+
+
 def _produced_models(jobs):
     """Model ids that train / pretrain jobs of the same manifest create (they need no checkpoint input)."""
     from .jobs import model_id as mk_model_id
@@ -176,6 +181,10 @@ def _xfer_requirements(jobs):
         reqs.append(('tiny-imagenet (holds wnids.txt)', _tin, 'public Tiny-ImageNet dataset'))
     if banks & {'tb', 'ti'} and not config.SMOKE:
         reqs.append(('tiny-imagenet-c', _single('tiny-imagenet-c'), 'public Tiny-ImageNet-C dataset'))
+    if not config.SMOKE:
+        for p in sorted(banks - {'c10'}):              # every evaluation input of the banks, before any training starts
+            reqs.append((f'evaluation inputs of {p} (test files, cached C-style / Tiny-ImageNet-C cells)',
+                         (lambda p=p: _xfer_eval(p)), 'the datasets above'))
     return reqs
 
 

@@ -81,7 +81,10 @@ class XferSources:
         return self._get('tin', data.tin_layout)
 
     def tinc_root(self):
-        return self._get('tinc', lambda: config.find_input('tiny-imagenet-c'))
+        """Folder holding <corruption>/<severity>/<wnid>/*.JPEG. The public copy nests it one level down
+        (`<dataset>/Tiny-ImageNet-C/brightness/1/...`), found on Kaggle after R06c's bank failed (D-047), so the
+        first folder below the dataset that contains the corruption folders is used."""
+        return self._get('tinc', lambda: _find_tinc_root(config.find_input('tiny-imagenet-c')))
 
     def work(self):
         return self._o.get('work') or config.work_dir()
@@ -91,6 +94,44 @@ class XferSources:
         if prefix not in self._data:
             self._data[prefix] = load_xfer(prefix, self)
         return self._data[prefix]
+
+
+def _find_tinc_root(base, max_depth=3):
+    probe = 'brightness'                                    # one of the 15 common corruptions
+    for root, dirs, _f in os.walk(base):
+        if root[len(base):].count(os.sep) >= max_depth:
+            dirs[:] = []
+            continue
+        if probe in dirs:
+            return root
+    raise config.InputNotFound(f'Tiny-ImageNet-C: no folder with the corruption folders (e.g. {probe!r}) under {base}')
+
+
+def check_eval_inputs(prefix, src=None):
+    """Fail fast (preflight) when an evaluation input of `prefix` is missing: every test file, the cached C-style cells
+    (gt, fd) or all 75 Tiny-ImageNet-C cells for the target classes. Returns a short description. Added after the
+    Tiny-ImageNet-C layout problem surfaced six hours into R06c."""
+    from .conditions import CSTYLE_CORRUPTIONS
+    src = src or XferSources()
+    d = src.info(prefix)
+    miss = [p for p, _ in d.test if not os.path.exists(p)]
+    if miss:
+        raise config.InputNotFound(f'{prefix}: {len(miss)} test files missing, e.g. {miss[:2]}')
+    if prefix in ('gt', 'fd'):
+        root = os.path.join(src.ext(), 'cstyle', 'gtsrb' if prefix == 'gt' else 'food')
+        bad = [f'{c}/{s}' for c in CSTYLE_CORRUPTIONS for s in range(1, 6)
+               if not os.path.isdir(os.path.join(root, c, str(s)))] +               ([] if os.path.exists(os.path.join(root, 'index.csv')) else ['index.csv'])
+        if bad:
+            raise config.InputNotFound(f'{prefix}: C-style cache {root} lacks {bad[:4]} ({len(bad)} items)')
+        return f'{len(d.test)} test files, 75 C-style cells'
+    if prefix in ('tb', 'ti'):
+        root = src.tinc_root()
+        bad = [f'{c}/{s}/{w}' for c in CSTYLE_CORRUPTIONS for s in range(1, 6) for w in d.extra['wnids']
+               if not os.path.isdir(os.path.join(root, c, str(s), w))]
+        if bad:
+            raise config.InputNotFound(f'{prefix}: Tiny-ImageNet-C under {root} lacks {len(bad)} class folders, e.g. {bad[:3]}')
+        return f'{len(d.test)} test files, 75 Tiny-ImageNet-C cells x {len(d.extra["wnids"])} classes'
+    return f'{len(d.test)} test files'
 
 
 @dataclass
