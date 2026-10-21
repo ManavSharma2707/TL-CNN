@@ -24,7 +24,10 @@ def fake(calls, responses=None):
 
 class Args:
     def __init__(self, go):
-        self.go = go
+        self.go, self.job, self.abandon = go, 'R06b', False
+
+
+awsctl.load_jobs = lambda: {'R06b': {'kaggle_label': 'x', 'kaggle_user': 'u', 'out_slug': 'outslug', 'datasets': [], 'kernel': 'u/k'}}
 
 
 class AwsTools(unittest.TestCase):
@@ -57,13 +60,83 @@ class AwsTools(unittest.TestCase):
         awsctl.cmd_teardown(awsctl.make_aws(CFG, False, fake(calls, resp)), CFG, Args(False))
         self.assertTrue(calls and all(c[6].startswith('describe') for c in calls), calls)
 
-    def test_userdata_rendering_fills_every_marker(self):
-        job = {'kaggle_user': 'u', 'kernel': 'u/k', 'resume_kernel': 'u/k', 'datasets': ['a/b', 'c/d'], 'out_slug': 'o'}
-        ud = awsctl.render_userdata(job, CFG, 'TOKEN', 'g4dn.xlarge', 240)
+    def test_userdata_names_the_parameter_never_the_token(self):
+        job = {'kaggle_user': 'u', 'kernel': 'u/k', 'resume_kernel': 'u/k', 'datasets': ['a/b', 'c/d'], 'out_slug': 'outslug'}
+        ud = awsctl.render_userdata(job, CFG, 'g4dn.xlarge', 240, '/tlcnn/r06b/kaggle-token')
         self.assertNotRegex(ud, r'__[A-Z_]+__')
-        self.assertIn("KAGGLE_API_TOKEN='TOKEN'", ud)
+        self.assertIn('/tlcnn/r06b/kaggle-token', ud)
+        self.assertNotIn("KAGGLE_API_TOKEN='", ud)  # only the per-command form KAGGLE_API_TOKEN=\"$(tok)\" exists
+        self.assertNotIn('set -x', ud)
         self.assertIn('for d in a/b c/d; do', ud)
+        self.assertIn('shutdown -h +240', ud)
         self.assertLess(len(ud.encode()), 16000)
+
+    def test_estimate_includes_ipv4_and_volume(self):
+        base = 0.3052 * 4
+        est = C.estimate(0.3052, 4, 100)
+        self.assertGreater(est, base * 1.2)
+        self.assertLess(est, 2.0)
+
+    def test_put_token_uses_a_file_not_an_argument(self):
+        calls = []
+        d = tempfile.mkdtemp()
+        os.makedirs(os.path.join(d, '_private', 'creds', 'x'))
+        open(os.path.join(d, '_private', 'creds', 'x', 'access_token'), 'w').write('SECRET-TOKEN')
+        old = C.REPO
+        C.REPO = d
+        try:
+            awsctl.put_token(awsctl.make_aws(CFG, True, fake(calls)), {'kaggle_label': 'x'}, '/p')
+        finally:
+            C.REPO = old
+        flat = ' '.join(' '.join(c) for c in calls)
+        self.assertNotIn('SECRET-TOKEN', flat)
+        self.assertIn('file://', flat)
+
+    def _finish(self, ids, vols, reqs, published, go=True, abandon=False):
+        calls = []
+        resp = {'describe-instances': {'Reservations': [{'Instances': [{'InstanceId': i} for i in ids]}] if ids else []},
+                'describe-volumes': {'Volumes': vols}, 'describe-spot-instance-requests': {'SpotInstanceRequests': reqs}}
+        args = type('A', (), {'go': go, 'abandon': abandon, 'job': 'R06b'})()
+        old = awsctl.load_jobs
+        awsctl.load_jobs = lambda: {'R06b': {'kaggle_label': 'x', 'kaggle_user': 'u', 'out_slug': 'o'}}
+        try:
+            rc = awsctl.cmd_finish(awsctl.make_aws(CFG, go, fake(calls, resp)), CFG, args, published=published)
+        finally:
+            awsctl.load_jobs = old
+        return rc, [' '.join(c) for c in calls]
+
+    def test_finish_success_deletes_parameter(self):
+        rc, calls = self._finish([], [], [], True)
+        self.assertEqual(rc, 0)
+        self.assertTrue(any('delete-parameter' in c for c in calls))
+
+    def test_finish_unpublished_keeps_token_for_retry(self):
+        rc, calls = self._finish([], [], [], False)
+        self.assertEqual(rc, 1)
+        self.assertFalse(any('delete-parameter' in c for c in calls))
+
+    def test_finish_abandon_unpublished_deletes_parameter(self):
+        rc, calls = self._finish([], [], [], False, abandon=True)
+        self.assertTrue(any('delete-parameter' in c for c in calls))
+
+    def test_finish_live_instance_is_not_deleted_without_abandon(self):
+        rc, calls = self._finish(['i-1'], [], [], True)
+        self.assertEqual(rc, 1)
+        self.assertFalse(any('terminate-instances' in c or 'delete-parameter' in c for c in calls))
+
+    def test_finish_abandon_terminates_live_instance(self):
+        rc, calls = self._finish(['i-1'], [], [], False, abandon=True)
+        self.assertTrue(any('terminate-instances' in c for c in calls))
+
+    def test_finish_deletes_only_detached_job_volumes(self):
+        rc, calls = self._finish([], [{'VolumeId': 'v-free', 'State': 'available'}, {'VolumeId': 'v-busy', 'State': 'in-use'}], [], True)
+        dels = [c for c in calls if 'delete-volume' in c]
+        self.assertEqual(len(dels), 1)
+        self.assertIn('v-free', dels[0])
+
+    def test_finish_dry_run_writes_nothing(self):
+        rc, calls = self._finish(['i-1'], [{'VolumeId': 'v', 'State': 'available'}], [], False, go=False)
+        self.assertTrue(all(c.split()[6].startswith('describe') for c in calls))
 
     def test_cost_log_roundtrip(self):
         p = os.path.join(tempfile.mkdtemp(), 'c.csv')

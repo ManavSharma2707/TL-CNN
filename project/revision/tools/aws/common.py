@@ -21,6 +21,8 @@ TAG_KEY, TAG_VALUE = 'Project', 'tlcnn-revision'
 READ_PREFIXES = ('describe-', 'get-', 'list-', 'head-')
 INSTANCE_VCPU = {'g4dn.xlarge': 4, 'g4dn.2xlarge': 8, 'g4dn.4xlarge': 16, 'g4dn.12xlarge': 48}
 EBS_GB_MONTH_USD = 0.08           # gp3, us-east-1
+IPV4_USD_H = 0.005               # public IPv4 address, per hour
+EGRESS_USD_GB = 0.09              # internet egress beyond the 100 GB/month allowance (inbound is free)
 DATA_OVERHEAD = 1.2               # S3, transfer, interrupted work (SCHEDULE section 6: add 15-20 %)
 
 
@@ -102,9 +104,10 @@ def spot_price(aws, instance_type, days=3):
 
 
 def estimate(price_per_h, hours, volume_gb=100):
-    """Estimated USD of one run: instance hours + the EBS volume for those hours, x the data/transfer/interruption overhead."""
+    """Estimated USD of one run: instance hours + public IPv4 + the EBS volume for those hours, x the margin. Data in is free;
+    the result upload (a few GB) stays inside the 100 GB/month free egress allowance, so it adds nothing."""
     ebs = volume_gb * EBS_GB_MONTH_USD * (hours / (24 * 30))
-    return round((price_per_h * hours + ebs) * DATA_OVERHEAD, 2)
+    return round((price_per_h * hours + IPV4_USD_H * hours + ebs) * DATA_OVERHEAD, 2)
 
 
 def cap_usd(cfg):
