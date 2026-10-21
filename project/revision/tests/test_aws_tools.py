@@ -57,6 +57,14 @@ class AwsTools(unittest.TestCase):
         awsctl.cmd_teardown(awsctl.make_aws(CFG, False, fake(calls, resp)), CFG, Args(False))
         self.assertTrue(calls and all(c[6].startswith('describe') for c in calls), calls)
 
+    def test_userdata_rendering_fills_every_marker(self):
+        job = {'kaggle_user': 'u', 'kernel': 'u/k', 'resume_kernel': 'u/k', 'datasets': ['a/b', 'c/d'], 'out_slug': 'o'}
+        ud = awsctl.render_userdata(job, CFG, 'TOKEN', 'g4dn.xlarge', 240)
+        self.assertNotRegex(ud, r'__[A-Z_]+__')
+        self.assertIn("KAGGLE_API_TOKEN='TOKEN'", ud)
+        self.assertIn('for d in a/b c/d; do', ud)
+        self.assertLess(len(ud.encode()), 16000)
+
     def test_cost_log_roundtrip(self):
         p = os.path.join(tempfile.mkdtemp(), 'c.csv')
         C.append_cost({'notebook': 'R00', 'estimated_usd': '1.5'}, p)
