@@ -88,7 +88,7 @@ def tag_spec(resource_type, extra=None):
     return {'ResourceType': resource_type, 'Tags': tags}
 
 
-def spot_price(aws, instance_type, days=3):
+def spot_price(aws, instance_type, days=3, zone=None):
     """(cheapest zone, median price there in the last `days` days) from the spot price history."""
     start = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=days)).strftime('%Y-%m-%dT%H:%M:%SZ')
     hist = aws.run('ec2', 'describe-spot-price-history', '--instance-types', instance_type, '--product-descriptions',
@@ -99,7 +99,9 @@ def spot_price(aws, instance_type, days=3):
     if not by:
         raise RuntimeError(f'no spot price history for {instance_type}')
     med = {z: statistics.median(v) for z, v in by.items()}
-    zone = min(med, key=med.get)
+    if zone and zone not in med:
+        raise RuntimeError(f'no spot price history for {instance_type} in {zone}')
+    zone = zone or min(med, key=med.get)
     return zone, med[zone]
 
 

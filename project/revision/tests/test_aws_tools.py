@@ -24,7 +24,7 @@ def fake(calls, responses=None):
 
 class Args:
     def __init__(self, go):
-        self.go, self.job, self.abandon = go, 'R06b', False
+        self.go, self.job, self.abandon, self.zone = go, 'R06b', False, None
 
 
 awsctl.load_jobs = lambda: {'R06b': {'kaggle_label': 'x', 'kaggle_user': 'u', 'out_slug': 'outslug', 'datasets': [], 'kernel': 'u/k'}}
@@ -47,6 +47,13 @@ class AwsTools(unittest.TestCase):
                                      {'AvailabilityZone': 'b', 'SpotPrice': '0.20'}]}
         aws = C.Aws(CFG, runner=fake([], {'describe-spot-price-history': hist}))
         self.assertEqual(C.spot_price(aws, 'g4dn.xlarge'), ('b', 0.2))
+
+    def test_spot_price_zone_override(self):
+        hist = {'SpotPriceHistory': [{'AvailabilityZone': 'a', 'SpotPrice': '0.30'}, {'AvailabilityZone': 'b', 'SpotPrice': '0.20'}]}
+        aws = C.Aws(CFG, runner=fake([], {'describe-spot-price-history': hist}))
+        self.assertEqual(C.spot_price(aws, 'g4dn.xlarge', zone='a'), ('a', 0.3))
+        with self.assertRaises(RuntimeError):
+            C.spot_price(aws, 'g4dn.xlarge', zone='z')
 
     def test_setup_dry_run_makes_no_calls(self):
         calls = []

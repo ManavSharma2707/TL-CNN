@@ -156,7 +156,7 @@ def cmd_launch(aws, cfg, args):
     who = aws.run('sts', 'get-caller-identity')['Arn']
     if not who.endswith('user/tlcnn-cli'):
         problems.append('active identity is not user/tlcnn-cli')
-    zone, price = C.spot_price(aws, itype)
+    zone, price = C.spot_price(aws, itype, zone=args.zone)
     ami = aws.run('ssm', 'get-parameter', '--name', cfg['AMI_SSM_PARAM'])['Parameter']['Value']
     if cfg.get('AMI_ID') and cfg['AMI_ID'] != ami:
         problems.append(f'AMI changed: pinned {cfg["AMI_ID"]}, latest {ami}')
@@ -331,6 +331,7 @@ def main(argv=None, runner=None):
     ap.add_argument('--instance-type', default='g4dn.xlarge')
     ap.add_argument('--hours', type=float, default=1.0)
     ap.add_argument('--job', default='R06b')
+    ap.add_argument('--zone', help='launch: force this availability zone instead of the cheapest')
     ap.add_argument('--abandon', action='store_true', help='finish: terminate a live instance / give up on an unpublished result')
     ap.add_argument('--lines', type=int, default=25)
     ap.add_argument('--config')
