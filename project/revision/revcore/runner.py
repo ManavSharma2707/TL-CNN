@@ -35,6 +35,10 @@ class JobsFailed(RuntimeError):
     pass
 
 
+def _env_id():
+    return env.env_id(env.software_table())
+
+
 def _now():
     return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')
 
@@ -140,6 +144,7 @@ def _select(job_list, shard=None, lane=None):
 
 def _run_jobs(job_list, log, time_budget_h):
     sha = env.revcore_sha()
+    ENV_ID = _env_id()
     out_root, ckpt_dir = config.out_dir(), config.ckpt_dir()
     os.makedirs(out_root, exist_ok=True)
     os.makedirs(ckpt_dir, exist_ok=True)
@@ -178,7 +183,9 @@ def _run_jobs(job_list, log, time_budget_h):
         done = {'job_id': jid, 'type': j['type'], 'spec': j, 'revcore_sha': sha,
                 'started': started, 'finished': _now(), 'wall_s': round(time.time() - t0, 2),
                 'gpu': torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'cpu',
-                'outputs': outputs, 'summary': summary}
+                'outputs': outputs, 'summary': summary,
+                'compute_env': os.environ.get('REVCORE_COMPUTE_ENV', 'kaggle'),
+                'instance_type': os.environ.get('REVCORE_INSTANCE_TYPE', ''), 'env_id': ENV_ID}
         tmp = os.path.join(jdir, 'done.json.tmp')
         with open(tmp, 'w') as f:
             json.dump(done, f, indent=2, default=str)

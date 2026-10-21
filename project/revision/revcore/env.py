@@ -94,7 +94,39 @@ def capture_env():
     if torch.cuda.is_available():
         smi = _cmd(['nvidia-smi', '--query-gpu=driver_version', '--format=csv,noheader'])
         info['nvidia_driver'] = smi
+    info['compute_env'] = os.environ.get('REVCORE_COMPUTE_ENV', 'kaggle')          # kaggle | aws
+    info['instance_type'] = os.environ.get('REVCORE_INSTANCE_TYPE', '')
+    info['num_workers'] = int(os.environ.get('REVCORE_NUM_WORKERS', '2'))
+    info['env_id'] = env_id(software_table())
     return info
+
+
+ENV_ID_KEYS = ('python', 'torch', 'torchvision', 'timm', 'numpy', 'pandas', 'scipy', 'sklearn', 'opencv', 'pillow',
+               'cuda', 'cudnn', 'libjpeg_turbo', 'webp')
+
+
+def software_table():
+    """The version table the environment id is hashed from (same values as in env.json, cheaper to collect)."""
+    import torch
+    t = {'python': sys.version.replace(chr(10), ' '), 'torch': torch.__version__}
+    for mod, key in (('torchvision', 'torchvision'), ('timm', 'timm'), ('numpy', 'numpy'), ('pandas', 'pandas'),
+                     ('scipy', 'scipy'), ('sklearn', 'sklearn'), ('cv2', 'opencv')):
+        t[key] = _ver(mod)
+    t['cuda'], t['cudnn'] = torch.version.cuda, torch.backends.cudnn.version()
+    try:
+        import PIL
+        from PIL import features
+        t['pillow'], t['libjpeg_turbo'], t['webp'] = PIL.__version__, features.version('jpg'), features.version('webp')
+    except Exception as e:  # noqa: BLE001
+        t['pillow'] = f'MISSING ({type(e).__name__})'
+    return t
+
+
+def env_id(info):
+    """Short hash of the library / CUDA version table: equal ids = same software environment (X15)."""
+    import hashlib
+    blob = '|'.join(f'{k}={info.get(k)}' for k in ENV_ID_KEYS)
+    return hashlib.sha256(blob.encode()).hexdigest()[:12]
 
 
 def write_env_json(path):

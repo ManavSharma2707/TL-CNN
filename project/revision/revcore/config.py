@@ -11,7 +11,9 @@ IMAGENET_STD = [0.229, 0.224, 0.225]
 
 IMG_SIZE = 128
 BATCH_SIZE = 256
-NUM_WORKERS = 2
+# loader workers: 2 on Kaggle (4 vCPU). A launch setting of other compute targets (AWS, ARCHITECTURE section 8); it changes
+# the augmentation random stream, not the recipe (MEMORY D-051). The default is the value of every run so far.
+NUM_WORKERS = int(os.environ.get('REVCORE_NUM_WORKERS', '2'))
 EPOCHS = 12
 WEIGHT_DECAY = 1e-4
 PEAK_LR = 1e-3
