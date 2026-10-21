@@ -597,3 +597,51 @@ list which jobs must be invalidated and moved to `_superseded/`.
 Read PROGRESS, SCHEDULE; the private notes are NOT read. Output: done / running / blocked
 table, critical-path item, GPU-hours remaining vs projected (from budget.csv), the next 3
 actions for the human, any reductions that must be decided now.
+
+---
+
+## S-AWS-DOC — document the AWS compute source (read-only discovery)
+
+Done once (this pack): the AWS CLI is used read-only to collect facts into `_private/aws/FACTS.md`; the decisions are
+MEMORY D-048..D-053 and the policy is CLAUDE.md section 7. No resource was created.
+
+## S-AWS — AWS setup (billable; needs the human's explicit "go")
+
+**Prereqs.** `_private/aws/config.env` (profile, region, bucket name, credit and cap), an IAM identity allowed to create the
+project resources (the discovery user is read-only), the G/VT spot quota raised if parallel runs are wanted.
+
+**Steps.**
+1. Print the plan and the cost of the smoke test (one spot instance for ~10 minutes, <= 0.1 USD); wait for "go".
+2. Build `tools/aws/*` (tests with a mocked CLI: no real call in unit tests).
+3. Create, all tagged `Project=tlcnn-revision`: the S3 bucket (public access blocked, encryption, lifecycle), an instance role
+   limited to that bucket, a security group with no inbound rules (SSM Session Manager), a launch template (DLAMI PyTorch 2.11
+   Ubuntu 24.04, IMDSv2 required, gp3 root volume, terminate-on-shutdown), AWS Budgets alerts at 50/80/95 % of the cap.
+4. `stage_data.sh` for the fragments of DATASETS_REQUIRED (public sources or a download from the human's machine).
+5. Smoke launch: one spot instance, the R00 gate (18 phase0 checkpoints, tolerance 0.01 points) and the determinism check, R00
+   timing on both xlarge and 2xlarge (separate 10-minute launches). Record the choice by the rule of SCHEDULE section 6.
+6. Teardown and `teardown.sh --check`; cost log entry; PROGRESS / MEMORY; commits.
+**Exit checklist.** gate passes on AWS (or the difference is recorded) · no tagged resource besides the bucket · cost logged.
+
+## S-AWS-RUN <Rxx> — run one notebook (or shard) on AWS
+
+**Prereqs.** S-AWS done and its gate passed; the notebook built and self-contained; inputs staged.
+**Steps.** (1) print instance type, expected hours and the estimated USD, wait for "go"; (2) `launch.sh <Rxx>`; (3) monitor
+(status, spot notices, cost so far) until the final sync; (4) `collect.sh` into `results/raw/<Rxx>/`, then the INGEST steps
+(S09) incl. the environment columns; (5) confirm the instance is terminated, run `teardown.sh --check`; (6) cost log row
+(estimate; the actual follows after the Cost Explorer lag), PROGRESS budget line, commit.
+
+## S-AWS-TEARDOWN — delete everything and prove it
+
+`teardown.sh` lists, then (after "go") deletes all resources tagged `Project=tlcnn-revision` except the bucket unless told
+otherwise; ends with the check output (zero instances, volumes, snapshots, security groups, launch templates, key pairs) and the
+cost log summary.
+
+### Other sessions, AWS additions
+- **S-DS**: for every required fragment also list how it reaches S3 (public download source, or download from the human's
+  machine and `aws s3 sync`), in `_private/` only.
+- **S00**: notebooks must read inputs only through `find_input` fragments under `/kaggle/input` and write only under `/kaggle/working`
+  (already true); add a `NUM_WORKERS` environment override that does not change any default.
+- **S03**: the budget gate uses the combined budget of SCHEDULE section 6 (Kaggle quota hours + AWS T4-hours).
+- **S09**: INGEST can read an output from S3 (`collect.sh`) instead of Kaggle; the environment columns are validated.
+- **S15**: cost report from `cost_log.csv`, REPRODUCIBILITY lists `compute_env` / `env_id` differences, and the zero-leftover check
+  (`teardown.sh --check`).

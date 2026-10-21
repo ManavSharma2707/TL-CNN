@@ -97,3 +97,46 @@ X14 matched control.
 - Crash in a job: runner logs traceback to `run_log.txt` and continues with the next job;
   after the run use the S-FIX prompt with the log.
 - Wrong numbers in gate (R00): STOP everything; S-FIX R00 before any other GPU run.
+
+## 6. Combined compute budget (Kaggle + AWS)
+
+Sources: **Kaggle** = GPU quota hours (SCHEDULE section 3), **AWS** = USD of credit (cap = 80 % of the credit, section 7 of CLAUDE.md)
+converted to T4-hours with the spot price. Facts from the read-only discovery (private `_private/aws/FACTS.md`): spot g4dn.xlarge
+about 0.29-0.35 USD/h, g4dn.2xlarge about 0.27-0.35 USD/h (same price band), on-demand 0.526 USD/h (not allowed: On-Demand G/VT
+quota is 0). The G/VT **spot quota is 4 vCPU = one g4dn.xlarge at a time**; a request for 16 vCPU (two 2xlarge, or four xlarge)
+should be filed in the console before any parallel AWS plan.
+
+**Rule 1x / 2x / 2xlarge.** Our image pipelines are loader-bound (R00: ~600 images/s with 2 workers on 4 vCPUs). g4dn.2xlarge has
+8 vCPU at almost the same price per hour, so: after S-AWS measures the R00 timing on both types, choose
+`2xlarge` if images/s(2xlarge) / images/s(xlarge) >= 1.25, otherwise `xlarge`. Never run two environments for the two regimes of one
+arch and seed. The worker count is a launch setting (`NUM_WORKERS`); changing it changes the augmentation random stream, so
+numbers are comparable statistically, not bit for bit (MEMORY D-051).
+
+**Cost per notebook (USD, spot ~0.31 USD/h, estimates from the Kaggle GPU-hours of tools/budget.py; the 2xlarge column assumes a
+1.6x speed-up and is replaced by the measurement):**
+
+| Notebook | T4-h (Kaggle) | USD xlarge | USD 2xlarge (assumed 1.6x) |
+|---|---|---|---|
+| R08a | 16.5 | 5.1 | 3.3 |
+| R08b | 13.4 | 4.2 | 2.7 |
+| R08c | 3.0 | 0.9 | 0.6 |
+| R09a | 19.9 | 6.2 | 4.0 |
+| R09b | 18.1 | 5.6 | 3.6 |
+| R10 | 17.4 | 5.4 | 3.5 |
+| R11 | 14.6 | 4.5 | 2.9 |
+| R12a | 5.5 | 1.7 | 1.1 |
+| R12b | 2.0 | 0.6 | 0.4 |
+| all remaining S05-S08 notebooks | 110 | 34 | 22 |
+
+Add 15-20 % for EBS (gp3, deleted on termination), S3, transfer and interrupted work. 100 spot T4-hours cost about 31 USD.
+
+**Allocation rule.** AWS: long shards that risk Kaggle's session limit, notebooks that consume many large upstream outputs
+(R08c, R10, R12b, bank-based analyses) because S3 removes the dataset-publishing step, and anything blocked by Kaggle quota.
+Kaggle: whatever the free quota covers. R01a/R01b (CPU) can run on either; the G/VT quota does not cover CPU instances, the Standard
+spot quota (32 vCPU) does.
+
+**Budget gate with AWS (amends section 3).** Available = Kaggle quota hours + AWS T4-hours (cap / spot price). Reductions of
+section 4 are applied only if the projection exceeds this combined number.
+
+**Day plan, AWS lane.** Day 1: S-AWS setup + R00 gate on AWS (billable, needs "go"). From day 2, long shards and R08c/R10/R12b run
+as S-AWS-RUN sessions in parallel to the Kaggle lane; every AWS session ends with the teardown check.

@@ -25,6 +25,10 @@ Always update the "Updated" column with the date and session ID.
 | S13 | A04 generalisation, aug, prevention, data-eff | R04–R06, R09–R11 ingested | todo | | |
 | S14 | A05 layer-wise, frequency, shape, repr | R08, R12, R09b ingested | todo | | |
 | S15 | Audit + reproducibility + evidence | S10–S14 | todo | | |
+| S-AWS-DOC | AWS compute policy, read-only discovery | – | done | 2026-10-21 | CLAUDE.md section 7, ARCHITECTURE section 8, SCHEDULE section 6, SESSIONS S-AWS*, MEMORY D-048..D-053; facts private |
+| S-AWS | AWS setup (tools/aws, bucket, role, launch template, R00 gate on AWS) | credit figure, IAM rights to create, quota | todo | | billable, needs the human's go |
+| S-AWS-RUN | one notebook on AWS | S-AWS | todo | | per notebook |
+| S-AWS-TEARDOWN | delete everything, prove it | – | todo | | |
 
 INGEST runs (S09) are logged in the notebook table below, not here.
 
@@ -49,7 +53,7 @@ Status per vocabulary above. Run logistics live only in the private notes.
 | R04b | 1 | X6a Food-disjoint, mvit | S04 | ✔ (2026-10-21) | running (run 2) | 6 / 7 |  | 2026-10-21 S04 | trainings done; bank continues in run 2 |
 | R04c | 1 | X6a Food-disjoint, mnv3 | S04 | ✔ (2026-10-21) | running | 0 / 7 |  | 2026-10-21 S04 | pushed with the fixed sources |
 | R04d | 1 | X6a Food-disjoint, shuf | S04 | ✔ (2026-10-21) | built (not pushed yet: all 8 GPU slots busy) | 0 / 7 |  | 2026-10-21 S04 | ~4.2 h |
-| R05a | 1 | X6b mnv3: pre-training A (seeds 42, 123) + 15 transfers | S04 | ✔ (2026-10-21) | running (run 2) | 12 / 18 |  | 2026-10-21 S04 | run 1 stopped at the 8 h guard; run 2 pushed |
+| R05a | 1 | X6b mnv3: pre-training A (seeds 42, 123) + 15 transfers | S04 | ✔ (2026-10-21) | ingested+validated | 18 / 18 | PASS (xfer_tb bank 146 conditions x 15 models, 2,190 cells) | 2026-10-21 INGEST | two runs (8 h guard), sha_note.txt declares the second sha; output -> `tlcnn-out-R05a` still to be published |
 | R05b | 1 | X6b mvit: pre-training A + 9 transfers | S04 | ✔ (2026-10-21) | ingested+validated | 11 / 11 | PASS (xfer_tb bank 146 conditions x 9 models, 1,314 cells) | 2026-10-21 INGEST | two runs (time guard after the 9th job), same sha_note; output -> `tlcnn-out-R05b` still to be published |
 | R05c | 1 | X6b shuf: pre-training A + 15 transfers | S04 | ✔ (2026-10-21) | running | 0 / 17 |  | 2026-10-21 S04 | pushed with the fixed sources |
 | R06a | 1 | X6c Tiny-IN-200, mnv3 | S04 | ✔ (2026-10-21) | running (run 2) | 4 / 7 |  | 2026-10-21 S04 | run 1 stopped at the 10.5 h guard (4 of 6 trainings); run 2 pushed with its own output attached and the fixed sources |
@@ -121,3 +125,14 @@ not checked again unless a new version is published. Neutral names only (fragmen
 | `tlcnn-out-r07a` | X7 mnv3 / shuf long runs (resume output, holds all 6 checkpoints) | ✔ 2026-10-21 | checkpoints 6/6 and the done.json of the resumed job |
 | `tlcnn-out-r03b`, `tlcnn-out-r03c-s1`, `tlcnn-out-r03c-s2`, `tlcnn-out-r07c` | logit banks | ✔ 2026-10-20 | all bank files present with the right model lists, 0 bad |
 | `tlcnn-out-r03a` | logit bank mnv3 | ✔ 2026-10-21 | 185/185 + 208/208 + 35/35 bank files, 0 bad |
+
+## 7. AWS budget (numbers only)
+
+| Item | Value | Updated |
+|---|---|---|
+| Credit at start | to be filled by the human (Billing console) | |
+| Cap (80 %) | to be filled | |
+| Spent (estimate / actual) | 0 / 0 USD | 2026-10-21 |
+| Remaining credit | to be filled | |
+| Quota: G/VT spot vCPU | 4 (one g4dn.xlarge); increase not yet requested | 2026-10-21 |
+| Instance choice | pending the R00 timing on AWS (rule: SCHEDULE section 6) | |

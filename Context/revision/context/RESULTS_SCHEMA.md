@@ -9,6 +9,7 @@ Every per-job CSV includes `job_id, model_id, revcore_sha`.
 ### done.json
 ```json
 {"job_id": "...", "type": "...", "spec": {...full job...}, "revcore_sha": "...",
+ "compute_env": "kaggle|aws", "instance_type": "", "env_id": "<hash of the version table>",
  "started": "ISO8601", "finished": "ISO8601", "wall_s": 0, "gpu": "Tesla T4",
  "outputs": ["metrics.csv", "trajectory.csv", "../../ckpt/<model_id>.pt"],
  "summary": {"best_val_acc": 0, "best_epoch": 0, "test_clean_acc": 0}}
@@ -16,6 +17,7 @@ Every per-job CSV includes `job_id, model_id, revcore_sha`.
 
 ### models.csv (one row per trained/imported model)
 `model_id, dataset, arch, regime, seed, variant, job_id, source (trained|phase0|v1),
+compute_env (kaggle|aws), instance_type, env_id,
 ckpt_relpath, ckpt_sha256, num_classes, img_size, epochs, steps, aug, intervention_json,
 start_ckpt, best_val_acc, best_epoch, test_clean_acc, train_wall_s, revcore_sha`
 
@@ -25,7 +27,7 @@ test_jpeg128_q005_acc, is_best, revcore_sha`
 
 ### timing.csv (R00)
 `arch, regime, img_size, phase (train_epoch|eval_10k|bank_cond), seconds, images,
-images_per_s, gpu, workers`
+images_per_s, gpu, workers, compute_env, instance_type, env_id`
 
 ### determinism.csv (R00)
 `config, repeat, best_val_acc, test_clean_acc, test_jpeg_q5_acc, max_abs_weight_diff_vs_repeat0`

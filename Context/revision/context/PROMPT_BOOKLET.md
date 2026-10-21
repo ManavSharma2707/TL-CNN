@@ -221,3 +221,24 @@ credentials. Also usable as `S-PUSH status` and `S-PUSH fetch` (download complet
 | P09 S06 | R09a (4), R09b (3) | after R01a ingested |
 | P10 S07 | R10 (3), R11 (2) | immediately after build |
 | P11 S08 | R12a (2), R12b (after R02) | after R01b ingested |
+
+---
+
+## AWS prompts
+
+### ☐ P00b — S-AWS setup (after P00; billable, replies "go" only after the cost is printed)
+Put the AWS profile in `~/.aws` yourself (never paste keys) and fill `_private/aws/config.env`.
+```
+Session S-AWS. Read project/revision/context/CLAUDE.md (section 7) and follow it; do S-AWS from SESSIONS.md exactly.
+Profile and region are in _private/aws/config.env. Print the cost of the smoke test and wait for my "go".
+```
+**You do next:** answer "go" after reading the cost; check the Billing console (credit scope and expiry); file the vCPU quota
+increase for G/VT spot if you want parallel runs; `git push`.
+
+### P-RUN-AWS <Rxx> — run a notebook on AWS
+```
+Session S-AWS-RUN <Rxx>. Read project/revision/context/CLAUDE.md (section 7) and follow it; do S-AWS-RUN from SESSIONS.md exactly.
+Print the instance type, hours and estimated USD first and wait for my "go".
+```
+**You do next:** `git push`. If the notebook consumed a Kaggle dataset that exists only there, publish/share it as usual (collaborator
+rule of the private notes) or let S-DS stage it to S3 first. Then run P05 (INGEST) if the session did not.
