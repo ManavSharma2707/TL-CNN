@@ -240,5 +240,5 @@ increase for G/VT spot if you want parallel runs; `git push`.
 Session S-AWS-RUN <Rxx>. Read project/revision/context/CLAUDE.md (section 7) and follow it; do S-AWS-RUN from SESSIONS.md exactly.
 Print the instance type, hours and estimated USD first and wait for my "go".
 ```
-**You do next:** `git push`. If the notebook consumed a Kaggle dataset that exists only there, publish/share it as usual (collaborator
-rule of the private notes) or let S-DS stage it to S3 first. Then run P05 (INGEST) if the session did not.
+**You do next:** `git push`. If the notebook consumed a Kaggle dataset that exists only there, publish it as usual (the sharing steps are in
+the private notes) or let S-DS stage it to S3 first. Then run P05 (INGEST) if the session did not.
