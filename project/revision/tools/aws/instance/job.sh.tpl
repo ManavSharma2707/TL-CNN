@@ -1,5 +1,5 @@
 #!/bin/bash
-# EC2 user-data of one notebook run (rendered by awsctl.py launch; the __X__ markers are filled there, the secrets only
+# EC2 user-data of one notebook run (rendered by awsctl.py launch; the double-underscore markers are filled there, the secrets only
 # at launch time). Flow: fetch the pushed notebook + the Kaggle inputs + the previous output (resume), run the notebook
 # unchanged, publish the new output as a private Kaggle dataset, power off (shutdown behaviour = terminate).
 # Progress goes to the serial console (aws ec2 get-console-output). A watchdog powers the box off after __WATCHDOG_MIN__ min.
