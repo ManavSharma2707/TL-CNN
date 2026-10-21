@@ -334,6 +334,39 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
   R01b/f/g (gt, fd; 1,000 stratified test images); Tiny-IN-C cells are restricted to the target classes with a stratified subset of 1,000.
   Models of one bank job share one dataset; the stored argmax is int16 when there are more than 127 classes.
 
+- **D-047** Failure handling after R06c (2026-10-21). (1) The public Tiny-ImageNet-C copy nests its corruption folders one level
+  down; `XferSources.tinc_root` finds the folder holding them. (2) The preflight of every bank notebook now checks all evaluation
+  inputs (every test file, the cached C-style cells, all 75 Tiny-ImageNet-C cells for each target class) before any training, so
+  a layout problem fails in the first minute. (3) Generated notebooks end COMPLETE even when a job failed: the failure goes to
+  `FAILED_JOBS.txt`, the run log and the job's `error.txt`; only an R00 gate failure still fails the run. Reason: an errored
+  run cannot be attached as an input of another notebook (its trained models were stuck behind a failed bank job). `validate.py`
+  reports `FAILED_JOBS.txt`; a resumed run built from fixed sources declares its second `revcore_sha` in `results/raw/<nb>/sha_note.txt`.
+  Resuming a stopped or partly failed notebook = re-push with its own earlier output as `kernel_sources` (runner skips done jobs).
+- **D-048** AWS is an additional compute source (EC2 spot, g4dn T4), described in CLAUDE.md section 7 and ARCHITECTURE section 8.
+  Facts from the read-only discovery (private): region us-east-1; G/VT spot quota 4 vCPU (one g4dn.xlarge), On-Demand G/VT quota 0
+  (spot only), Standard spot quota 32 vCPU; spot g4dn.xlarge 0.29-0.35 USD/h, g4dn.2xlarge 0.27-0.35 USD/h, on-demand 0.526 USD/h;
+  DLAMI "Deep Learning OSS Nvidia Driver AMI GPU PyTorch 2.11 (Ubuntu 24.04)" matches Kaggle's torch 2.11.
+- **D-049** Instance choice. Default g4dn.xlarge spot; g4dn.2xlarge costs about the same per hour and gives 8 vCPU for the loader-bound
+  pipeline, so it is chosen if the measured R00 images/s ratio is >= 1.25 (SCHEDULE section 6). Concurrency is the vCPU quota divided
+  by the instance vCPUs (now 1); a quota increase is requested in the console before any parallel AWS plan.
+- **D-050** Spot handling and teardown. Interruptions are acceptable because the runner resumes: a watchdog polls IMDSv2 for the
+  interruption notice, syncs `out/`, `ckpt/`, `bank/` to S3 every 5 minutes and immediately on a notice; instances terminate on
+  shutdown and after the final sync, with a hard max-runtime guard; every resource is tagged `Project=tlcnn-revision` and
+  `teardown.sh --check` runs at the end of each AWS session and in S15.
+- **D-051** Environment parity. The same `.ipynb` runs headless on the instance with the Kaggle directory layout mirrored; a venv pins
+  the Kaggle library versions where the AMI differs; result rows carry `compute_env`, `instance_type`, `env_id`. The R00 gate and the
+  determinism check must pass on AWS before an AWS training result counts. The loader worker count is a launch setting and changes the
+  augmentation random stream (seed_worker), so numbers across environments are comparable statistically, not bit for bit.
+  Pairing rule: pretrained and scratch runs of one arch and seed are never split across environments.
+- **D-052** Cost control. Cap = 80 % of the credit; AWS Budgets alerts at 50/80/95 %; every launch prints its estimated cost and
+  needs an explicit "go"; `_private/aws/cost_log.csv` (date, notebook, instance type, hours, spot price, estimated USD, actual USD
+  after the Cost Explorer lag) and a remaining-credit line in PROGRESS section 7. The discovery user cannot read Cost Explorer.
+- **D-053** Storage and data. One private bucket (public access blocked, encrypted, lifecycle expiry) with prefixes data/, weights/,
+  caches/, out/<Rxx>/, ckpt/, bank/, logs/; gp3 root volume per notebook, deleted on termination; inputs reach instances through S3
+  and a bucket-limited instance profile, never through Kaggle credentials. Allocation rule: AWS for long shards at risk of the
+  session limit, notebooks that consume many large upstream outputs (R08c, R10, R12b, banks) and anything blocked by quota;
+  Kaggle where the free quota suffices.
+
 ## E. Session log (append below; newest last)
 
 <!-- template:
@@ -543,6 +576,11 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
 
 - F16 S03 budget gate: remaining GPU quota in hours and whether a two-GPU session costs extra quota (also F6). Needed for `python tools/budget.py --available <h> --two-gpu yes|no|unknown`; until then nothing is reduced and R03 is not pushed.
 - ~~F17~~ **Answered (R03 runs, 2026-10-19):** fp32 is within 4-20 % of AMP speed; the assumption was too pessimistic. Earlier text: the bank's forward-throughput assumptions (forward = train/3, fp32 = AMP/1.75) are untested; the first R03a run's `bank_timing.csv` gives the real seconds per condition. If it is >30 % slower than the projection, re-run `tools/budget.py`.
+- F18 AWS: remaining credit, its expiry and which services it covers (spot EC2, EBS, S3, data transfer) are visible only in the Billing
+  console: the human fills PROGRESS section 7. F19 AWS: the CLI user lacks `ec2:RunInstances` (dry-run UnauthorizedOperation), Cost
+  Explorer and quota-request history; S-AWS needs a setup identity with create rights and Cost Explorer enabled by the account owner.
+  F20 AWS: file the G/VT spot quota increase (4 -> 16 vCPU suggested). F21 AWS: read the AMI's driver / CUDA version on the first
+  instance and compare with Kaggle's cu128; pin the pip versions in the venv. F22 region: us-east-1 (cheapest zone in the last 7 days: 1f).
 - F11 S00: `find_input` must support exclusion/alias lists (see DATASETS_REQUIRED N1).
 - ~~F15~~ **Answered (2026-10-17):** the image-only copy has no labels; use the labelled binary release (D-035). Earlier note: the public STL-10 copy is flat PNG folders (`train_images` 5,000, `test_images` 8,000, `unlabeled_images`)
   and the file listing showed no label file in its first 205 pages. The class labels needed for the shared-9 style

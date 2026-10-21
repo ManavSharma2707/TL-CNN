@@ -214,6 +214,8 @@ no Kaggle identifiers inside.
   into `_private/push/` (git-ignored). Before the "Ready to push" block run
   `_private/tools/hygiene.sh` (scans tracked files and the commit messages of the session)
   and fix every hit; the context files must produce none.
+- AWS identifiers (account ids, ARNs, keys, instance / volume / security-group / snapshot / AMI-private ids, bucket names, IP
+  addresses) are as private as Kaggle account details: `_private/aws/` and the private ledger only (section 7).
 - Do not modify anything under `project/notebooks/` or `project/results/` (v1, read-only).
 - Do not delete results. Superseded results are moved to `results/raw/_superseded/`.
 - Keep notebooks thin: a runner notebook = embedded code + preflight + env capture +
@@ -226,6 +228,29 @@ no Kaggle identifiers inside.
   `MEMORY.md §C` (claims ledger) — the writing phase depends on it.
 - Never print or log credentials. If a session needs the Kaggle CLI, credentials live in
   `_private/creds/` and are used only through the helper scripts in `_private/tools/`.
+
+## 7. Cloud compute (AWS)
+
+AWS EC2 GPU spot instances are an additional compute source next to the Kaggle sessions. The same generated,
+self-contained notebooks run on both (ARCHITECTURE section 8).
+
+- **Who may touch AWS.** The AWS CLI is used only in sessions named `S-AWS*` (SESSIONS.md), through the profile and region
+  recorded in `_private/aws/config.env`. No other session calls it. Never print, log, commit or ask for credentials.
+- **Read-only by default.** `describe` / `get` / `list` calls and `--dry-run` only. A session may create, start, tag, stop or
+  delete resources only if its section in SESSIONS.md says so AND the human has given an explicit "go" after you printed the
+  estimated cost of that launch (instance type, hours, spot price, USD). No "go" in the prompt = no billable action.
+- **Cost rules.** Total spend is capped at 80 % of the credit (the remainder is for EBS, S3, transfer and mistakes). Spot only
+  (the On-Demand G/VT quota is 0 unless SESSIONS records otherwise). Every launch appends to `_private/aws/cost_log.csv`; PROGRESS
+  section 4 carries the remaining-credit line (numbers only). Stop and ask before any launch that would take the projected
+  spend above the cap.
+- **Tags and teardown.** Every resource is tagged `Project=tlcnn-revision`. Instances use
+  `instance-initiated-shutdown-behavior=terminate`, a hard max-runtime guard and the watchdog of ARCHITECTURE section 8. Nothing
+  is left running: each AWS session ends with `tools/aws/teardown.sh --check` (finds everything by tag) and reports the result
+  in its final message; S15 repeats the check (zero tagged resources outside the project bucket).
+- **Data and credentials.** No Kaggle credentials on an instance. Inputs reach the instance through S3 and its instance profile,
+  which is limited to the project bucket.
+- **Hygiene.** The grep of section 5 also covers 12-digit account ids, `arn:aws`, `AKIA`, `ASIA`, `i-0`, `vol-0`, `sg-0`,
+  `snap-0`, `ami-0`, bucket names and IPv4 addresses. AWS facts live in `_private/aws/FACTS.md` and the private run ledger only.
 
 ## 6. Definition of done for the whole pack
 

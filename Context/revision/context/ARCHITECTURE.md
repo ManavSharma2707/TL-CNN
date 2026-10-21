@@ -194,3 +194,46 @@ Per bank job (small files, go to git after ingest): `bank_index.csv` (one row pe
 `logits_sha256`, `labels_sha256`, `revcore_sha`, `mcdrop_passes`), `metrics.csv` (per-cell acc, top5, ece15, adaece15, nll, brier,
 conf_wrong, conf_right; OOD cells: msp_mean, energy_mean; ExDark: acc_masked4) and `bank_timing.csv` (seconds per
 condition, feeds `tools/budget.py`). The large `.npz` files stay in the notebook output / dataset.
+
+## 8. Compute targets (Kaggle, AWS)
+
+Notebooks are generated once (`tools/build_notebook.py`) and run unchanged on either target; only the launcher differs.
+
+| | Kaggle | AWS (EC2 spot, g4dn) |
+|---|---|---|
+| launch | CLI push of the `.ipynb` | `tools/aws/launch.sh <Rxx>` -> instance runs the same `.ipynb` headless (nbclient / papermill in tmux or systemd) |
+| inputs | datasets mounted under `/kaggle/input/<slug>/` | S3 prefixes synced to `/kaggle/input/<slug>/` before the run (same layout, found by the same fragments) |
+| outputs | `/kaggle/working`, then a publisher notebook | `/kaggle/working` synced to `s3://<bucket>/out/<Rxx>/`, collected into `results/raw/<Rxx>/` by `collect.sh` |
+| resume | re-run with the own output attached | relaunch: `sync` restores `out/`, `ckpt/`, `bank/` from S3, the runner skips jobs with `done.json` |
+| limit | session length, weekly quota | spot interruptions, vCPU quota, credit cap |
+
+**Layout mirroring.** The bootstrap creates `/kaggle/input` and `/kaggle/working` on the instance (symlinks into the data volume), so
+no notebook changes. A venv pins the library versions of the Kaggle environment (torch / torchvision / timm / numpy / Pillow / scipy /
+scikit-learn / OpenCV / scikit-image from the R00 `env.json`) where the AMI differs. Every result row carries `compute_env`
+(`kaggle`|`aws`), `instance_type` and `env_id` (hash of the version table); see RESULTS_SCHEMA.
+
+**S3 layout** (one private bucket, block public access, default encryption, lifecycle expiry on `logs/` and `tmp/`):
+`data/<fragment>/` (public datasets staged once), `weights/`, `caches/<group>/`, `out/<Rxx>/`, `ckpt/`, `bank/<arch>/`,
+`logs/<Rxx>/`, `meta/` (job manifests, instance config, cost log copy).
+
+**Spot handling.** The runner is resumable, so an interruption costs at most one epoch. The watchdog (a small systemd service
+started by the bootstrap) polls IMDSv2 for the spot-interruption notice and for the max-runtime deadline, runs `sync.sh up` every
+5 minutes and immediately on a notice, and shuts the instance down (terminate) after the final sync. A relaunch re-runs the same
+manifest and resumes from S3.
+
+**`tools/aws/`** (account-free; every setting is read from `_private/aws/config.env`):
+`bootstrap.sh` (user-data: mounts volume, venv, mirrors the Kaggle layout, starts the watchdog), `stage_data.sh` (public datasets and
+caches -> S3 once, from the human's machine or a documented download step), `launch.sh` (spot request from the launch template,
+prints the cost estimate first, needs `--go`), `watchdog.sh`, `run_notebook.sh` (headless execution, writes `run_log.txt`),
+`sync.sh up|down`, `collect.sh` (S3 -> `results/raw/<Rxx>/` through `tools/ingest.py`), `teardown.sh [--check]` (deletes or lists everything
+tagged `Project=tlcnn-revision`), `cost_report.sh` (estimate, log, Cost Explorer reconciliation).
+
+**Data-flow (extension of section 1).**
+```
+ tools/build_notebook.py -> rev_Rxx.ipynb --+--> Kaggle (CLI push) --> output dataset ------+
+                                            |                                              +--> tools/ingest.py -> results/raw/<Rxx>
+                                            +--> AWS: launch.sh -> EC2 spot (venv, /kaggle layout) --> S3 out/<Rxx> -> collect.sh --+
+ inputs: public datasets / R01 caches / upstream outputs -> Kaggle datasets  OR  S3 (stage_data.sh)
+```
+**Pairing rule.** Pretrained and scratch runs of one architecture and seed are never split across environments (whole arch-by-seed
+pairs, preferably whole architecture blocks, run in one environment); S15 reports any environment difference.
