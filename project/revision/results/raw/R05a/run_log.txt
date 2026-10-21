@@ -1,0 +1,174 @@
+[2026-10-21T05:33:05+00:00] revcore_sha=6d10b66d8a86debd31b60e185a0754b68c5e2d4b4e4efdd0432fb8056b294f28 jobs=18/18 shard=None gpus=1 budget=8.0 h smoke=False
+[2026-10-21T05:33:18+00:00] resume: imported 13 checkpoint file(s) from attached inputs
+[2026-10-21T05:33:18+00:00] SKIP R05a__pretrain__mnv3__ta__s42 (done.json exists)
+[2026-10-21T05:33:18+00:00] SKIP R05a__pretrain__mnv3__ta__s123 (done.json exists)
+[2026-10-21T05:33:18+00:00] SKIP R05a__train__mnv3__tb__tinA__s42 (done.json exists)
+[2026-10-21T05:33:18+00:00] SKIP R05a__train__mnv3__tb__scr__s42 (done.json exists)
+[2026-10-21T05:33:18+00:00] SKIP R05a__train__mnv3__tb__pre__s42 (done.json exists)
+[2026-10-21T05:33:18+00:00] SKIP R05a__train__mnv3__tb__tinA__s123 (done.json exists)
+[2026-10-21T05:33:18+00:00] SKIP R05a__train__mnv3__tb__scr__s123 (done.json exists)
+[2026-10-21T05:33:18+00:00] SKIP R05a__train__mnv3__tb__pre__s123 (done.json exists)
+[2026-10-21T05:33:18+00:00] SKIP R05a__train__mnv3__tb__tinA__s2026 (done.json exists)
+[2026-10-21T05:33:18+00:00] SKIP R05a__train__mnv3__tb__scr__s2026 (done.json exists)
+[2026-10-21T05:33:18+00:00] SKIP R05a__train__mnv3__tb__pre__s2026 (done.json exists)
+[2026-10-21T05:33:18+00:00] SKIP R05a__train__mnv3__tb__tinA__s0 (done.json exists)
+[2026-10-21T05:33:18+00:00] START R05a__train__mnv3__tb__scr__s0 (train)
+[2026-10-21T06:31:31+00:00] DONE R05a__train__mnv3__tb__scr__s0 in 3492.96 s: {"model_id": "tb__mnv3__scr__s0__base", "best_val_acc": 34.239999999999995, "best_epoch": 12, "test_clean_acc": 33.32, "epochs": 12, "ckpt_sha256": "8b9a0af9c1dbc2df1b148b756b9cc3e224f74ba4e5a0b208f7c7925b26c0b029", "num_classes": 100}
+[2026-10-21T06:31:31+00:00] START R05a__train__mnv3__tb__pre__s0 (train)
+[2026-10-21T06:56:27+00:00] DONE R05a__train__mnv3__tb__pre__s0 in 1495.9 s: {"model_id": "tb__mnv3__pre__s0__base", "best_val_acc": 65.7, "best_epoch": 12, "test_clean_acc": 64.60000000000001, "epochs": 12, "ckpt_sha256": "732642bb29bf4519ff8ea4f6859dbf6ed1ff6a5ade32241bf98caa207cd569a3", "num_classes": 100}
+[2026-10-21T06:56:27+00:00] START R05a__train__mnv3__tb__tinA__s1 (train)
+[2026-10-21T07:21:24+00:00] DONE R05a__train__mnv3__tb__tinA__s1 in 1497.38 s: {"model_id": "tb__mnv3__tinA__s1__base", "best_val_acc": 43.46, "best_epoch": 12, "test_clean_acc": 43.2, "epochs": 12, "ckpt_sha256": "576ecda7c80fbfb00c9c237fb9ed4f59a4930e0b123b5dc22eb7063961102dab", "num_classes": 100}
+[2026-10-21T07:21:24+00:00] START R05a__train__mnv3__tb__scr__s1 (train)
+[2026-10-21T07:46:01+00:00] DONE R05a__train__mnv3__tb__scr__s1 in 1476.54 s: {"model_id": "tb__mnv3__scr__s1__base", "best_val_acc": 34.1, "best_epoch": 11, "test_clean_acc": 33.739999999999995, "epochs": 12, "ckpt_sha256": "dd9033fdb678728a7b5198a6f2e43c654d5a8ced837fda56007b897ccabfabac", "num_classes": 100}
+[2026-10-21T07:46:01+00:00] START R05a__train__mnv3__tb__pre__s1 (train)
+[2026-10-21T08:10:41+00:00] DONE R05a__train__mnv3__tb__pre__s1 in 1480.48 s: {"model_id": "tb__mnv3__pre__s1__base", "best_val_acc": 66.06, "best_epoch": 12, "test_clean_acc": 65.18, "epochs": 12, "ckpt_sha256": "d5f49e3be722d7b5f865bdba2ca0b692c40b85e7863b6564b0488936885ecec3", "num_classes": 100}
+[2026-10-21T08:10:41+00:00] START R05a__bank__mnv3__tb (bank)
+[2026-10-21T08:10:42+00:00] bank R05a__bank__mnv3__tb: mobilenetv3 K=15 profile=xfer_tb conditions=146 mcdrop_passes=0 amp=False
+[2026-10-21T08:51:41+00:00]   [1/146] tbclean: K=15 n=5000 12.7s mean acc=47.13
+[2026-10-21T08:51:50+00:00]   [2/146] tbjpegN_q001: K=15 n=5000 9.2s mean acc=8.71
+[2026-10-21T08:51:59+00:00]   [3/146] tbjpegR_q001: K=15 n=5000 8.4s mean acc=16.33
+[2026-10-21T08:52:07+00:00]   [4/146] tbjpegN_q002: K=15 n=5000 8.6s mean acc=8.69
+[2026-10-21T08:52:15+00:00]   [5/146] tbjpegR_q002: K=15 n=5000 8.0s mean acc=16.39
+[2026-10-21T08:52:24+00:00]   [6/146] tbjpegN_q003: K=15 n=5000 8.5s mean acc=9.89
+[2026-10-21T08:52:32+00:00]   [7/146] tbjpegR_q003: K=15 n=5000 7.9s mean acc=20.33
+[2026-10-21T08:52:40+00:00]   [8/146] tbjpegN_q005: K=15 n=5000 8.5s mean acc=15.99
+[2026-10-21T08:52:48+00:00]   [9/146] tbjpegR_q005: K=15 n=5000 8.0s mean acc=32.24
+[2026-10-21T08:52:57+00:00]   [10/146] tbjpegN_q008: K=15 n=5000 8.6s mean acc=24.78
+[2026-10-21T08:53:05+00:00]   [11/146] tbjpegR_q008: K=15 n=5000 8.2s mean acc=40.46
+[2026-10-21T08:53:14+00:00]   [12/146] tbjpegN_q010: K=15 n=5000 8.7s mean acc=29.20
+[2026-10-21T08:53:22+00:00]   [13/146] tbjpegR_q010: K=15 n=5000 8.2s mean acc=42.76
+[2026-10-21T08:53:30+00:00]   [14/146] tbjpegN_q015: K=15 n=5000 8.7s mean acc=34.52
+[2026-10-21T08:53:38+00:00]   [15/146] tbjpegR_q015: K=15 n=5000 8.1s mean acc=45.08
+[2026-10-21T08:53:47+00:00]   [16/146] tbjpegN_q020: K=15 n=5000 8.5s mean acc=38.75
+[2026-10-21T08:53:55+00:00]   [17/146] tbjpegR_q020: K=15 n=5000 8.1s mean acc=45.88
+[2026-10-21T08:54:04+00:00]   [18/146] tbjpegN_q030: K=15 n=5000 8.6s mean acc=42.50
+[2026-10-21T08:54:12+00:00]   [19/146] tbjpegR_q030: K=15 n=5000 8.1s mean acc=46.35
+[2026-10-21T08:54:20+00:00]   [20/146] tbjpegN_q050: K=15 n=5000 8.6s mean acc=38.46
+[2026-10-21T08:54:29+00:00]   [21/146] tbjpegR_q050: K=15 n=5000 8.2s mean acc=46.39
+[2026-10-21T08:54:37+00:00]   [22/146] tbjpegN_q075: K=15 n=5000 8.7s mean acc=47.03
+[2026-10-21T08:54:45+00:00]   [23/146] tbjpegR_q075: K=15 n=5000 8.1s mean acc=46.75
+[2026-10-21T08:54:54+00:00]   [24/146] tbjpegN_q090: K=15 n=5000 8.6s mean acc=46.63
+[2026-10-21T08:55:02+00:00]   [25/146] tbjpegR_q090: K=15 n=5000 8.1s mean acc=47.00
+[2026-10-21T08:55:12+00:00]   [26/146] tbwebpN_q000: K=15 n=5000 10.0s mean acc=16.66
+[2026-10-21T08:55:22+00:00]   [27/146] tbwebpN_q010: K=15 n=5000 10.1s mean acc=38.28
+[2026-10-21T08:55:33+00:00]   [28/146] tbwebpN_q030: K=15 n=5000 10.4s mean acc=44.14
+[2026-10-21T08:55:43+00:00]   [29/146] tbwebpN_q075: K=15 n=5000 10.6s mean acc=46.47
+[2026-10-21T09:00:17+00:00]   [30/146] tbmjpegN_qv02: K=15 n=5000 274.2s mean acc=46.88
+[2026-10-21T09:04:51+00:00]   [31/146] tbmjpegN_qv12: K=15 n=5000 273.4s mean acc=43.82
+[2026-10-21T09:09:24+00:00]   [32/146] tbmjpegN_qv24: K=15 n=5000 272.7s mean acc=35.12
+[2026-10-21T09:13:53+00:00]   [33/146] tbmjpegN_qv31: K=15 n=5000 269.5s mean acc=29.39
+[2026-10-21T09:14:01+00:00]   [34/146] tbll_add_b1.00_n0.00: K=15 n=5000 8.3s mean acc=47.13
+[2026-10-21T09:14:10+00:00]   [35/146] tbll_add_b1.00_n0.03: K=15 n=5000 9.1s mean acc=37.76
+[2026-10-21T09:14:19+00:00]   [36/146] tbll_add_b1.00_n0.06: K=15 n=5000 8.8s mean acc=24.71
+[2026-10-21T09:14:28+00:00]   [37/146] tbll_add_b1.00_n0.10: K=15 n=5000 8.3s mean acc=11.78
+[2026-10-21T09:14:36+00:00]   [38/146] tbll_add_b1.00_n0.15: K=15 n=5000 8.2s mean acc=4.44
+[2026-10-21T09:14:44+00:00]   [39/146] tbll_add_b0.60_n0.00: K=15 n=5000 7.9s mean acc=46.83
+[2026-10-21T09:14:52+00:00]   [40/146] tbll_add_b0.60_n0.03: K=15 n=5000 8.1s mean acc=29.91
+[2026-10-21T09:15:00+00:00]   [41/146] tbll_add_b0.60_n0.06: K=15 n=5000 8.2s mean acc=12.61
+[2026-10-21T09:15:08+00:00]   [42/146] tbll_add_b0.60_n0.10: K=15 n=5000 8.2s mean acc=3.86
+[2026-10-21T09:15:16+00:00]   [43/146] tbll_add_b0.60_n0.15: K=15 n=5000 8.3s mean acc=1.59
+[2026-10-21T09:15:25+00:00]   [44/146] tbll_add_b0.40_n0.00: K=15 n=5000 8.1s mean acc=44.84
+[2026-10-21T09:15:33+00:00]   [45/146] tbll_add_b0.40_n0.03: K=15 n=5000 8.5s mean acc=19.51
+[2026-10-21T09:15:41+00:00]   [46/146] tbll_add_b0.40_n0.06: K=15 n=5000 8.4s mean acc=5.16
+[2026-10-21T09:15:50+00:00]   [47/146] tbll_add_b0.40_n0.10: K=15 n=5000 8.3s mean acc=1.70
+[2026-10-21T09:15:58+00:00]   [48/146] tbll_add_b0.40_n0.15: K=15 n=5000 8.3s mean acc=1.15
+[2026-10-21T09:16:06+00:00]   [49/146] tbll_add_b0.25_n0.00: K=15 n=5000 8.0s mean acc=38.83
+[2026-10-21T09:16:14+00:00]   [50/146] tbll_add_b0.25_n0.03: K=15 n=5000 8.2s mean acc=7.28
+[2026-10-21T09:16:23+00:00]   [51/146] tbll_add_b0.25_n0.06: K=15 n=5000 8.3s mean acc=1.64
+[2026-10-21T09:16:31+00:00]   [52/146] tbll_add_b0.25_n0.10: K=15 n=5000 8.3s mean acc=1.13
+[2026-10-21T09:16:39+00:00]   [53/146] tbll_add_b0.25_n0.15: K=15 n=5000 8.3s mean acc=1.04
+[2026-10-21T09:16:47+00:00]   [54/146] tbll_add_b0.15_n0.00: K=15 n=5000 8.1s mean acc=27.66
+[2026-10-21T09:16:55+00:00]   [55/146] tbll_add_b0.15_n0.03: K=15 n=5000 8.4s mean acc=1.76
+[2026-10-21T09:17:04+00:00]   [56/146] tbll_add_b0.15_n0.06: K=15 n=5000 8.3s mean acc=1.07
+[2026-10-21T09:17:12+00:00]   [57/146] tbll_add_b0.15_n0.10: K=15 n=5000 8.3s mean acc=1.05
+[2026-10-21T09:17:20+00:00]   [58/146] tbll_add_b0.15_n0.15: K=15 n=5000 8.2s mean acc=1.02
+[2026-10-21T09:17:28+00:00]   [59/146] tbll_add_b0.08_n0.00: K=15 n=5000 7.9s mean acc=12.09
+[2026-10-21T09:17:36+00:00]   [60/146] tbll_add_b0.08_n0.03: K=15 n=5000 8.3s mean acc=1.04
+[2026-10-21T09:17:45+00:00]   [61/146] tbll_add_b0.08_n0.06: K=15 n=5000 8.3s mean acc=1.02
+[2026-10-21T09:17:53+00:00]   [62/146] tbll_add_b0.08_n0.10: K=15 n=5000 8.3s mean acc=1.03
+[2026-10-21T09:18:01+00:00]   [63/146] tbll_add_b0.08_n0.15: K=15 n=5000 8.2s mean acc=1.04
+[2026-10-21T09:18:20+00:00]   [64/146] tbll_pg_b0.25_a300_g0: K=15 n=5000 19.1s mean acc=15.23
+[2026-10-21T09:18:39+00:00]   [65/146] tbll_pg_b0.25_a300_g1: K=15 n=5000 18.4s mean acc=14.11
+[2026-10-21T09:18:56+00:00]   [66/146] tbll_pg_b0.25_a100_g0: K=15 n=5000 17.5s mean acc=8.36
+[2026-10-21T09:19:15+00:00]   [67/146] tbll_pg_b0.25_a100_g1: K=15 n=5000 18.3s mean acc=7.11
+[2026-10-21T09:19:33+00:00]   [68/146] tbll_pg_b0.08_a300_g0: K=15 n=5000 18.2s mean acc=2.89
+[2026-10-21T09:19:51+00:00]   [69/146] tbll_pg_b0.08_a300_g1: K=15 n=5000 18.5s mean acc=2.52
+[2026-10-21T09:20:07+00:00]   [70/146] tbll_pg_b0.08_a100_g0: K=15 n=5000 15.8s mean acc=1.70
+[2026-10-21T09:20:24+00:00]   [71/146] tbll_pg_b0.08_a100_g1: K=15 n=5000 16.5s mean acc=1.48
+[2026-10-21T09:21:44+00:00]   [72/146] tbtinc_gaussian_noise_s1: K=15 n=1000 80.8s mean acc=36.56
+[2026-10-21T09:22:55+00:00]   [73/146] tbtinc_gaussian_noise_s2: K=15 n=1000 70.3s mean acc=26.60
+[2026-10-21T09:24:05+00:00]   [74/146] tbtinc_gaussian_noise_s3: K=15 n=1000 70.6s mean acc=17.68
+[2026-10-21T09:25:17+00:00]   [75/146] tbtinc_gaussian_noise_s4: K=15 n=1000 71.5s mean acc=12.95
+[2026-10-21T09:26:28+00:00]   [76/146] tbtinc_gaussian_noise_s5: K=15 n=1000 71.3s mean acc=9.60
+[2026-10-21T09:27:23+00:00]   [77/146] tbtinc_shot_noise_s1: K=15 n=1000 55.2s mean acc=36.17
+[2026-10-21T09:28:18+00:00]   [78/146] tbtinc_shot_noise_s2: K=15 n=1000 54.6s mean acc=30.48
+[2026-10-21T09:29:13+00:00]   [79/146] tbtinc_shot_noise_s3: K=15 n=1000 55.1s mean acc=24.83
+[2026-10-21T09:30:09+00:00]   [80/146] tbtinc_shot_noise_s4: K=15 n=1000 56.1s mean acc=19.11
+[2026-10-21T09:31:04+00:00]   [81/146] tbtinc_shot_noise_s5: K=15 n=1000 55.2s mean acc=12.24
+[2026-10-21T09:32:41+00:00]   [82/146] tbtinc_impulse_noise_s1: K=15 n=1000 96.2s mean acc=36.53
+[2026-10-21T09:33:52+00:00]   [83/146] tbtinc_impulse_noise_s2: K=15 n=1000 71.8s mean acc=31.70
+[2026-10-21T09:35:03+00:00]   [84/146] tbtinc_impulse_noise_s3: K=15 n=1000 70.6s mean acc=20.84
+[2026-10-21T09:36:26+00:00]   [85/146] tbtinc_impulse_noise_s4: K=15 n=1000 82.9s mean acc=14.05
+[2026-10-21T09:37:39+00:00]   [86/146] tbtinc_impulse_noise_s5: K=15 n=1000 73.7s mean acc=6.90
+[2026-10-21T09:38:51+00:00]   [87/146] tbtinc_defocus_blur_s1: K=15 n=1000 71.7s mean acc=25.57
+[2026-10-21T09:40:02+00:00]   [88/146] tbtinc_defocus_blur_s2: K=15 n=1000 70.7s mean acc=21.95
+[2026-10-21T09:41:14+00:00]   [89/146] tbtinc_defocus_blur_s3: K=15 n=1000 72.2s mean acc=15.63
+[2026-10-21T09:42:24+00:00]   [90/146] tbtinc_defocus_blur_s4: K=15 n=1000 70.3s mean acc=8.83
+[2026-10-21T09:43:35+00:00]   [91/146] tbtinc_defocus_blur_s5: K=15 n=1000 70.8s mean acc=7.22
+[2026-10-21T09:44:46+00:00]   [92/146] tbtinc_glass_blur_s1: K=15 n=1000 70.7s mean acc=33.39
+[2026-10-21T09:45:56+00:00]   [93/146] tbtinc_glass_blur_s2: K=15 n=1000 70.7s mean acc=21.23
+[2026-10-21T09:47:08+00:00]   [94/146] tbtinc_glass_blur_s3: K=15 n=1000 71.2s mean acc=13.77
+[2026-10-21T09:48:19+00:00]   [95/146] tbtinc_glass_blur_s4: K=15 n=1000 71.6s mean acc=8.72
+[2026-10-21T09:50:04+00:00]   [96/146] tbtinc_glass_blur_s5: K=15 n=1000 105.1s mean acc=5.57
+[2026-10-21T09:51:29+00:00]   [97/146] tbtinc_motion_blur_s1: K=15 n=1000 84.6s mean acc=28.36
+[2026-10-21T09:52:41+00:00]   [98/146] tbtinc_motion_blur_s2: K=15 n=1000 71.6s mean acc=23.14
+[2026-10-21T09:53:51+00:00]   [99/146] tbtinc_motion_blur_s3: K=15 n=1000 70.7s mean acc=19.07
+[2026-10-21T09:55:02+00:00]   [100/146] tbtinc_motion_blur_s4: K=15 n=1000 70.3s mean acc=16.37
+[2026-10-21T09:56:14+00:00]   [101/146] tbtinc_motion_blur_s5: K=15 n=1000 72.3s mean acc=14.17
+[2026-10-21T09:57:10+00:00]   [102/146] tbtinc_zoom_blur_s1: K=15 n=1000 55.7s mean acc=23.31
+[2026-10-21T09:58:16+00:00]   [103/146] tbtinc_zoom_blur_s2: K=15 n=1000 66.8s mean acc=19.53
+[2026-10-21T09:59:13+00:00]   [104/146] tbtinc_zoom_blur_s3: K=15 n=1000 56.2s mean acc=17.11
+[2026-10-21T10:00:09+00:00]   [105/146] tbtinc_zoom_blur_s4: K=15 n=1000 56.3s mean acc=14.49
+[2026-10-21T10:01:05+00:00]   [106/146] tbtinc_zoom_blur_s5: K=15 n=1000 56.2s mean acc=12.55
+[2026-10-21T10:02:22+00:00]   [107/146] tbtinc_snow_s1: K=15 n=1000 77.3s mean acc=35.96
+[2026-10-21T10:03:34+00:00]   [108/146] tbtinc_snow_s2: K=15 n=1000 72.0s mean acc=31.09
+[2026-10-21T10:04:49+00:00]   [109/146] tbtinc_snow_s3: K=15 n=1000 74.6s mean acc=28.95
+[2026-10-21T10:06:30+00:00]   [110/146] tbtinc_snow_s4: K=15 n=1000 100.5s mean acc=23.43
+[2026-10-21T10:07:59+00:00]   [111/146] tbtinc_snow_s5: K=15 n=1000 89.3s mean acc=24.40
+[2026-10-21T10:09:23+00:00]   [112/146] tbtinc_frost_s1: K=15 n=1000 83.9s mean acc=36.89
+[2026-10-21T10:10:34+00:00]   [113/146] tbtinc_frost_s2: K=15 n=1000 71.2s mean acc=34.09
+[2026-10-21T10:11:50+00:00]   [114/146] tbtinc_frost_s3: K=15 n=1000 75.8s mean acc=31.53
+[2026-10-21T10:13:00+00:00]   [115/146] tbtinc_frost_s4: K=15 n=1000 70.9s mean acc=28.89
+[2026-10-21T10:14:17+00:00]   [116/146] tbtinc_frost_s5: K=15 n=1000 76.3s mean acc=25.51
+[2026-10-21T10:15:30+00:00]   [117/146] tbtinc_fog_s1: K=15 n=1000 73.4s mean acc=35.63
+[2026-10-21T10:16:42+00:00]   [118/146] tbtinc_fog_s2: K=15 n=1000 71.4s mean acc=32.04
+[2026-10-21T10:17:52+00:00]   [119/146] tbtinc_fog_s3: K=15 n=1000 70.2s mean acc=27.81
+[2026-10-21T10:19:02+00:00]   [120/146] tbtinc_fog_s4: K=15 n=1000 70.4s mean acc=20.09
+[2026-10-21T10:20:12+00:00]   [121/146] tbtinc_fog_s5: K=15 n=1000 70.3s mean acc=13.79
+[2026-10-21T10:21:23+00:00]   [122/146] tbtinc_brightness_s1: K=15 n=1000 70.7s mean acc=37.48
+[2026-10-21T10:22:33+00:00]   [123/146] tbtinc_brightness_s2: K=15 n=1000 69.9s mean acc=35.93
+[2026-10-21T10:23:43+00:00]   [124/146] tbtinc_brightness_s3: K=15 n=1000 69.6s mean acc=33.45
+[2026-10-21T10:24:52+00:00]   [125/146] tbtinc_brightness_s4: K=15 n=1000 69.2s mean acc=29.23
+[2026-10-21T10:26:01+00:00]   [126/146] tbtinc_brightness_s5: K=15 n=1000 69.7s mean acc=24.69
+[2026-10-21T10:27:12+00:00]   [127/146] tbtinc_contrast_s1: K=15 n=1000 70.7s mean acc=27.41
+[2026-10-21T10:28:21+00:00]   [128/146] tbtinc_contrast_s2: K=15 n=1000 69.1s mean acc=22.19
+[2026-10-21T10:29:31+00:00]   [129/146] tbtinc_contrast_s3: K=15 n=1000 69.6s mean acc=14.99
+[2026-10-21T10:30:59+00:00]   [130/146] tbtinc_contrast_s4: K=15 n=1000 87.9s mean acc=6.08
+[2026-10-21T10:32:24+00:00]   [131/146] tbtinc_contrast_s5: K=15 n=1000 85.2s mean acc=3.23
+[2026-10-21T10:33:35+00:00]   [132/146] tbtinc_elastic_transform_s1: K=15 n=1000 71.0s mean acc=29.33
+[2026-10-21T10:34:46+00:00]   [133/146] tbtinc_elastic_transform_s2: K=15 n=1000 71.0s mean acc=28.98
+[2026-10-21T10:36:00+00:00]   [134/146] tbtinc_elastic_transform_s3: K=15 n=1000 73.6s mean acc=25.64
+[2026-10-21T10:37:14+00:00]   [135/146] tbtinc_elastic_transform_s4: K=15 n=1000 74.1s mean acc=22.69
+[2026-10-21T10:38:24+00:00]   [136/146] tbtinc_elastic_transform_s5: K=15 n=1000 70.6s mean acc=18.43
+[2026-10-21T10:39:34+00:00]   [137/146] tbtinc_pixelate_s1: K=15 n=1000 69.5s mean acc=37.47
+[2026-10-21T10:40:45+00:00]   [138/146] tbtinc_pixelate_s2: K=15 n=1000 70.8s mean acc=36.07
+[2026-10-21T10:41:56+00:00]   [139/146] tbtinc_pixelate_s3: K=15 n=1000 71.1s mean acc=32.81
+[2026-10-21T10:43:15+00:00]   [140/146] tbtinc_pixelate_s4: K=15 n=1000 79.1s mean acc=30.35
+[2026-10-21T10:44:37+00:00]   [141/146] tbtinc_pixelate_s5: K=15 n=1000 82.5s mean acc=26.61
+[2026-10-21T10:45:52+00:00]   [142/146] tbtinc_jpeg_compression_s1: K=15 n=1000 74.3s mean acc=34.91
+[2026-10-21T10:47:03+00:00]   [143/146] tbtinc_jpeg_compression_s2: K=15 n=1000 71.1s mean acc=36.47
+[2026-10-21T10:48:12+00:00]   [144/146] tbtinc_jpeg_compression_s3: K=15 n=1000 69.5s mean acc=33.69
+[2026-10-21T10:49:22+00:00]   [145/146] tbtinc_jpeg_compression_s4: K=15 n=1000 69.7s mean acc=33.00
+[2026-10-21T10:50:34+00:00]   [146/146] tbtinc_jpeg_compression_s5: K=15 n=1000 71.7s mean acc=30.18
+[2026-10-21T10:50:34+00:00] DONE R05a__bank__mnv3__tb in 9592.6 s: {"arch": "mobilenetv3", "profile": "xfer_tb", "models": 15, "conditions": 146, "computed": 146, "skipped_complete": 0, "compute_seconds": 7105.789999999999, "mcdrop_passes": 0}
+[2026-10-21T10:50:34+00:00] SUMMARY jobs=18 done=6 skipped=12 failed=0 stopped=0 not_started=0

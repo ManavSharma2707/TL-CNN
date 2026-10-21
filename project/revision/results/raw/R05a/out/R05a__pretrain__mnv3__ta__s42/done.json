@@ -1,0 +1,33 @@
+{
+  "job_id": "R05a__pretrain__mnv3__ta__s42",
+  "type": "pretrain",
+  "spec": {
+    "arch": "mobilenetv3",
+    "aug": "base",
+    "dataset": "ta",
+    "epochs": 30,
+    "img_size": 128,
+    "job_id": "R05a__pretrain__mnv3__ta__s42",
+    "seed": 42,
+    "type": "pretrain"
+  },
+  "revcore_sha": "02e5980f55575f2bb36cdb4823b4abc847e894f4c28f63386dc15bf2d0b979e5",
+  "started": "2026-10-20T21:23:14+00:00",
+  "finished": "2026-10-20T23:02:43+00:00",
+  "wall_s": 5968.54,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "trajectory.csv",
+    "models.csv",
+    "metrics.csv"
+  ],
+  "summary": {
+    "model_id": "ta__mnv3__scr__s42__base",
+    "best_val_acc": 44.28,
+    "best_epoch": 23,
+    "test_clean_acc": null,
+    "epochs": 30,
+    "ckpt_sha256": "b5f85c901ae10a3f968e8f6f9b535f1da516d3fe81b5c940ca6b100e8f39e7bc",
+    "num_classes": 100
+  }
+}
