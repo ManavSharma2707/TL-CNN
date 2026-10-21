@@ -99,6 +99,9 @@ def spot_price(aws, instance_type, days=3, zone=None):
     if not by:
         raise RuntimeError(f'no spot price history for {instance_type}')
     med = {z: statistics.median(v) for z, v in by.items()}
+    if zone == 'any':   # AWS places the instance: budget with the dearest zone
+        z = max(med, key=med.get)
+        return 'any', med[z]
     if zone and zone not in med:
         raise RuntimeError(f'no spot price history for {instance_type} in {zone}')
     zone = zone or min(med, key=med.get)

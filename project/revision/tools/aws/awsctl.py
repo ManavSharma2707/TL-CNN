@@ -177,8 +177,10 @@ def cmd_launch(aws, cfg, args):
     role, prof = names(args.job)
     if not ensure_role(aws, cfg, args.job, param, False):
         problems.append(f'role/profile {role}/{prof} missing: run setup --go')
-    subnet = aws.run('ec2', 'describe-subnets', '--filters', 'Name=default-for-az,Values=true',
-                     f'Name=availability-zone,Values={zone}')['Subnets'][0]['SubnetId']
+    subnet_args = []
+    if zone != 'any':
+        subnet_args = ['--subnet-id', aws.run('ec2', 'describe-subnets', '--filters', 'Name=default-for-az,Values=true',
+                                              f'Name=availability-zone,Values={zone}')['Subnets'][0]['SubnetId']]
     sg = ensure_sg(aws, cfg, False)
     if not sg:
         problems.append('security group missing: run setup --go')
@@ -202,7 +204,7 @@ def cmd_launch(aws, cfg, args):
         f.write(ud)
     tags = f'{{Key={C.TAG_KEY},Value={C.TAG_VALUE}}},{{Key=Job,Value={args.job}}}'
     try:
-        r = aws.run('ec2', 'run-instances', '--image-id', ami, '--instance-type', itype, '--subnet-id', subnet,
+        r = aws.run('ec2', 'run-instances', '--image-id', ami, '--instance-type', itype, *subnet_args,
                     '--security-group-ids', sg, '--iam-instance-profile', f'Name={prof}', '--instance-market-options',
                     'MarketType=spot,SpotOptions={SpotInstanceType=one-time,InstanceInterruptionBehavior=terminate}',
                     '--instance-initiated-shutdown-behavior', 'terminate', '--block-device-mappings',
@@ -217,7 +219,7 @@ def cmd_launch(aws, cfg, args):
     C.append_cost({'date': now.date().isoformat(), 'notebook': args.job, 'instance_type': itype, 'hours': args.hours,
                    'spot_price': price, 'estimated_usd': est})
     print(f'launched {inst["InstanceId"]} spot request {inst.get("SpotInstanceRequestId", "?")} zone {zone} '
-          f'state {inst["State"]["Name"]} start {now:%H:%M}Z deadline {(now + datetime.timedelta(hours=args.hours)):%H:%M}Z')
+          f'state {inst["State"]["Name"]} (placed in {inst.get("Placement", {}).get("AvailabilityZone", "?")}) start {now:%H:%M}Z deadline {(now + datetime.timedelta(hours=args.hours)):%H:%M}Z')
     print(f'follow: python tools/aws/awsctl.py log --job {args.job}   after the run: python tools/aws/awsctl.py finish --job {args.job} --go')
     return 0
 
