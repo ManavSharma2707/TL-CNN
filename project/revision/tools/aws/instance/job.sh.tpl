@@ -16,8 +16,20 @@ shutdown -h +__WATCHDOG_MIN__ 'watchdog' >/dev/null 2>&1
 say "start; watchdog in __WATCHDOG_MIN__ min"
 nvidia-smi --query-gpu=name,driver_version --format=csv,noheader
 
-PY=$(command -v /opt/pytorch/bin/python || command -v python3)
-$PY -m venv --system-site-packages /opt/venv && PY=/opt/venv/bin/python
+# the AMI keeps PyTorch in a venv/conda env whose location differs between AMI builds: use the first interpreter that has
+# torch with CUDA; otherwise install the Kaggle-matching wheels (torch 2.11 / cu128) into a fresh venv
+ls /opt /opt/*/bin 2>/dev/null | head -40 | sed 's/^/[ami] /'
+PY=""
+for c in /opt/pytorch/bin/python /opt/conda/bin/python /opt/conda/envs/*/bin/python /opt/*/bin/python /usr/bin/python3; do
+  [ -x "$c" ] && "$c" -c 'import torch,sys;sys.exit(0 if torch.cuda.is_available() else 1)' 2>/dev/null && { PY="$c"; break; }
+done
+if [ -n "$PY" ]; then
+  say "torch interpreter: $PY"; $PY -m venv --system-site-packages /opt/venv && PY=/opt/venv/bin/python
+else
+  say "no interpreter with torch+cuda on the AMI: installing torch 2.11 / cu128"
+  python3 -m venv /opt/venv && PY=/opt/venv/bin/python
+  $PY -m pip install -q 'torch==2.11.*' 'torchvision==0.26.*' --index-url https://download.pytorch.org/whl/cu128 2>&1 | tail -3
+fi
 $PY -c 'import torch,sys;print("torch",torch.__version__,"cuda",torch.cuda.is_available(),"py",sys.version.split()[0])'
 apt-get install -y -qq ffmpeg >/dev/null 2>&1; say "ffmpeg: $(ffmpeg -version | head -1)"
 $PY -m pip install -q kaggle nbconvert ipykernel 'timm==1.0.29' 'scipy==1.16.3' 'scikit-learn==1.6.1' 'pandas==2.3.3' \
