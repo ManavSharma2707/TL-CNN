@@ -56,10 +56,9 @@ XFER_NATIVE_IPS = {'gt': 500, 'fd': 200, 'tb': 500, 'ti': 500}         # jpegN /
 XFER_MJPEG_IPS = 60                                                     # one ffmpeg process per image
 
 # SCHEDULE section 1: notebook -> (provisional hours, {arch: share of the training work} or None, shards, note)
+PROBE_S_PER_MODEL = {'rdelta': 60.0, 'cka_jpeg': 150.0, 'gratings': 10.0, 'band': 90.0}      # S05 estimates (2,000 images)
+
 PLAN = {
-    'R08a': (11.0, {'mobilenetv3': 1.0}, 2, 'X8a mnv3 ladders + X8b'),
-    'R08b': (10.0, {'shufflenetv2': 0.5, 'mobilevit': 0.5}, 2, 'X8a shuf/mvit ladders + X8e'),
-    'R08c': (3.0, None, 1, 'X8c stitching, X8d probes, X8f (small jobs; no rescaling)'),
     'R09a': (16.0, {'mobilenetv3': 0.25, 'shufflenetv2': 0.25, 'mobilevit': 0.5}, 4, 'X10a (4 shards: mnv3 / shuf / mvit x2)'),
     'R09b': (13.0, {'mobilenetv3': 1 / 3, 'shufflenetv2': 1 / 3, 'mobilevit': 1 / 3}, 3, 'X10b,c,e,f'),
     'R10': (12.5, {'mobilenetv3': 1 / 3, 'shufflenetv2': 1 / 3, 'mobilevit': 1 / 3}, 3, 'X13a probes + X13b data-efficiency'),
@@ -152,6 +151,12 @@ def manifest_seconds(path, timing):
             parts['train'] += train_seconds(j, timing)
         elif j['type'] == 'bank':
             parts['bank'] += bank_seconds(j, timing)
+        elif j['type'] == 'stitch':
+            parts['train'] += j['epochs'] * timing['epoch_s'][j['arch']] + FINAL_EVAL_S
+        elif j['type'] == 'probe_layers':
+            parts['bank'] += len(j['models']) * PROBE_S_PER_MODEL[j['what']]
+        elif j['type'] == 'cka_ft':
+            parts['train'] += 12 * timing['epoch_s'][j['arch']] + FINAL_EVAL_S + PROBE_S_PER_MODEL['cka_jpeg']
         elif j['type'] == 'import_ckpt':
             parts['import'] += 30.0
         else:
@@ -221,7 +226,7 @@ def build_table(timing):
     # bank notebooks from manifests (R03a/b/c, R07c)
     prov = {'R03a': 1.5, 'R03b': 1.5, 'R03c': 3.5, 'R04a': 8.0, 'R04b': 5.5, 'R05a': 7.0, 'R05b': 4.0, 'R06a': 6.5, 'R06b': 5.0, 'R06c': 5.0}.get
     for nb in ('R03a', 'R03b', 'R03c', 'R07c', 'R04a', 'R04b', 'R04c', 'R04d', 'R05a', 'R05b', 'R05c', 'R06a', 'R06b',
-               'R06c', 'R06d'):
+               'R06c', 'R06d', 'R08a_s1', 'R08a_s2', 'R08b_s1', 'R08b_s2', 'R08c_s1', 'R08c_s2'):
         if nb in DONE:
             continue                              # finished: the `actual` row above
         p = os.path.join(REV, 'jobs', f'{nb}.jsonl')
@@ -229,7 +234,7 @@ def build_table(timing):
         h = sum(parts.values()) * SERIAL_OVERHEAD / 3600.0
         shards = 2 if nb == 'R03c' else 1
         js = jobs_mod.load_manifest(p)
-        detail = f"{len(js)} jobs, train {parts['train'] / 3600:.2f} h + bank {parts['bank'] / 3600:.2f} h"             if nb[:3] in ('R04', 'R05', 'R06') else             ', '.join(f"{j['job_id'].split('__', 1)[1]} {bank_seconds(j, timing) / 3600:.2f} h" for j in js)
+        detail = f"{len(js)} jobs, train {parts['train'] / 3600:.2f} h + bank {parts['bank'] / 3600:.2f} h"             if nb[:3] in ('R04', 'R05', 'R06', 'R08') else             ', '.join(f"{j['job_id'].split('__', 1)[1]} {bank_seconds(j, timing) / 3600:.2f} h" for j in js)
         add(nb, 'model', h, 'todo', shards=shards, prov=prov(nb), note=detail)
     for nb, (ph, mix, shards, note) in PLAN.items():
         if mix is None:

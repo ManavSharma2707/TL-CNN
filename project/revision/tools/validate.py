@@ -362,7 +362,51 @@ def xfer_nb(raw):
         problems.append(f'{len(low)} model(s) near chance: {low[:4]}')
     return problems, info
 
+LAYERS = {'mobilenetv3': 65, 'shufflenetv2': 5, 'mobilevit': 7}      # probed layers per architecture (probes.layer_modules)
+
+
+def layerwise_nb(raw):
+    """S05 notebooks (R08a/b/c): the bank checks of r03() where the notebook has bank jobs, every trained / stitched model well
+    above chance (twice the chance level), and for the probe jobs the expected model and layer counts with finite values."""
+    has_bank = bool(glob.glob(os.path.join(raw, 'out', '*', 'bank_index.csv')))
+    problems, info = r03(raw) if has_bank else ([], {})
+    low, n = [], 0
+    for mp in sorted(glob.glob(os.path.join(raw, 'out', '*', 'models.csv'))):
+        for r in pd.read_csv(mp).itertuples():
+            n += 1
+            if r.test_clean_acc < 20.0:
+                low.append(f'{r.model_id}: test {r.test_clean_acc:.1f} %')
+    info['trained_models'] = n
+    if low:
+        problems.append(f'{len(low)} model(s) near chance: {low[:4]}')
+    for dj in sorted(glob.glob(os.path.join(raw, 'out', '*', 'done.json'))):
+        d = json.load(open(dj))
+        jd = os.path.dirname(dj)
+        if d.get('type') == 'probe_layers':
+            spec = d['spec']
+            for f in glob.glob(os.path.join(jd, 'probe_*.csv')):
+                df = pd.read_csv(f)
+                if os.path.basename(f).startswith('probe_variance'):
+                    continue
+                if df.model_id.nunique() != len(spec['models']) or df.layer.nunique() != LAYERS[spec['arch']]:
+                    problems.append(f"{d['job_id']}/{os.path.basename(f)}: {df.model_id.nunique()} models x "
+                                    f"{df.layer.nunique()} layers, expected {len(spec['models'])} x {LAYERS[spec['arch']]}")
+                val = [c for c in ('rdelta_mean', 'rdelta_global', 'response', 'baseline') if c in df.columns]
+                if not np.isfinite(df[val].to_numpy(dtype=float)).all():
+                    problems.append(f"{d['job_id']}/{os.path.basename(f)}: non-finite values")
+                if 'cka' in df.columns and not df.cka.dropna().between(-1.05, 1.05).all():
+                    problems.append(f"{d['job_id']}/{os.path.basename(f)}: CKA outside [-1, 1]")
+        if d.get('type') == 'cka_ft':
+            df = pd.read_csv(os.path.join(jd, 'cka_ft.csv'))
+            if len(df) != LAYERS[d['spec']['arch']]:
+                problems.append(f"{d['job_id']}: {len(df)} layers, expected {LAYERS[d['spec']['arch']]}")
+            info[d['job_id']] = {'excluded_low_variance': int(df.low_variance.sum()),
+                                 'min_cka': float(df.cka.min()), 'train_acc_test': d['summary']['test_clean_acc']}
+    return problems, info
+
+
 SPECIFIC = {'R00': r00, 'R01a': r01a, 'R01b': r01b, 'R03a': r03, 'R03b': r03, 'R03c_s1': r03, 'R03c_s2': r03, 'R07c': r03,
+            **{nb: layerwise_nb for nb in ('R08a_s1', 'R08a_s2', 'R08b_s1', 'R08b_s2', 'R08c_s1', 'R08c_s2')},
             **{nb: xfer_nb for nb in ('R04a', 'R04b', 'R04c', 'R04d', 'R05a', 'R05b', 'R05c', 'R06a', 'R06b', 'R06c', 'R06d')}}
 
 
