@@ -31,9 +31,9 @@ mvit ≈ 20 min on one T4 (data-loader bound). **R00 measures the real values**;
 | R06b / R06c | – | X6c mvit (seeds 42,123 / 2026 + eval) | T4 | off | same | 4 / 2 | 5 / 5 |
 | R07a | – | X7 long scratch mnv3, shuf | T4 | off | tlcnn-weights, cifar10, cache-c10 | 6 | 4.5 |
 | R07b | – | X7 long scratch mvit + bank for all 8 | T4 | off | same | 2 + bank | 4 |
-| R08a | 1/2, 2/2 | X8a mnv3 ladders + X8b single-stage | T4 | off | tlcnn-weights, cifar10(-C), cache-c10, phase0 | 59 | 11 |
-| R08b | 1/2, 2/2 | X8a shuf/mvit ladders + X8e plasticity | T4 | off | same | 45 | 10 |
-| R08c | – | X8c stitching, X8d layer probes, X8f CKA-ft | T4 | off | phase0, R02a/b/c out (seeds 0,1) | ~45 | 3 |
+| R08a | 1/2, 2/2 | X8a mnv3 ladders + X8b single-stage | T4 | off | cifar10(-C), cache-c10, R02a out (starting models) | 59 | 9.5 / 7.5 (projected, S05) |
+| R08b | 1/2, 2/2 | X8a shuf/mvit ladders + X8e plasticity | T4 | off | cifar10(-C), cache-c10, R02a/b/c-s1 out | 45 | 7.9 / 5.7 (projected, S05) |
+| R08c | 1/2, 2/2 | shard 1: X8d layer probes + X8f CKA-ft; shard 2: X8c stitching (120 models) | T4 | off | tlcnn-weights, cifar10(-C) and cache-c10 (shard 2), R02a/b/c-s1 out | 21 + 128 | 6.1 / 6.7 (projected, S05; split in two, D-055) |
 | R09a | 1/4 … 4/4 | X10a (mnv3 / shuf / mvit-1 / mvit-2) | T4 | off | tlcnn-weights, cifar10(-C), cache-c10 (fractals, C̄, C10.1) | 36 + eval | 16 |
 | R09b | 1/3 … 3/3 | X10b, c, e, f (=X9d) | T4 | off | same | 48 + eval | 13 |
 | R10 | 1/3 … 3/3 | X13a probes + X13b data-eff (by arch) | T4 | off | tlcnn-weights, cifar10, cache-c10, phase0 | 54 (+36 opt.) + 18 + probes | 12.5 |

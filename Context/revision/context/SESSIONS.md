@@ -318,6 +318,10 @@ CONDITIONS §6–§7 (`xfer`, `tin`).
 **Human next.** Run R08a (2 shards), R08b (2 shards); run R08c after R02 outputs are
 ingested and attached. INGEST each.
 
+**Done as built (S05, 2026-10-26).** Six notebooks: R08c is two shards (probes + CKA-ft; stitching), D-055. Interventions are `train`
+jobs with `start_ckpt` + `intervention` (D-054); verification = tests + `check_selfcontained` + `tools/dry_check.py` (all six pass); all
+six pushed on the user's go; INGEST each as `R08a_s1`, `R08a_s2`, `R08b_s1`, `R08b_s2`, `R08c_s1`, `R08c_s2`.
+
 ---
 
 ## S06 — Augmentation notebooks (R09a/b)

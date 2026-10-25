@@ -40,7 +40,7 @@ dataset is result files only — not an input.
 | `tlcnn-weights` | R00 (`weights/` output; internet on) | 3 ImageNet state_dicts + sha256 + tag strings | every training / bank notebook |
 | `tlcnn-cache-c10` | R01a | JPEG/WebP/MJPEG bitstreams + metadata, C̄, C10.1, fractals | R02*, R03*, R07*, R08*, R09*, R10, R11 |
 | `tlcnn-cache-ext` | R01b | Tiny-IN split, Food-disjoint, GTSRB, cstyle caches, ExDark σ̂, STL styles, AdaIN weights | R03*, R04*, R05*, R06*, R12b |
-| `tlcnn-out-R02a`, `tlcnn-out-R02b`, `tlcnn-out-R02c-s1`, `tlcnn-out-R02c-s2` | R02a, R02b, R02c shard 1, R02c shard 2 | seeds 0-6 checkpoints, trajectories, snapshots | R03*, R08c, R10, R12b |
+| `tlcnn-out-R02a`, `tlcnn-out-R02b`, `tlcnn-out-R02c-s1`, `tlcnn-out-R02c-s2` | R02a, R02b, R02c shard 1, R02c shard 2 | seeds 0-6 checkpoints, trajectories, snapshots | R03*, R08a/b/c (starting and donor models; shard 2 of R02c is not needed), R10, R12b |
 | `tlcnn-final-r07a`, `tlcnn-out-R07b` | R07a (output of the finished resume run, which holds all six final checkpoints), R07b | 60-epoch scratch checkpoints and trajectories | R07c (bank of the eight long models), analyses |
 | `tlcnn-out-R03a`, `-R03b`, `-R03c-s1`, `-R03c-s2`, `-R07c` | R03a/b/c, R07c | logit banks (`bank/<arch>/*.npz`, one file per condition; chained runs resume from them) | S10-S14 analyses |
 | `tlcnn-out-<id>` | every other training notebook (`R04a`, `R04b`, `R05a`, `R05b`, `R06a`-`R06c`, `R08a`-`R08c`, `R09a`, `R09b`, `R10`, `R11`, `R12a`, `R12b`) | checkpoints and result files; shard `k` of a sharded notebook is `tlcnn-out-<id>-s<k>` | downstream notebooks (R05b needs `tlcnn-out-R05a`) and analyses |

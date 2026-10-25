@@ -598,7 +598,16 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
 - Verification (user rule: no GPU time to waste): (1) full test suite 291 passed / 15 skipped, 48 new tests in tests/test_layerwise.py;
   (2) check_selfcontained PASS on all six; (3) dry_check PASS on all six (every job shape run on its architecture, every
   (type, arch, kind) through the runner in SMOKE). The SMOKE run caught a real crash (bank could not load stitched checkpoints).
-- Nothing pushed (Kaggle or AWS) -- the user's standing rule for S05 is to ask first.
+- Pushed 2026-10-26 after the user's explicit go (the standing rule for S05 is to ask first): all six, one at a time, each RUNNING after
+  its push. Before pushing, inputs were checked on every account: each dataset readable by the account that runs the notebook
+  (the one gap, a dataset one account cannot read, was avoided by assignment; the user can also grant access by hand or a dataset
+  can be published), every needed checkpoint present in the attached datasets (3 / 2 / 9 / 3 / 30 / 18 for the six notebooks), and each
+  notebook's own preflight run against a mount rebuilt from the real file listings (all pass; dropping a dataset makes it fail). No new
+  datasets were needed: the starting models are the existing X1 outputs, so nothing is retrained. Account assignment and quota notes live in the private ledger.
+- Open: the per-account weekly GPU quota cannot be read from the CLI (F16 stays open); the two long shards (~9.5 h, ~7.9 h) run with a 10.5 h
+  guard and resume from their own output if stopped. Next human steps: watch the six runs; when each finishes download its output
+  for INGEST (`tools/ingest.py R08a_s1 <dir>` etc., then `tools/validate.py`), publish the outputs through the publisher notebooks as
+  `tlcnn-out-R08a-s1` ... `-R08c-s2`, verify each dataset once (dataset check), then S14 can use them.
 - Needs: R08a/R08b attach the X1 outputs (R02a/b/c) for the starting models (and the scratch models for X8e); R08c_s1 and _s2 also
   attach tlcnn-weights (raw ImageNet) and R08c_s2 the c10 caches + CIFAR-10-C for the stitch banks.
 
