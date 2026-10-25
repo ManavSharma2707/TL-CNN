@@ -1,0 +1,37 @@
+{
+  "job_id": "R06b__bank__mvit__ti",
+  "type": "bank",
+  "spec": {
+    "arch": "mobilevit",
+    "job_id": "R06b__bank__mvit__ti",
+    "models": [
+      "ti__mvit__pre__s42__base",
+      "ti__mvit__scr__s42__base",
+      "ti__mvit__pre__s123__base",
+      "ti__mvit__scr__s123__base"
+    ],
+    "notes": "",
+    "profile": "xfer_ti",
+    "type": "bank"
+  },
+  "revcore_sha": "6d10b66d8a86debd31b60e185a0754b68c5e2d4b4e4efdd0432fb8056b294f28",
+  "started": "2026-10-24T22:39:42+00:00",
+  "finished": "2026-10-25T00:52:29+00:00",
+  "wall_s": 7967.57,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "bank_index.csv",
+    "metrics.csv",
+    "bank_timing.csv"
+  ],
+  "summary": {
+    "arch": "mobilevit",
+    "profile": "xfer_ti",
+    "models": 4,
+    "conditions": 146,
+    "computed": 146,
+    "skipped_complete": 0,
+    "compute_seconds": 7877.83,
+    "mcdrop_passes": 0
+  }
+}

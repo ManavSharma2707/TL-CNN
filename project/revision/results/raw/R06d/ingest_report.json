@@ -1,0 +1,29 @@
+{
+  "notebook": "R06d",
+  "source": "r06d_2",
+  "files_copied": 19,
+  "files_left_out": 1,
+  "jobs": {
+    "R06d__bank__shuf__ti": "done",
+    "R06d__train__shuf__ti__pre__s123": "done",
+    "R06d__train__shuf__ti__pre__s2026": "done",
+    "R06d__train__shuf__ti__pre__s42": "done",
+    "R06d__train__shuf__ti__scr__s123": "done",
+    "R06d__train__shuf__ti__scr__s2026": "done",
+    "R06d__train__shuf__ti__scr__s42": "done"
+  },
+  "problems": [
+    "mixed revcore_sha values: ['02e5980f55575f2bb36cdb4823b4abc847e894f4c28f63386dc15bf2d0b979e5', '6d10b66d8a86debd31b60e185a0754b68c5e2d4b4e4efdd0432fb8056b294f28']"
+  ],
+  "revcore_shas": [
+    "02e5980f55575f2bb36cdb4823b4abc847e894f4c28f63386dc15bf2d0b979e5",
+    "6d10b66d8a86debd31b60e185a0754b68c5e2d4b4e4efdd0432fb8056b294f28"
+  ],
+  "merged": [
+    "merged/R06d_bank_index.csv",
+    "merged/R06d_bank_timing.csv",
+    "merged/R06d_metrics.csv",
+    "merged/R06d_models.csv",
+    "merged/R06d_trajectory.csv"
+  ]
+}

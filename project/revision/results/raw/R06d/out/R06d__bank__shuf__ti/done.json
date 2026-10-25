@@ -1,0 +1,39 @@
+{
+  "job_id": "R06d__bank__shuf__ti",
+  "type": "bank",
+  "spec": {
+    "arch": "shufflenetv2",
+    "job_id": "R06d__bank__shuf__ti",
+    "models": [
+      "ti__shuf__pre__s42__base",
+      "ti__shuf__scr__s42__base",
+      "ti__shuf__pre__s123__base",
+      "ti__shuf__scr__s123__base",
+      "ti__shuf__pre__s2026__base",
+      "ti__shuf__scr__s2026__base"
+    ],
+    "notes": "",
+    "profile": "xfer_ti",
+    "type": "bank"
+  },
+  "revcore_sha": "6d10b66d8a86debd31b60e185a0754b68c5e2d4b4e4efdd0432fb8056b294f28",
+  "started": "2026-10-21T14:41:27+00:00",
+  "finished": "2026-10-21T16:32:55+00:00",
+  "wall_s": 6687.99,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "bank_index.csv",
+    "metrics.csv",
+    "bank_timing.csv"
+  ],
+  "summary": {
+    "arch": "shufflenetv2",
+    "profile": "xfer_ti",
+    "models": 6,
+    "conditions": 146,
+    "computed": 146,
+    "skipped_complete": 0,
+    "compute_seconds": 5991.540000000001,
+    "mcdrop_passes": 0
+  }
+}

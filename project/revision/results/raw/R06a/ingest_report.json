@@ -1,0 +1,29 @@
+{
+  "notebook": "R06a",
+  "source": "r06a_fin",
+  "files_copied": 19,
+  "files_left_out": 1,
+  "jobs": {
+    "R06a__bank__mnv3__ti": "done",
+    "R06a__train__mnv3__ti__pre__s123": "done",
+    "R06a__train__mnv3__ti__pre__s2026": "done",
+    "R06a__train__mnv3__ti__pre__s42": "done",
+    "R06a__train__mnv3__ti__scr__s123": "done",
+    "R06a__train__mnv3__ti__scr__s2026": "done",
+    "R06a__train__mnv3__ti__scr__s42": "done"
+  },
+  "problems": [
+    "mixed revcore_sha values: ['02e5980f55575f2bb36cdb4823b4abc847e894f4c28f63386dc15bf2d0b979e5', '6d10b66d8a86debd31b60e185a0754b68c5e2d4b4e4efdd0432fb8056b294f28']"
+  ],
+  "revcore_shas": [
+    "02e5980f55575f2bb36cdb4823b4abc847e894f4c28f63386dc15bf2d0b979e5",
+    "6d10b66d8a86debd31b60e185a0754b68c5e2d4b4e4efdd0432fb8056b294f28"
+  ],
+  "merged": [
+    "merged/R06a_bank_index.csv",
+    "merged/R06a_bank_timing.csv",
+    "merged/R06a_metrics.csv",
+    "merged/R06a_models.csv",
+    "merged/R06a_trajectory.csv"
+  ]
+}

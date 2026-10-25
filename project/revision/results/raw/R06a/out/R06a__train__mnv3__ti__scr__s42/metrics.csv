@@ -1,0 +1,2 @@
+job_id,model_id,revcore_sha,seed,n_images,best_val_acc,best_epoch,test_clean_top1,test_clean_top5,test_jpeg128_q005_acc
+R06a__train__mnv3__ti__scr__s42,ti__mnv3__scr__s42__base,02e5980f55575f2bb36cdb4823b4abc847e894f4c28f63386dc15bf2d0b979e5,42,10000,39.37,26,39.65,66.14999999999999,

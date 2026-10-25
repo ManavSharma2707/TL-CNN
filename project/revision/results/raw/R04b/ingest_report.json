@@ -1,0 +1,29 @@
+{
+  "notebook": "R04b",
+  "source": "r04b_run2",
+  "files_copied": 9,
+  "files_left_out": 1,
+  "jobs": {
+    "R04b__bank__mvit__fd": "done",
+    "R04b__train__mvit__fd__pre__s123": "done",
+    "R04b__train__mvit__fd__pre__s2026": "done",
+    "R04b__train__mvit__fd__pre__s42": "done",
+    "R04b__train__mvit__fd__scr__s123": "done",
+    "R04b__train__mvit__fd__scr__s2026": "done",
+    "R04b__train__mvit__fd__scr__s42": "done"
+  },
+  "problems": [
+    "mixed revcore_sha values: ['02e5980f55575f2bb36cdb4823b4abc847e894f4c28f63386dc15bf2d0b979e5', '6d10b66d8a86debd31b60e185a0754b68c5e2d4b4e4efdd0432fb8056b294f28']"
+  ],
+  "revcore_shas": [
+    "02e5980f55575f2bb36cdb4823b4abc847e894f4c28f63386dc15bf2d0b979e5",
+    "6d10b66d8a86debd31b60e185a0754b68c5e2d4b4e4efdd0432fb8056b294f28"
+  ],
+  "merged": [
+    "merged/R04b_bank_index.csv",
+    "merged/R04b_bank_timing.csv",
+    "merged/R04b_metrics.csv",
+    "merged/R04b_models.csv",
+    "merged/R04b_trajectory.csv"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "job_id": "R06a__bank__mnv3__ti",
+  "type": "bank",
+  "spec": {
+    "arch": "mobilenetv3",
+    "job_id": "R06a__bank__mnv3__ti",
+    "models": [
+      "ti__mnv3__pre__s42__base",
+      "ti__mnv3__scr__s42__base",
+      "ti__mnv3__pre__s123__base",
+      "ti__mnv3__scr__s123__base",
+      "ti__mnv3__pre__s2026__base",
+      "ti__mnv3__scr__s2026__base"
+    ],
+    "notes": "",
+    "profile": "xfer_ti",
+    "type": "bank"
+  },
+  "revcore_sha": "6d10b66d8a86debd31b60e185a0754b68c5e2d4b4e4efdd0432fb8056b294f28",
+  "started": "2026-10-21T15:21:37+00:00",
+  "finished": "2026-10-21T18:02:02+00:00",
+  "wall_s": 9624.58,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "bank_index.csv",
+    "metrics.csv",
+    "bank_timing.csv"
+  ],
+  "summary": {
+    "arch": "mobilenetv3",
+    "profile": "xfer_ti",
+    "models": 6,
+    "conditions": 146,
+    "computed": 146,
+    "skipped_complete": 0,
+    "compute_seconds": 8056.68,
+    "mcdrop_passes": 0
+  }
+}

@@ -1,0 +1,2 @@
+job_id,model_id,revcore_sha,seed,n_images,dataset,arch,regime,variant,source,ckpt_relpath,ckpt_sha256,num_classes,img_size,epochs,steps,aug,intervention_json,start_ckpt,best_val_acc,best_epoch,test_clean_acc,train_wall_s
+R06d__train__shuf__ti__pre__s42,ti__shuf__pre__s42__base,02e5980f55575f2bb36cdb4823b4abc847e894f4c28f63386dc15bf2d0b979e5,42,10000,ti,shufflenetv2,pre,base,trained,ckpt/ti__shuf__pre__s42__base.pt,56cee5a309e124468708cab537f532e721656b8fcc501fff6bfe6f6835439d52,200,128,30,10530,base,{},,52.33,27,52.21,11337.1
