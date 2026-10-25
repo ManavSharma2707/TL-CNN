@@ -37,6 +37,18 @@ def test_bank_kind_copies_bank_and_out_but_not_code_or_archives(tmp_path):
                    'source_notebook.txt']
 
 
+def test_full_kind_copies_ckpt_bank_and_out(tmp_path):
+    layout = {'x/ckpt/m.pt': b'w', 'x/bank/mobilenetv3/clean.npz': b'n', 'x/out/J/done.json': b'{}', 'x/env.json': b'{}',
+              'x/run_log.txt': b'l', 'x/revcore_src/revcore/a.py': b'c'}
+    p, work = _run('full', tmp_path, layout)
+    assert p.returncode == 0 and 'PUBLISHER-OK' in p.stdout, p.stdout + p.stderr
+    got = sorted(os.path.relpath(os.path.join(r, f), work).replace(os.sep, '/') for r, _d, fs in os.walk(work) for f in fs)
+    assert got == ['bank/mobilenetv3/clean.npz', 'ckpt/m.pt', 'env.json', 'out/J/done.json', 'run_log.txt', 'source_notebook.txt']
+    (tmp_path / 'b').mkdir()
+    p2, _ = _run('full', tmp_path / 'b', {'x/bank/a.npz': b'n', 'x/out/J/d.json': b'{}'})     # no ckpt/: not an attached output
+    assert p2.returncode != 0
+
+
 def test_cache_kind_merges_several_outputs_and_their_cache_meta(tmp_path):
     layout = {'a/cache/ext/x.csv': b'1', 'a/out/J1/d.json': b'{}', 'a/cache/ext/cache_meta.csv': b'cond_id,v\nc1,1\n',
               'b/cache/ext/y.csv': b'2', 'b/out/J2/d.json': b'{}', 'b/cache/ext/cache_meta.csv': b'cond_id,v\nc2,2\n'}

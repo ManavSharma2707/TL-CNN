@@ -1,0 +1,36 @@
+{
+  "notebook": "R05c",
+  "source": "r05c_fin2",
+  "files_copied": 19,
+  "files_left_out": 1,
+  "jobs": {
+    "R05c__bank__shuf__tb": "done",
+    "R05c__pretrain__shuf__ta__s42": "done",
+    "R05c__train__shuf__tb__pre__s0": "done",
+    "R05c__train__shuf__tb__pre__s1": "done",
+    "R05c__train__shuf__tb__pre__s123": "done",
+    "R05c__train__shuf__tb__pre__s2026": "done",
+    "R05c__train__shuf__tb__pre__s42": "done",
+    "R05c__train__shuf__tb__scr__s0": "done",
+    "R05c__train__shuf__tb__scr__s1": "done",
+    "R05c__train__shuf__tb__scr__s123": "done",
+    "R05c__train__shuf__tb__scr__s2026": "done",
+    "R05c__train__shuf__tb__scr__s42": "done",
+    "R05c__train__shuf__tb__tinA__s0": "done",
+    "R05c__train__shuf__tb__tinA__s1": "done",
+    "R05c__train__shuf__tb__tinA__s123": "done",
+    "R05c__train__shuf__tb__tinA__s2026": "done",
+    "R05c__train__shuf__tb__tinA__s42": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "6d10b66d8a86debd31b60e185a0754b68c5e2d4b4e4efdd0432fb8056b294f28"
+  ],
+  "merged": [
+    "merged/R05c_bank_index.csv",
+    "merged/R05c_bank_timing.csv",
+    "merged/R05c_metrics.csv",
+    "merged/R05c_models.csv",
+    "merged/R05c_trajectory.csv"
+  ]
+}

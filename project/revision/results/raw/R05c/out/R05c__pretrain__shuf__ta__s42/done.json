@@ -1,0 +1,33 @@
+{
+  "job_id": "R05c__pretrain__shuf__ta__s42",
+  "type": "pretrain",
+  "spec": {
+    "arch": "shufflenetv2",
+    "aug": "base",
+    "dataset": "ta",
+    "epochs": 30,
+    "img_size": 128,
+    "job_id": "R05c__pretrain__shuf__ta__s42",
+    "seed": 42,
+    "type": "pretrain"
+  },
+  "revcore_sha": "6d10b66d8a86debd31b60e185a0754b68c5e2d4b4e4efdd0432fb8056b294f28",
+  "started": "2026-10-21T10:07:19+00:00",
+  "finished": "2026-10-21T11:43:35+00:00",
+  "wall_s": 5775.32,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "trajectory.csv",
+    "models.csv",
+    "metrics.csv"
+  ],
+  "summary": {
+    "model_id": "ta__shuf__scr__s42__base",
+    "best_val_acc": 36.68,
+    "best_epoch": 29,
+    "test_clean_acc": null,
+    "epochs": 30,
+    "ckpt_sha256": "212b19971192562a38e43c163768eeadadabee233cda455d347b8495dd6289d2",
+    "num_classes": 100
+  }
+}

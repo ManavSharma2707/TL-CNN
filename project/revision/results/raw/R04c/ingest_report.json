@@ -1,0 +1,26 @@
+{
+  "notebook": "R04c",
+  "source": "r04c_fin2",
+  "files_copied": 9,
+  "files_left_out": 1,
+  "jobs": {
+    "R04c__bank__mnv3__fd": "done",
+    "R04c__train__mnv3__fd__pre__s123": "done",
+    "R04c__train__mnv3__fd__pre__s2026": "done",
+    "R04c__train__mnv3__fd__pre__s42": "done",
+    "R04c__train__mnv3__fd__scr__s123": "done",
+    "R04c__train__mnv3__fd__scr__s2026": "done",
+    "R04c__train__mnv3__fd__scr__s42": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "6d10b66d8a86debd31b60e185a0754b68c5e2d4b4e4efdd0432fb8056b294f28"
+  ],
+  "merged": [
+    "merged/R04c_bank_index.csv",
+    "merged/R04c_bank_timing.csv",
+    "merged/R04c_metrics.csv",
+    "merged/R04c_models.csv",
+    "merged/R04c_trajectory.csv"
+  ]
+}

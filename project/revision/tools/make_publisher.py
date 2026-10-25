@@ -10,6 +10,7 @@ usage: python tools/make_publisher.py <id> <kind> <out_dir>
   <kind>  `train`  copies ckpt/ and out/          (one or more attached outputs, merged)
           `cache`  copies cache/ and out/         (one or more attached outputs, merged)
           `bank`   copies bank/ and out/          (logit banks of a bank notebook, S03)
+          `full`   copies ckpt/, bank/ and out/   (a train + bank notebook, S04)
           `meta`   copies only the small result files (csv/json/jsonl/txt/log <= 5 MB) with their relative
                    paths, skipping embedded code -- a fast-to-fetch results bundle for ingestion
 Several attached outputs are merged; the same file in two outputs is an error unless the contents are
@@ -25,7 +26,8 @@ SCRIPT = r'''import filecmp, os, shutil, sys
 
 KIND = {kind!r}
 NOTEBOOK_ID = {nb_id!r}
-DATA_DIRS = {{'train': ['ckpt', 'out'], 'cache': ['cache', 'out'], 'bank': ['bank', 'out'], 'meta': ['out']}}[KIND]
+DATA_DIRS = {{'train': ['ckpt', 'out'], 'cache': ['cache', 'out'], 'bank': ['bank', 'out'], 'full': ['ckpt', 'bank', 'out'],
+             'meta': ['out']}}[KIND]
 KEEP_FILES = ['env.json', 'manifest.jsonl']          # run_log*.txt are added below
 SMALL_EXT = ('.csv', '.json', '.jsonl', '.txt', '.log')
 MAX_SMALL = 5_000_000
@@ -111,7 +113,7 @@ print('PUBLISHER-OK')
 
 
 def build(nb_id, kind, out_dir):
-    assert kind in ('train', 'cache', 'bank', 'meta')
+    assert kind in ('train', 'cache', 'bank', 'full', 'meta')
     os.makedirs(out_dir, exist_ok=True)
     md = (f'# publisher for {nb_id} ({kind})\n\nCopies only the data of the attached output(s) into this notebook\'s '
           f'working folder (no zip files, no `summary/`). CPU, internet off.\n')

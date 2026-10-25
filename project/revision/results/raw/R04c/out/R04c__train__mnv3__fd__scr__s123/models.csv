@@ -1,0 +1,2 @@
+job_id,model_id,revcore_sha,seed,n_images,dataset,arch,regime,variant,source,ckpt_relpath,ckpt_sha256,num_classes,img_size,epochs,steps,aug,intervention_json,start_ckpt,best_val_acc,best_epoch,test_clean_acc,train_wall_s
+R04c__train__mnv3__fd__scr__s123,fd__mnv3__scr__s123__base,6d10b66d8a86debd31b60e185a0754b68c5e2d4b4e4efdd0432fb8056b294f28,123,22500,fd,mobilenetv3,scr,base,trained,ckpt/fd__mnv3__scr__s123__base.pt,5e7890616cb52c4666c08bfd767e5821faf3f6f4aa563519f3ea70558a2b9087,90,224,12,1680,base,{},,34.02222222222222,12,36.044444444444444,3437.7

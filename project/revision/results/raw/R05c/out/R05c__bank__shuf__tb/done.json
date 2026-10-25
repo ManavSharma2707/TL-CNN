@@ -1,0 +1,48 @@
+{
+  "job_id": "R05c__bank__shuf__tb",
+  "type": "bank",
+  "spec": {
+    "arch": "shufflenetv2",
+    "job_id": "R05c__bank__shuf__tb",
+    "models": [
+      "tb__shuf__tinA__s42__base",
+      "tb__shuf__scr__s42__base",
+      "tb__shuf__pre__s42__base",
+      "tb__shuf__tinA__s123__base",
+      "tb__shuf__scr__s123__base",
+      "tb__shuf__pre__s123__base",
+      "tb__shuf__tinA__s2026__base",
+      "tb__shuf__scr__s2026__base",
+      "tb__shuf__pre__s2026__base",
+      "tb__shuf__tinA__s0__base",
+      "tb__shuf__scr__s0__base",
+      "tb__shuf__pre__s0__base",
+      "tb__shuf__tinA__s1__base",
+      "tb__shuf__scr__s1__base",
+      "tb__shuf__pre__s1__base"
+    ],
+    "notes": "X6b: A-pretrained vs scratch vs ImageNet on the B classes",
+    "profile": "xfer_tb",
+    "type": "bank"
+  },
+  "revcore_sha": "6d10b66d8a86debd31b60e185a0754b68c5e2d4b4e4efdd0432fb8056b294f28",
+  "started": "2026-10-25T09:08:05+00:00",
+  "finished": "2026-10-25T11:06:08+00:00",
+  "wall_s": 7082.78,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "bank_index.csv",
+    "metrics.csv",
+    "bank_timing.csv"
+  ],
+  "summary": {
+    "arch": "shufflenetv2",
+    "profile": "xfer_tb",
+    "models": 15,
+    "conditions": 146,
+    "computed": 146,
+    "skipped_complete": 0,
+    "compute_seconds": 5543.0199999999995,
+    "mcdrop_passes": 0
+  }
+}
