@@ -56,7 +56,7 @@ def restore_rng_state(rng_state):
 
 def best_state_of(ckpt):
     """The best-validation weights stored in a v1 / revcore checkpoint."""
-    return ckpt.get('best_model', ckpt['model'])
+    return ckpt['best_model'] if 'best_model' in ckpt else ckpt['model']      # lazy: slim checkpoints have no 'model'
 
 
 def file_sha256(path, chunk=1 << 20):

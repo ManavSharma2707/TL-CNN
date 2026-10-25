@@ -351,5 +351,11 @@ def _register_bank_handlers():
     HANDLERS.update(bankjobs.HANDLERS)
 
 
+def _register_layerwise_handlers():
+    from . import layerwise
+    HANDLERS.update(layerwise.HANDLERS)
+
+
 _register_train_handlers()
 _register_bank_handlers()
+_register_layerwise_handlers()

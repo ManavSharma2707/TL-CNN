@@ -137,7 +137,37 @@ def _produced_models(jobs):
         if j['type'] in ('train', 'pretrain'):
             out.add(mk_model_id(j['dataset'], j['arch'], regime_code(j.get('regime', 'scr')), j['seed'],
                                 j.get('variant', 'base')))
+        elif j['type'] == 'import_ckpt':
+            out.update(mk_model_id('c10', j['arch'], r, j['seed'], 'base') for r in ('pre', 'scr'))
+        elif j['type'] == 'stitch':
+            from .jobs import stitch_model_id
+            out.add(stitch_model_id(j['arch'], j['front'], j['back'], j['cut']))
+        elif j['type'] == 'cka_ft':
+            out.add(mk_model_id('c10', j['arch'], 'pre', j['seed'], 'jpegft'))
     return out
+
+
+LAYERWISE_TYPES = ('stitch', 'probe_layers', 'cka_ft')
+
+
+def _layerwise_inputs(jobs):
+    """(model ids whose checkpoints the S05 job types read, architectures needing the raw ImageNet weights)."""
+    from .jobs import model_id as mk_model_id
+    need, raw = set(), set()
+    for j in jobs:
+        t = j['type']
+        if t == 'train' and j.get('start_ckpt'):
+            need.add(j['start_ckpt'])
+            need.add((j.get('intervention') or {}).get('transplant_from', {}).get('model', ''))
+        elif t == 'stitch':
+            need.add(j['back'])
+            (raw.add(j['arch']) if j['front'] == 'imagenet' else need.add(j['front']))
+        elif t == 'probe_layers':
+            for m in j['models']:
+                (raw.add(j['arch']) if m == 'imagenet' else need.add(m))
+        elif t == 'cka_ft':
+            need.add(mk_model_id('c10', j['arch'], 'pre', j['seed'], 'base'))
+    return sorted(need - {''} - _produced_models(jobs)), sorted(raw)
 
 
 def _ext_has(files):
@@ -252,7 +282,7 @@ def requirements_for_jobs(jobs):
     reqs = []
     types = {j['type'] for j in jobs}
     c10_train = any(j['type'] == 'train' and j['dataset'] == 'c10' for j in jobs)
-    if types & {'gate_eval', 'gate_train', 'timing', 'import_ckpt'} or c10_train:
+    if types & {'gate_eval', 'gate_train', 'timing', 'import_ckpt', *LAYERWISE_TYPES} or c10_train:
         reqs.append(('cifar10 (folder name contains cifar-10 / cifar10, holds cifar-10-batches-py)',
                      _cifar10, 'public CIFAR-10 dataset'))
     xr = _xfer_requirements(jobs)
@@ -263,12 +293,17 @@ def requirements_for_jobs(jobs):
     if init_src:
         reqs.append((f'pre-training checkpoints ({len(init_src)}) <model_id>.pt', _models(init_src),
                      'the pre-training notebook output (R05a), published as a dataset'))
+    lw_ids, lw_raw = _layerwise_inputs(jobs)
+    if lw_ids:
+        reqs.append((f'checkpoints of the starting / donor models ({len(lw_ids)}) <model_id>.pt', _models(lw_ids),
+                     'the X1 training outputs (R02a/b/c; the phase0 seeds are imported there), published as datasets'))
     if 'bank' in types:
         bank_reqs = _bank_requirements(jobs)
         have = {r[0] for r in reqs}
         reqs += [r for r in bank_reqs if r[0] not in have]
     reqs += _cache_requirements(jobs)
-    pre_archs = sorted({j['arch'] for j in jobs if j['type'] == 'train' and j['regime'] == 'pre'})
+    pre_archs = sorted({j['arch'] for j in jobs if j['type'] == 'train' and j['regime'] == 'pre' and not j.get('start_ckpt')}
+                       | set(lw_raw))
     if pre_archs:
         reqs.append(('tlcnn-weights (holds imagenet__<arch>.pt)', _weights(pre_archs),
                      'R00 output (weights/), published as a dataset'))

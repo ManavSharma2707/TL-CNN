@@ -57,13 +57,23 @@ def _run_epoch_eval(model, loader, criterion, device):
 
 
 def train_model(model, train_loader, val_loader, run_name, epochs=EPOCHS, resume=True,
-                device=None, ckpt_dir=None, epoch_callback=None, stop_check=None):
+                device=None, ckpt_dir=None, epoch_callback=None, stop_check=None, lr_groups=None):
     device = device or get_device()
     model = model.to(device)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=PEAK_LR, weight_decay=WEIGHT_DECAY)
+    if lr_groups is None:
+        # only trainable parameters: identical to model.parameters() when nothing is frozen (v1 behaviour)
+        optimizer = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=PEAK_LR,
+                                      weight_decay=WEIGHT_DECAY)
+        max_lr = PEAK_LR
+    else:
+        # X8 interventions: [(params, lr multiplier)]; each group follows the one-cycle schedule scaled by its multiplier
+        groups = [(ps, m) for ps, m in lr_groups if any(p.requires_grad for p in ps)]
+        optimizer = torch.optim.AdamW([{'params': [p for p in ps if p.requires_grad], 'lr': PEAK_LR * m} for ps, m in groups],
+                                      lr=PEAK_LR, weight_decay=WEIGHT_DECAY)
+        max_lr = [PEAK_LR * m for _ps, m in groups]
     steps_per_epoch = len(train_loader)
     scheduler = torch.optim.lr_scheduler.OneCycleLR(
-        optimizer, max_lr=PEAK_LR, epochs=epochs, steps_per_epoch=steps_per_epoch, pct_start=WARMUP_FRAC)
+        optimizer, max_lr=max_lr, epochs=epochs, steps_per_epoch=steps_per_epoch, pct_start=WARMUP_FRAC)
     criterion = nn.CrossEntropyLoss()
     scaler = torch.amp.GradScaler(device.type, enabled=(device.type == 'cuda'))
 

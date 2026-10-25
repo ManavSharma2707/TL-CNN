@@ -14,6 +14,7 @@ import datetime
 import json
 import os
 import shutil
+import re
 import subprocess
 import sys
 import time
@@ -25,10 +26,11 @@ import torch
 from . import config, env, jobs as jobs_mod
 from .evaluate import get_device
 from .jobtypes import HANDLERS
+from .preflight import _produced_models
 from .train import TimeBudgetExceeded
 
 
-RESUMABLE_TYPES = {'train', 'gate_train'}      # jobs that keep a per-epoch checkpoint to resume from
+RESUMABLE_TYPES = {'train', 'gate_train', 'stitch', 'cka_ft'}      # jobs that keep a per-epoch checkpoint to resume from
 
 
 class JobsFailed(RuntimeError):
@@ -82,9 +84,20 @@ def scan_inputs_done(base=None, max_depth=6):
     return done
 
 
-def import_resume_state(log, base=None, max_depth=6):
+def _own_checkpoint(name, own):
+    """True when checkpoint file `name` belongs to a model that one of this notebook's jobs produces (`own`: model ids):
+    the final file, its per-epoch resume file (`__run`) or an epoch snapshot (`__ep<N>`); gate_train files by prefix."""
+    stem = re.sub(r'(__run|__best)$', '', name[:-3])
+    stem = re.sub(r'__ep\d+$', '', stem)
+    return stem in own or name.startswith('gate__')
+
+
+def import_resume_state(log, base=None, max_depth=6, own=None):
     """Copy partial per-epoch checkpoints (`ckpt/*.pt`) from an attached earlier output so an
-    interrupted job resumes mid-training."""
+    interrupted job resumes mid-training. With `own` (the model ids this notebook's jobs produce) only the files of those
+    models are copied: the checkpoints of OTHER notebooks that are attached as inputs (X8 starts from the X1 models) stay
+    where they are, so the output holds no second copy of them (two datasets holding the same file name make
+    `find_checkpoint` ambiguous for every later consumer)."""
     base = base or config.input_root()
     if not os.path.isdir(base):
         return 0
@@ -99,7 +112,7 @@ def import_resume_state(log, base=None, max_depth=6):
         if os.path.basename(root) == 'ckpt':
             for f in files:
                 dst = os.path.join(dst_dir, f)
-                if f.endswith('.pt') and not os.path.exists(dst):
+                if f.endswith('.pt') and not os.path.exists(dst) and (own is None or _own_checkpoint(f, own)):
                     shutil.copyfile(os.path.join(root, f), dst)
                     n += 1
             dirs[:] = []
@@ -240,7 +253,7 @@ def run(manifest_path, shard=None, gpus=1, time_budget_h=None):
     log(f'revcore_sha={env.revcore_sha()} jobs={len(selected)}/{len(all_jobs)} shard={shard} '
         f'gpus={gpus} budget={time_budget_h} h smoke={config.SMOKE}')
     if any(j['type'] in RESUMABLE_TYPES for j in selected):
-        import_resume_state(log)       # bank / cache notebooks have no mid-job state and must not copy the inputs' checkpoints
+        import_resume_state(log, own=_produced_models(selected))       # bank / cache notebooks have no mid-job state and must not copy the inputs' checkpoints
     if gpus == 1:
         result = _run_jobs(selected, log, time_budget_h)
     elif gpus == 2:

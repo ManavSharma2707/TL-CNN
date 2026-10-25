@@ -20,11 +20,17 @@ SCHEMA = {
     'build_cache': ({'cache'}, {'subset'}),
     # S02: base-recipe CIFAR-10 training; later sessions widen the allowed values (see validate_job)
     'train': ({'dataset', 'arch', 'regime', 'seed', 'epochs', 'img_size', 'aug', 'eval_profile'},
-              {'variant', 'log_traj', 'snapshots'}),
+              {'variant', 'log_traj', 'snapshots', 'intervention', 'start_ckpt'}),
     # S04: training from random init on the Tiny-ImageNet A classes (the pre-training of X6b); saves the whole model
     'pretrain': ({'dataset', 'arch', 'seed', 'epochs', 'img_size', 'aug'}, {'variant'}),
     # S02: copy a v1 phase0 checkpoint pair (pre + scr) of one arch/seed into the revision registry
     'import_ckpt': ({'arch', 'seed'}, set()),
+    # S05 (X8): a 1x1-conv + BN stitch layer between the frozen front of one model and the frozen back of another
+    'stitch': ({'arch', 'cut', 'front', 'back', 'epochs'}, set()),
+    # S05 (X8d): per-layer representation probes of several models of one architecture
+    'probe_layers': ({'arch', 'models', 'n_images', 'what'}, set()),
+    # S05 (X8f): JPEG fine-tuning of a CIFAR-fine-tuned pretrained model, then per-layer CKA against the original
+    'cka_ft': ({'arch', 'seed'}, {'epochs'}),
     # S03: K models of one architecture through a condition profile (logit bank); `amp` defaults to fp32
     'bank': ({'arch', 'models', 'profile'}, {'mcdrop_passes', 'amp'}),
 }
@@ -57,6 +63,8 @@ def validate_job(job):
         _validate_train(job)
     if t == 'bank':
         _validate_bank(job)
+    if t in ('stitch', 'probe_layers', 'cka_ft'):
+        _validate_layerwise(job)
     if t == 'import_ckpt':
         if job['arch'] not in ARCH_NAMES or job['seed'] not in (42, 123, 2026):
             raise JobSpecError(f"job {job.get('job_id')!r}: import_ckpt needs a long arch name and a "
@@ -94,7 +102,10 @@ def _validate_train(job):
     if not isinstance(job['epochs'], int) or job['epochs'] < 1:
         bad('epochs must be a positive integer')
     variant = job.get('variant', 'base')
-    if (job['epochs'] != TRAIN_EPOCHS[ds]) == (variant == 'base'):
+    iv = job.get('intervention')
+    if iv is not None or job.get('start_ckpt'):
+        _validate_intervention(job, bad)
+    elif (job['epochs'] != TRAIN_EPOCHS[ds]) == (variant == 'base'):
         bad(f"epochs={job['epochs']} needs a named variant (e.g. 'long60'); 'base' means exactly {TRAIN_EPOCHS[ds]} epochs for {ds}")
     snaps = job.get('snapshots', [])
     if snaps and (variant != 'base' or ds != 'c10'):
@@ -104,6 +115,94 @@ def _validate_train(job):
     if job.get('log_traj') and ds != 'c10':
         bad('log_traj (clean / JPEG-q5 trajectory) is defined for c10 only')
 
+
+INTERVENTION_KEYS = ('reinit_first', 'reinit_last', 'reinit_only', 'freeze_first', 'lr_mult', 'shrink_perturb',
+                     'transplant_from')
+
+
+def intervention_variant(iv):
+    """Model-id variant of an X8 intervention (ARCHITECTURE section 3): reinitF{k}, reinitL{k}, reinitO{i}, freezeF{k},
+    lrx{m}, shrink, transplant. Exactly one key per intervention."""
+    keys = [k for k in iv if k in INTERVENTION_KEYS]
+    if len(keys) != 1 or set(iv) != set(keys):
+        raise JobSpecError(f'an intervention has exactly one of {INTERVENTION_KEYS}, got {sorted(iv)}')
+    k = keys[0]
+    v = iv[k]
+    if k == 'reinit_first':
+        return f'reinitF{int(v)}'
+    if k == 'reinit_last':
+        return f'reinitL{int(v)}'
+    if k == 'reinit_only':
+        return f'reinitO{int(v)}'
+    if k == 'freeze_first':
+        return f'freezeF{int(v)}'
+    if k == 'lr_mult':
+        return f"lrx{int(v['mult']) if float(v['mult']).is_integer() else v['mult']}"
+    return 'shrink' if k == 'shrink_perturb' else 'transplant'
+
+
+def _validate_intervention(job, bad):
+    """X8 runs: base recipe on CIFAR-10, started from a saved CIFAR-fine-tuned pretrained model, one named intervention."""
+    iv = job.get('intervention')
+    if job['type'] != 'train' or job['dataset'] != 'c10':
+        bad('interventions are defined for c10 train jobs only')
+    if not isinstance(iv, dict) or not job.get('start_ckpt'):
+        bad('an intervention run needs both `intervention` (dict) and `start_ckpt` (model id)')
+    if job['regime'] != 'pre' or job['epochs'] != TRAIN_EPOCHS['c10']:
+        bad("intervention runs start from a pretrained model: regime 'pre' and the base 12 epochs")
+    from .config import ARCH_SHORT
+    sp = job['start_ckpt'].split('__')
+    if len(sp) != 5 or sp[0] != 'c10' or sp[1] != ARCH_SHORT[job['arch']] or sp[2] != 'pre' or sp[3] != f's{job["seed"]}':
+        bad(f"start_ckpt {job['start_ckpt']!r} must be the c10 pretrained model of the same arch and seed")
+    try:
+        want = intervention_variant(iv)
+    except JobSpecError as e:
+        bad(str(e))
+    if job.get('variant') != want:
+        bad(f"variant must be {want!r} for intervention {iv}")
+    if 'transplant_from' in iv:
+        d = str(iv['transplant_from'].get('model', '')).split('__')
+        if len(d) != 5 or d[0] != 'c10' or d[1] != ARCH_SHORT[job['arch']] or d[2] != 'scr' or d[3] != f's{job["seed"]}':
+            bad("transplant_from needs {'first': k, 'model': <c10 scratch model of the same arch and seed>}")
+
+
+def _validate_layerwise(job):
+    jid, t = job.get('job_id'), job['type']
+
+    def bad(msg):
+        raise JobSpecError(f'job {jid!r} ({t}): {msg}')
+    from .config import ARCH_SHORT
+    if job['arch'] not in ARCH_NAMES:
+        bad(f"arch {job['arch']!r} must be one of {sorted(ARCH_NAMES)}")
+
+    def c10_model(m, regimes):
+        p = m.split('__') if isinstance(m, str) else []
+        return len(p) == 5 and p[0] == 'c10' and p[1] == ARCH_SHORT[job['arch']] and p[2] in regimes
+    if t == 'stitch':
+        if job['front'] != 'imagenet' and not c10_model(job['front'], ('pre', 'scr')):
+            bad("front must be 'imagenet' (raw backbone) or a c10 pre / scr model id of this arch")
+        if not c10_model(job['back'], ('pre', 'scr')):
+            bad('back must be a c10 pre / scr model id of this arch')
+        if not isinstance(job['cut'], int) or not 1 <= job['cut'] <= STAGE_COUNT[job['arch']] - 1:
+            bad(f"cut must be an integer in 1..{STAGE_COUNT[job['arch']] - 1}")
+        if job['epochs'] != 2:
+            bad('the stitch layer trains for 2 epochs (X8c)')
+    elif t == 'probe_layers':
+        if job['what'] not in PROBE_KINDS:
+            bad(f'what must be one of {sorted(PROBE_KINDS)}')
+        if not job['models'] or not all(m == 'imagenet' or c10_model(m, ('pre', 'scr')) for m in job['models']):
+            bad("models must be 'imagenet' or c10 pre / scr model ids of this arch")
+        if not isinstance(job['n_images'], int) or job['n_images'] < 10:
+            bad('n_images must be an integer >= 10')
+    else:
+        if job['seed'] not in (42, 123, 2026, 0, 1, 2, 3, 4, 5, 6):
+            bad('seed must be a core seed')
+        if job.get('epochs', 12) != 12:
+            bad('cka_ft fine-tunes for the full 12 epochs (X8f)')
+
+
+STAGE_COUNT = {'mobilenetv3': 13, 'shufflenetv2': 5, 'mobilevit': 7}       # = len(models.stages) (tested)
+PROBE_KINDS = {'rdelta', 'cka_jpeg', 'gratings', 'band'}
 
 BANK_PROFILES = {'core', 'extended', 'mcdrop', 'aug', 'ladder', 'stitch', 'dataeff', 'xfer_gt', 'xfer_fd', 'xfer_tb', 'xfer_ti'}
 DATASET_CODES = ('c10', 'gt', 'fd', 'ta', 'tb', 'ti')
@@ -125,7 +224,7 @@ def _validate_bank(job):
     for m in models:
         parts = m.split('__') if isinstance(m, str) else []
         if (len(parts) != 5 or parts[0] not in DATASET_CODES or parts[1] != ARCH_SHORT[job['arch']]
-                or parts[2] not in ('pre', 'scr', 'tinA') or not (parts[3].startswith('s') and parts[3][1:].isdigit())):
+                or parts[2] not in ('pre', 'scr', 'tinA', 'stch') or not (parts[3].startswith('s') and parts[3][1:].isdigit())):
             bad(f'model id {m!r} is not a {job["arch"]} model id (ds__arch__regime__s<seed>__variant)')
     ds = {m.split('__')[0] for m in models}
     if len(ds) != 1:
@@ -174,3 +273,16 @@ def model_id(ds, arch, regime, seed, variant='base'):
 
 def phase0_ckpt_name(arch, regime, seed):
     return f'base_{arch}_{regime}_{seed}.pt'
+
+
+def stitch_model_id(arch, front, back, cut):
+    """Model id of a stitched network (X8c): c10__<arch>__stch__s<back seed>__F<front>B<back>c<cut>, where a donor is written
+    <regime><seed> (pre42, scr123) and the raw ImageNet backbone is `raw`."""
+    from .config import ARCH_SHORT
+
+    def tag(m):
+        if m == 'imagenet':
+            return 'raw'
+        p = m.split('__')
+        return f'{p[2]}{p[3][1:]}'
+    return f"c10__{ARCH_SHORT[arch]}__stch__{back.split('__')[3]}__F{tag(front)}B{tag(back)}c{cut}"

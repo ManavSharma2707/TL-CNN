@@ -12,6 +12,7 @@ Outputs of a train job (all rows carry job_id, model_id, revcore_sha, seed, n_im
   <ckpt dir>/<ds>__<arch>__<regime>__s<seed>__ep<e>.pt   fp16 state dict of the epoch-e weights
 The per-epoch resume checkpoint (<model_id>__run.pt) is deleted once the job is complete.
 """
+import json
 import os
 import time
 
@@ -24,7 +25,7 @@ from .corruptions import jpeg
 from .data import cifar10_loaders
 from .evaluate import evaluate_clean
 from .jobs import model_id, phase0_ckpt_name
-from .models import build_model
+from .models import build_model, intervene
 from .seeding import seed_everything
 from .train import train_model
 from .transforms import normalize_batch
@@ -88,6 +89,20 @@ def accuracy_on_uint8(model, images_u8, labels, device, batch=256):
 
 
 # ------------------------------------------------------------------------------ train
+def load_saved_model(arch, model_id_, ckpt_dir, num_classes=10):
+    """Best-validation weights of a saved c10 model (this run's ckpt dir or exactly one attached input)."""
+    from .evalbank import find_checkpoint
+    path = find_checkpoint(model_id_, ckpt_dir)
+    if path is None:
+        if config.SMOKE:
+            print(f'[SMOKE] checkpoint of {model_id_} replaced by a random initialisation (never valid for real runs)', flush=True)
+            return build_model(arch, pretrained=False, num_classes=num_classes)
+        raise config.InputNotFound(f'checkpoint {model_id_}.pt not found in {ckpt_dir} or under the inputs')
+    model = build_model(arch, pretrained=False, num_classes=num_classes)
+    model.load_state_dict(best_state_of(load_checkpoint(path, map_location='cpu')))
+    return model
+
+
 def _fp16_state(model):
     return {k: (v.detach().cpu().half() if torch.is_floating_point(v) else v.detach().cpu())
             for k, v in model.state_dict().items()}
@@ -108,7 +123,17 @@ def train(spec, ctx):
     seed_everything(seed)
     data, train_loader, val_loader, test_loader, raw_loader = cifar10_loaders(seed, num_workers=nw)
     n_test = len(data['test'])
-    model = build_model(arch, pretrained=(regime == 'pre'))
+    iv = spec.get('intervention')
+    lr_groups = None
+    if spec.get('start_ckpt'):
+        # X8: start from a saved CIFAR-fine-tuned model (best-validation weights), then apply the named intervention (D-007)
+        model = load_saved_model(arch, spec['start_ckpt'], ctx.ckpt_dir)
+        donor = None
+        if iv and 'transplant_from' in iv:
+            donor = load_saved_model(arch, iv['transplant_from']['model'], ctx.ckpt_dir)
+        model, lr_groups = intervene(model, arch, iv, seed, transplant_model=donor)
+    else:
+        model = build_model(arch, pretrained=(regime == 'pre'))
     spe = len(train_loader)
     log_traj = spec.get('log_traj', True)
     snap_id = lambda e: model_id(spec['dataset'], arch, regime, seed, f'ep{e}')  # noqa: E731
@@ -134,7 +159,7 @@ def train(spec, ctx):
     t0 = time.time()
     model, best_val, hist = train_model(model, train_loader, val_loader, run_name, epochs=epochs, resume=True,
                                         device=device, ckpt_dir=ctx.ckpt_dir, epoch_callback=on_epoch,
-                                        stop_check=ctx.should_stop)
+                                        stop_check=ctx.should_stop, lr_groups=lr_groups)
     train_wall = time.time() - t0
 
     clean = evaluate_clean(model, test_loader, device)
@@ -165,7 +190,8 @@ def train(spec, ctx):
 
     base_models = {'dataset': spec['dataset'], 'arch': arch, 'regime': regime, 'seed': seed,
                    'num_classes': 10, 'img_size': spec['img_size'], 'epochs': epochs, 'steps': epochs * spe,
-                   'aug': spec['aug'], 'intervention_json': '{}', 'start_ckpt': ''}
+                   'aug': spec['aug'], 'intervention_json': json.dumps(iv or {}, sort_keys=True),
+                   'start_ckpt': spec.get('start_ckpt', '')}
     mrows = [{**ident(), **base_models, 'variant': variant, 'source': 'trained',
               'ckpt_relpath': os.path.join('ckpt', os.path.basename(final)).replace(os.sep, '/'),
               'ckpt_sha256': sha, 'best_val_acc': best_val * 100, 'best_epoch': hist['best_epoch'] + 1,

@@ -204,3 +204,206 @@ def head_module(model, arch):
     if arch == 'mobilevit':
         return model.head
     raise KeyError(f"Unknown arch '{arch}'")
+
+
+# ============================================================================ S05: layer-wise interventions (X8)
+import copy  # noqa: E402
+import types  # noqa: E402
+
+from .seeding import deterministic_rng  # noqa: E402
+
+
+def _fresh_model(arch, num_classes, seed, tag='reinit'):
+    """A pretrained=False model of `arch` built under a torch seed derived from deterministic_rng(tag, seed) (D-007).
+    The global torch RNG is restored afterwards, so an intervention never shifts the training RNG stream."""
+    with torch.random.fork_rng(devices=[]):
+        torch.manual_seed(int(deterministic_rng(tag, seed).integers(2 ** 31)))
+        return build_model(arch, pretrained=False, num_classes=num_classes)
+
+
+def _num_classes_of(model, arch):
+    head = head_module(model, arch)
+    for m in reversed(list(head.modules())):
+        if isinstance(m, nn.Linear):
+            return m.out_features
+    raise RuntimeError('no Linear layer in the head')
+
+
+def _check_idx(model, arch, idx):
+    n = len(stages(model, arch))
+    idx = sorted(set(int(i) for i in idx))
+    if any(i < 0 or i >= n for i in idx):
+        raise IndexError(f'{arch}: stage indices {idx} outside 0..{n - 1}')
+    return idx
+
+
+def first_k(model, arch, k):
+    return list(range(min(k, len(stages(model, arch)))))
+
+
+def last_k(model, arch, k):
+    n = len(stages(model, arch))
+    return list(range(n - k, n))
+
+
+def reinit_stages(model, arch, idx, seed):
+    """D-007: copy the weights AND buffers of the stages `idx` from a freshly constructed pretrained=False model built under
+    deterministic_rng('reinit', seed), i.e. exactly the scratch initialisation distribution. Every other parameter and buffer
+    (other stages, head) is left untouched. Returns the model."""
+    idx = _check_idx(model, arch, idx)
+    fresh = stages(_fresh_model(arch, _num_classes_of(model, arch), seed), arch)
+    mine = stages(model, arch)
+    for i in idx:
+        mine[i].load_state_dict(fresh[i].state_dict())
+    return model
+
+
+def reinit_only(model, arch, i, seed):
+    """Re-initialise ONLY stage i (X8b)."""
+    return reinit_stages(model, arch, [i], seed)
+
+
+def _stay_eval(self, mode=True):
+    """`train()` replacement of a frozen stage: the stage and everything below it stays in eval mode, so its BatchNorm
+    running statistics do not move while the rest of the network trains."""
+    for m in self.modules():
+        m.training = False
+    return self
+
+
+def freeze_stages(model, arch, idx):
+    """Freeze the stages `idx`: requires_grad False on every parameter AND BatchNorm in eval mode (running statistics are
+    buffers that would otherwise still update in train mode). The eval pinning is an instance-level `train` on the stage
+    module, which the parent's train(True) calls cannot override. Returns the model."""
+    idx = _check_idx(model, arch, idx)
+    mine = stages(model, arch)
+    for i in idx:
+        for p in mine[i].parameters():
+            p.requires_grad_(False)
+        mine[i].train = types.MethodType(_stay_eval, mine[i])
+        mine[i].train(False)
+    return model
+
+
+def param_groups_lr_mult(model, arch, idx, mult):
+    """[(params, multiplier)] with `mult` for the stages `idx` and 1.0 for everything else (head included), covering every
+    parameter once. The training loop scales the schedule's peak LR per group."""
+    idx = _check_idx(model, arch, idx)
+    sel = [p for i in idx for p in stages(model, arch)[i].parameters()]
+    ids = {id(p) for p in sel}
+    rest = [p for p in model.parameters() if id(p) not in ids]
+    return [(sel, float(mult)), (rest, 1.0)]
+
+
+def shrink_perturb(model, arch, idx, seed, lam=0.5, sigma=0.01):
+    """Ash & Adams 2020 on the stages `idx`: theta <- lam * theta + sigma * theta_fresh for every floating-point PARAMETER
+    (theta_fresh from the D-007 fresh model, tag 'shrink'). BatchNorm running statistics are buffers, not parameters, and
+    stay as they are; the fine-tuning re-estimates them. Returns the model."""
+    idx = _check_idx(model, arch, idx)
+    fresh = stages(_fresh_model(arch, _num_classes_of(model, arch), seed, tag='shrink'), arch)
+    mine = stages(model, arch)
+    with torch.no_grad():
+        for i in idx:
+            for p, q in zip(mine[i].parameters(), fresh[i].parameters()):
+                p.mul_(lam).add_(q, alpha=sigma)
+    return model
+
+
+def transplant_stages(src, dst, arch, idx):
+    """Copy the stages `idx` (parameters and buffers) from the model `src` into `dst`. Returns dst."""
+    idx = _check_idx(dst, arch, idx)
+    s, d = stages(src, arch), stages(dst, arch)
+    for i in idx:
+        d[i].load_state_dict(s[i].state_dict())
+    return dst
+
+
+def raw_imagenet_backbone(arch):
+    """ImageNet-pretrained model that was NOT fine-tuned on CIFAR (1000-class head, never used by stitching / probes)."""
+    return build_model(arch, pretrained=True, num_classes=1000)
+
+
+def intervene(model, arch, iv, seed, transplant_model=None):
+    """Apply the `intervention` dict of a train spec. Keys: reinit_first k, reinit_last k, reinit_only i, shrink_perturb
+    {first: k}, transplant_from {first: k} (the donor model is `transplant_model`), freeze_first k, lr_mult {first: k, mult: m}.
+    Returns (model, lr_groups or None)."""
+    if 'reinit_first' in iv:
+        reinit_stages(model, arch, first_k(model, arch, iv['reinit_first']), seed)
+    if 'reinit_last' in iv:
+        reinit_stages(model, arch, last_k(model, arch, iv['reinit_last']), seed)
+    if 'reinit_only' in iv:
+        reinit_only(model, arch, iv['reinit_only'], seed)
+    if 'shrink_perturb' in iv:
+        shrink_perturb(model, arch, first_k(model, arch, iv['shrink_perturb']['first']), seed)
+    if 'transplant_from' in iv:
+        if transplant_model is None:
+            raise ValueError("intervention 'transplant_from' needs the donor model")
+        transplant_stages(transplant_model, model, arch, first_k(model, arch, iv['transplant_from']['first']))
+    if 'freeze_first' in iv:
+        freeze_stages(model, arch, first_k(model, arch, iv['freeze_first']))
+    groups = None
+    if 'lr_mult' in iv:
+        groups = param_groups_lr_mult(model, arch, first_k(model, arch, iv['lr_mult']['first']), iv['lr_mult']['mult'])
+    return model, groups
+
+
+# ---- forward through a stage range (Stitched, probes). The input is the NORMALISED image, as for the whole model.
+def forward_units(model, arch, x, start=0, stop=None):
+    """Run stages[start:stop] on `x` (stop=None -> all stages; the head is not included). shuf's parameter-free maxpool runs
+    after unit 0."""
+    units = stages(model, arch)
+    stop = len(units) if stop is None else stop
+    for i in range(start, stop):
+        x = units[i](x)
+        if arch == 'shufflenetv2' and i == 0:
+            x = model.maxpool(x)
+    return x
+
+
+def forward_head(model, arch, h):
+    if arch == 'mobilenetv3':
+        return model.classifier(torch.flatten(model.avgpool(h), 1))
+    if arch == 'shufflenetv2':
+        return model.fc(h.mean([2, 3]))
+    return model.forward_head(h)
+
+
+class Stitched(nn.Module):
+    """front stages[:cut] of `front_model` -> trainable 1x1 conv + BN -> stages[cut:] + head of `back_model` (Bansal et al.
+    2021, X8c). Donors are deep-copied. Only the stitch layer trains; front and back are frozen AND pinned to eval mode
+    (train() leaves them in eval). The stitch layer starts from the default init. Input: normalised images.
+    `front_model` may be a 1000-class raw ImageNet backbone (its head is never used); `front_nc` records its class count so
+    that `Stitched.shell` can rebuild the module for loading a saved state."""
+
+    def __init__(self, front_model, back_model, arch, cut, img_size=128):
+        super().__init__()
+        self.arch, self.cut = arch, cut
+        self.front_nc = _num_classes_of(front_model, arch)
+        self.front, self.back = copy.deepcopy(front_model), copy.deepcopy(back_model)
+        for p in list(self.front.parameters()) + list(self.back.parameters()):
+            p.requires_grad_(False)
+        with torch.no_grad():
+            x = torch.zeros(1, 3, img_size, img_size)
+            self.front.eval()
+            self.back.eval()
+            c_in = forward_units(self.front, arch, x, 0, cut).shape[1]
+            c_out = forward_units(self.back, arch, x, 0, cut).shape[1]
+        self.stitch = nn.Sequential(nn.Conv2d(c_in, c_out, 1, bias=False), nn.BatchNorm2d(c_out))
+
+    @classmethod
+    def shell(cls, arch, cut, front_nc=10, img_size=128):
+        """Randomly initialised Stitched of the right shapes, to `load_state_dict` a saved one into."""
+        return cls(build_model(arch, pretrained=False, num_classes=front_nc), build_model(arch, pretrained=False),
+                   arch, cut, img_size)
+
+    def train(self, mode=True):
+        super().train(mode)
+        self.front.eval()
+        self.back.eval()
+        return self
+
+    def forward(self, x):
+        h = forward_units(self.front, self.arch, x, 0, self.cut)
+        h = self.stitch(h)
+        h = forward_units(self.back, self.arch, h, self.cut, None)
+        return forward_head(self.back, self.arch, h)

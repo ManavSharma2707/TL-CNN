@@ -32,7 +32,7 @@ from torch.utils.data import DataLoader
 from . import condsets, config, metrics
 from .checkpoint import best_state_of, load_checkpoint
 from .conditions import PROFILES, get as get_condition
-from .models import build_model
+from .models import Stitched, build_model
 from .seeding import deterministic_rng, seed_worker
 from .train import TimeBudgetExceeded
 from .transforms import normalize_batch
@@ -105,12 +105,24 @@ def load_models(arch, model_ids, device, ckpt_dir=None, allow_random_in_smoke=Tr
         path = find_checkpoint(mid, ckpt_dir)
         if path is None:
             torch.manual_seed(deterministic_rng('smoke_model', mid).integers(2 ** 31))
-            model = build_model(arch, pretrained=False, num_classes=num_classes)
+            model = _smoke_stand_in(arch, mid, num_classes)
             print(f'[SMOKE] checkpoint of {mid} replaced by a random initialisation (never valid for real runs)', flush=True)
         else:
-            model.load_state_dict(best_state_of(load_checkpoint(path, map_location='cpu')))
+            ck = load_checkpoint(path, map_location='cpu')
+            if ck.get('kind') == 'stitched':          # X8c: the whole Stitched state (front + stitch layer + back) is stored
+                model = Stitched.shell(arch, ck['cut'], ck['front_nc'])
+            model.load_state_dict(best_state_of(ck))
         out[mid] = model.to(device).eval()
     return out
+
+
+def _smoke_stand_in(arch, mid, num_classes):
+    """SMOKE only: random model for a missing checkpoint; a stitched id gets a Stitched shell (cut from the id)."""
+    info = parse_model_id(mid)
+    if info['regime'] == 'stch':
+        cut = int(info['variant'].rsplit('c', 1)[1])
+        return Stitched.shell(arch, cut)
+    return build_model(arch, pretrained=False, num_classes=num_classes)
 
 
 # ---------------------------------------------------------------------------- profiles
