@@ -15,7 +15,7 @@ Always update the "Updated" column with the date and session ID.
 | S02 | Training engine, R02a/b/c, R07a/b | S00, R00 gate (passed) | done | 2026-10-16 S02 | `train` + `import_ckpt` job types, stages() for shuf/mvit, 6 manifests, 12 notebooks (6 single-GPU + 6 `_x2`) self-contained; found and fixed a 2-GPU lane bug; pushed at wrap-up (single-GPU versions), all running |
 | S03 | Bank engine, metrics, R03, budget gate | S01, S02, R00 ingested | done | 2026-10-17 S03 | `condsets`, `evalbank`, `bankjobs`, `metrics`, bank job type, `tools/budget.py`; R03a/b/c (+ R07c) manifests and 7 notebooks built + self-contained; 83 new tests (+1 build-tool regression test), 114 earlier tests still green. **Open: the budget gate needs the quota number (section 5); R03 notebooks are built but not pushed** |
 | S04 | Generalisation R04–R06 | S02, S03, R01b ingested | done | 2026-10-21 S04 | `xfer.py` (GTSRB, Food-disjoint, Tiny-IN A/B/200 data, native-resolution codec conditions), `pretrain` job and `init:<model>` transfers, bank for 43/90/100/200 classes, 11 notebooks (8 pushed 2026-10-21, 3 waiting for a free GPU slot); 15 new tests |
-| S05 | Layer-wise R08a/b/c | S02, S03 | todo | | |
+| S05 | Layer-wise R08a/b/c | S02, S03 | done | 2026-10-26 S05 | interventions, Stitched, probes, 3 job types, 6 manifests / notebooks (R08c split in two, D-055), all self-contained and dry-checked; none pushed |
 | S06 | Augmentation R09a/b | S02, S03, R01a ingested | todo | | |
 | S07 | Data-eff/probe/prevention R10, R11 | S02–S04 | todo | | |
 | S08 | Frequency/shape/repr R12a/b | S03, R01b ingested | todo | | |
@@ -63,9 +63,9 @@ Status per vocabulary above. Run logistics live only in the private notes.
 | R07a | 1 | X7 long scratch mnv3/shuf | S02 | ✔ (2026-10-16) | ingested+validated | 6 / 6 | PASS (5 jobs + resume run) | 2026-10-17 INGEST | resume run finished `shuf scr s2026 long60` (resumed from epoch 48, full 60-epoch trajectory); all six final checkpoints are in the resume output, publish that output as the dataset `tlcnn-final-r07a` (the earlier `tlcnn-out-r07a` lacks the sixth model and is superseded; run the R07a publisher again, then New Dataset). Embedded sha 8a7cd5daf56a for all six jobs |
 | R07b | 1 | X7 long scratch mvit | S02 | ✔ (2026-10-16) | ingested+validated | 2 / 2 | PASS | 2026-10-17 INGEST | output -> `tlcnn-out-R07b`; the bank of the long models is the separate notebook R07c (D-039) |
 | R07c | 1 | X7 bank of the 8 long scratch models (core profile) | S03 | ✔ (2026-10-17) | ingested+validated | 3 / 3 | PASS (3 jobs x 185 conditions) | 2026-10-19 INGEST | 0.9 h wall for the three jobs; ran with the R07a dataset under its old name (all 8 checkpoints were found); output -> `tlcnn-out-R07c` still to be published |
-| R08a | 2 | X8a mnv3 ladders, X8b single-stage |  |  | todo | 0 / 59 |  |  |  |
-| R08b | 2 | X8a shuf/mvit, X8e |  |  | todo | 0 / 45 |  |  |  |
-| R08c | 1 | X8c stitch, X8d probes, X8f |  |  | todo |  |  |  | needs R02 outputs |
+| R08a | 2 | X8a mnv3 ladders (s1), X8b single-stage (s2) | S05 | ✔ (2026-10-26) | built | 0 / 59 | | 2026-10-26 S05 | s1 33 runs + 3 banks (~9.5 h, guard 10.5), s2 26 runs + 2 banks (~7.5 h); attach the X1 outputs; sha da3cbdb7f4e1; not pushed |
+| R08b | 2 | X8a shuf (s1) + X8e plasticity (s1), X8a mvit (s2) | S05 | ✔ (2026-10-26) | built | 0 / 45 | | 2026-10-26 S05 | s1 27 runs + 6 banks (~7.9 h, guard 10.5), s2 18 runs + 3 banks (~5.7 h); attach the X1 outputs; not pushed |
+| R08c | 2 | X8d probes + X8f (s1), X8c stitching (s2) | S05 | ✔ (2026-10-26) | built | 0 / 150 | | 2026-10-26 S05 | s1 12 probe + 9 cka_ft jobs (~6.1 h), s2 120 stitches + 8 banks (~6.7 h); attach X1 outputs, tlcnn-weights; not pushed |
 | R09a | 4 | X10a |  |  | todo | 0 / 36 (+4 bank) |  |  |  |
 | R09b | 3 | X10b,c,e,f |  |  | todo | 0 / 48 (+3 bank) |  |  |  |
 | R10 | 3 | X13a, X13b |  |  | todo |  |  |  |  |

@@ -367,6 +367,32 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
   session limit, notebooks that consume many large upstream outputs (R08c, R10, R12b, banks) and anything blocked by quota;
   Kaggle where the free quota suffices.
 
+- **D-054** S05 interventions are `train` jobs (c10, regime `pre`, 12 epochs, base recipe) with `start_ckpt` = the CIFAR-fine-tuned
+  pretrained model of the same arch and seed and ONE `intervention` key (reinit_first/last/only, freeze_first, lr_mult {first, mult},
+  shrink_perturb {first}, transplant_from {first, model}); the model-id variant is derived (reinitF{k}, reinitL{k}, reinitO{i},
+  freezeF{k}, lrx{m}, shrink, transplant) and validated. Shrink-perturb uses tag 'shrink' of the D-007 fresh model, lambda 0.5,
+  scale 0.01, parameters only (BN statistics stay and are re-estimated). Frozen stages are pinned to eval mode by an instance-level
+  `train` override; the optimiser sees trainable parameters only. LR multipliers scale each group's one-cycle peak. The per-epoch
+  trajectory is not logged for these runs (the `ladder` bank measures them). One `ladder` bank follows each (arch, seed) group.
+- **D-055** R08c is two manifests (D-044 style): `R08c_s1` probes + JPEG fine-tuning/CKA, `R08c_s2` stitching, because the budget model put
+  one notebook at ~12.8 h. S05 builds 6 notebooks, not 5. Projected T4 hours: R08a_s1 9.5 (guard 10.5), R08a_s2 7.5, R08b_s1 7.9
+  (guard 10.5), R08b_s2 5.7, R08c_s1 6.1, R08c_s2 6.7 (total ~43 h).
+- **D-056** Stitching (X8c): `Stitched` keeps deep copies of both donors, trains only 1x1 conv + BN (2 epochs, base recipe, best-val),
+  and its checkpoint stores the whole state (`kind: stitched`, `cut`, `front_nc`) so the bank rebuilds it without the donors. Model id
+  `c10__<arch>__stch__s<back seed>__F<front><back>c<cut>` (donor tag = regime+seed, `raw` = raw ImageNet backbone). Pairs per seed s
+  (partner s' = next seed cyclically in 42,123,2026): F scr_s/B pre_s; F pre_s/B scr_s; F pre_s/B pre_s'; F scr_s/B scr_s'; F raw/B scr_s.
+  120 models, one `stitch` bank per (arch, cut).
+- **D-057** Probe definitions (X8d/X8f). Layers = stage outputs (+ every Conv2d of mnv3, 65 layers; shuf 5; mvit 7), depth = hook-firing
+  order normalised to [0,1]. RΔ reported as the mean of per-image ratios and as the set-level ratio. CKA = debiased linear CKA (unbiased
+  HSIC), Gram matrices in float64 on the GPU, layers processed in storage groups of <= 1.5 GB. Gratings: 0.5 + 0.25 sin(2 pi f (x cos t +
+  y sin t)/128 + phase), 8 orientations x 4 phases; response = mean |activation| minus the mid-grey value; HFI uses responses clipped at 0
+  (f >= 16 over all f). Probe images: keyed stratified 2,000 test images (seed 0); X8f uses 2,000 validation images. Layers with
+  activation variance < 1e-8 are flagged `low_variance` and excluded from the summary.
+- **D-058** Hygiene found while verifying S05: (1) `best_state_of` evaluated `ckpt['model']` eagerly and failed on slim/stitched files; now lazy.
+  (2) The resume import copied every checkpoint of every attached input into the output; with X1 outputs attached that would duplicate
+  the X1 models in each R08 output and make `find_checkpoint` ambiguous for later consumers. It now copies only checkpoints of models
+  the notebook's own jobs produce (final, `__run`, `__ep<N>`, gate files), which preserves the earlier resume behaviour.
+
 ## E. Session log (append below; newest last)
 
 <!-- template:
@@ -565,6 +591,16 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
 - Timing (answers F17): the bank is faster than projected: fp32 forward ~ AMP/1.04 (mnv3), /1.1 (shuf), /1.2 (mvit), so
   R03 + R07c took 9.0 h wall against 13.3 h projected. `tools/budget.py` now uses FP32_OVER_AMP = 1.15 and the measured rows;
   remaining projection 160 h (R04-R12, SCHEDULE rescaled). The quota gate (F16) is still open.
+
+### 2026-10-26 — S05 — Layer-wise notebooks (R08a/b/c)
+- Built: models.py interventions + Stitched, probes.py, layerwise.py (stitch, probe_layers, cka_ft), train/trainjobs wiring, manifests
+  (make_S05.py), 6 notebooks, validator/budget/notebook metadata, tools/dry_check.py. Decisions D-054 to D-058.
+- Verification (user rule: no GPU time to waste): (1) full test suite 291 passed / 15 skipped, 48 new tests in tests/test_layerwise.py;
+  (2) check_selfcontained PASS on all six; (3) dry_check PASS on all six (every job shape run on its architecture, every
+  (type, arch, kind) through the runner in SMOKE). The SMOKE run caught a real crash (bank could not load stitched checkpoints).
+- Nothing pushed (Kaggle or AWS) -- the user's standing rule for S05 is to ask first.
+- Needs: R08a/R08b attach the X1 outputs (R02a/b/c) for the starting models (and the scratch models for X8e); R08c_s1 and _s2 also
+  attach tlcnn-weights (raw ImageNet) and R08c_s2 the c10 caches + CIFAR-10-C for the stitch banks.
 
 ## F. Open questions (resolve and strike through)
 
