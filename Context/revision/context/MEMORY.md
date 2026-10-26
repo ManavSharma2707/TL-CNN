@@ -616,7 +616,7 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
   can be published), every needed checkpoint present in the attached datasets (3 / 2 / 9 / 3 / 30 / 18 for the six notebooks), and each
   notebook's own preflight run against a mount rebuilt from the real file listings (all pass; dropping a dataset makes it fail). No new
   datasets were needed: the starting models are the existing X1 outputs, so nothing is retrained. Account assignment and quota notes live in the private ledger.
-- Open: the per-account weekly GPU quota cannot be read from the CLI (F16 stays open); the two long shards (~9.5 h, ~7.9 h) run with a 10.5 h
+- Open: the remaining weekly GPU quota cannot be read from the CLI (F16 stays open); the two long shards (~9.5 h, ~7.9 h) run with a 10.5 h
   guard and resume from their own output if stopped. Next human steps: watch the six runs; when each finishes download its output
   for INGEST (`tools/ingest.py R08a_s1 <dir>` etc., then `tools/validate.py`), publish the outputs through the publisher notebooks as
   `tlcnn-out-R08a-s1` ... `-R08c-s2`, verify each dataset once (dataset check), then S14 can use them.
