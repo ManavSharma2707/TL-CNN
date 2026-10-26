@@ -1,0 +1,43 @@
+{
+  "job_id": "R08c__probe__shuf__cka_jpeg",
+  "type": "probe_layers",
+  "spec": {
+    "arch": "shufflenetv2",
+    "job_id": "R08c__probe__shuf__cka_jpeg",
+    "models": [
+      "imagenet",
+      "c10__shuf__pre__s42__base",
+      "c10__shuf__scr__s42__base",
+      "c10__shuf__pre__s123__base",
+      "c10__shuf__scr__s123__base",
+      "c10__shuf__pre__s2026__base",
+      "c10__shuf__scr__s2026__base",
+      "c10__shuf__pre__s0__base",
+      "c10__shuf__scr__s0__base",
+      "c10__shuf__pre__s1__base",
+      "c10__shuf__scr__s1__base"
+    ],
+    "n_images": 2000,
+    "type": "probe_layers",
+    "what": "cka_jpeg"
+  },
+  "revcore_sha": "2eee116287840cbb474e3c69cce13088ce05d5a584195dc70ac0244a94df98f1",
+  "started": "2026-10-26T08:05:26+00:00",
+  "finished": "2026-10-26T08:10:25+00:00",
+  "wall_s": 298.87,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "probe_cka_jpeg.csv",
+    "probe_variance_cka_jpeg.csv"
+  ],
+  "summary": {
+    "what": "cka_jpeg",
+    "models": 11,
+    "rows": 165,
+    "n_images": 2000,
+    "low_variance_layers": 0
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "6616fb567df6"
+}

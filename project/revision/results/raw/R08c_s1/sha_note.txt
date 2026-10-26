@@ -1,0 +1,4 @@
+R08c_s1 holds two runs of the same manifest jobs.
+Run 1 (embedded revcore_sha da3cbdb7f4e1...): 18 of 21 jobs; the three cka_jpeg probe jobs failed (KeyError in probes.cka_layers, layer variances kept for the first layer group only).
+Run 2 = manifest R08c_s1b (embedded revcore_sha 2eee11628784...): only those three jobs, with the fix. The code of the other 18 jobs is unchanged by the fix (it only touches cka_layers, used by cka_jpeg).
+The failure records and the first run's logs are in results/raw/_superseded/R08c_s1_first_run/.

@@ -1,0 +1,71 @@
+[2026-10-25T18:54:07+00:00] revcore_sha=da3cbdb7f4e15bc472ca7c5cc29ee700c39ba590d0e92e21d780671f7c18c5a6 jobs=21/21 shard=None gpus=1 budget=8.0 h smoke=False
+[2026-10-25T18:54:07+00:00] START R08c__probe__mnv3__rdelta (probe_layers)
+[2026-10-25T18:55:32+00:00] DONE R08c__probe__mnv3__rdelta in 85.66 s: {"what": "rdelta", "models": 11, "rows": 2145, "n_images": 2000, "low_variance_layers": 0}
+[2026-10-25T18:55:32+00:00] START R08c__probe__mnv3__cka_jpeg (probe_layers)
+[2026-10-25T18:57:37+00:00] FAILED R08c__probe__mnv3__cka_jpeg
+Traceback (most recent call last):
+  File "/kaggle/working/revcore_src/revcore/runner.py", line 184, in _run_jobs
+    summary, outputs = HANDLERS[j['type']](j, ctx)
+                       ~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/kaggle/working/revcore_src/revcore/layerwise.py", line 171, in probe_layers
+    'variance': var[layer], 'low_variance': bool(var[layer] < probes.VARIANCE_FLOOR)})
+                ~~~^^^^^^^
+KeyError: 'features.0.0'
+
+[2026-10-25T18:57:37+00:00] START R08c__probe__mnv3__gratings (probe_layers)
+[2026-10-25T18:57:40+00:00] DONE R08c__probe__mnv3__gratings in 3.52 s: {"what": "gratings", "models": 11, "rows": 7150, "n_images": 320, "low_variance_layers": 0}
+[2026-10-25T18:57:40+00:00] START R08c__probe__mnv3__band (probe_layers)
+[2026-10-25T18:58:29+00:00] DONE R08c__probe__mnv3__band in 48.5 s: {"what": "band", "models": 11, "rows": 2860, "n_images": 2000, "low_variance_layers": 0}
+[2026-10-25T18:58:29+00:00] START R08c__probe__shuf__rdelta (probe_layers)
+[2026-10-25T18:59:09+00:00] DONE R08c__probe__shuf__rdelta in 40.28 s: {"what": "rdelta", "models": 11, "rows": 165, "n_images": 2000, "low_variance_layers": 0}
+[2026-10-25T18:59:09+00:00] START R08c__probe__shuf__cka_jpeg (probe_layers)
+[2026-10-25T18:59:45+00:00] FAILED R08c__probe__shuf__cka_jpeg
+Traceback (most recent call last):
+  File "/kaggle/working/revcore_src/revcore/runner.py", line 184, in _run_jobs
+    summary, outputs = HANDLERS[j['type']](j, ctx)
+                       ~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/kaggle/working/revcore_src/revcore/layerwise.py", line 171, in probe_layers
+    'variance': var[layer], 'low_variance': bool(var[layer] < probes.VARIANCE_FLOOR)})
+                ~~~^^^^^^^
+KeyError: 'conv1'
+
+[2026-10-25T18:59:45+00:00] START R08c__probe__shuf__gratings (probe_layers)
+[2026-10-25T18:59:48+00:00] DONE R08c__probe__shuf__gratings in 3.01 s: {"what": "gratings", "models": 11, "rows": 550, "n_images": 320, "low_variance_layers": 0}
+[2026-10-25T18:59:48+00:00] START R08c__probe__shuf__band (probe_layers)
+[2026-10-25T19:00:15+00:00] DONE R08c__probe__shuf__band in 26.52 s: {"what": "band", "models": 11, "rows": 220, "n_images": 2000, "low_variance_layers": 0}
+[2026-10-25T19:00:15+00:00] START R08c__probe__mvit__rdelta (probe_layers)
+[2026-10-25T19:01:24+00:00] DONE R08c__probe__mvit__rdelta in 69.12 s: {"what": "rdelta", "models": 11, "rows": 231, "n_images": 2000, "low_variance_layers": 0}
+[2026-10-25T19:01:24+00:00] START R08c__probe__mvit__cka_jpeg (probe_layers)
+[2026-10-25T19:02:14+00:00] FAILED R08c__probe__mvit__cka_jpeg
+Traceback (most recent call last):
+  File "/kaggle/working/revcore_src/revcore/runner.py", line 184, in _run_jobs
+    summary, outputs = HANDLERS[j['type']](j, ctx)
+                       ~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/kaggle/working/revcore_src/revcore/layerwise.py", line 171, in probe_layers
+    'variance': var[layer], 'low_variance': bool(var[layer] < probes.VARIANCE_FLOOR)})
+                ~~~^^^^^^^
+KeyError: 'stem'
+
+[2026-10-25T19:02:14+00:00] START R08c__probe__mvit__gratings (probe_layers)
+[2026-10-25T19:02:17+00:00] DONE R08c__probe__mvit__gratings in 3.12 s: {"what": "gratings", "models": 11, "rows": 770, "n_images": 320, "low_variance_layers": 0}
+[2026-10-25T19:02:17+00:00] START R08c__probe__mvit__band (probe_layers)
+[2026-10-25T19:03:02+00:00] DONE R08c__probe__mvit__band in 44.81 s: {"what": "band", "models": 11, "rows": 308, "n_images": 2000, "low_variance_layers": 0}
+[2026-10-25T19:03:02+00:00] START R08c__ckaft__mnv3__s42 (cka_ft)
+[2026-10-25T19:21:27+00:00] DONE R08c__ckaft__mnv3__s42 in 1104.61 s: {"model_id": "c10__mnv3__pre__s42__jpegft", "best_val_acc": 94.42, "test_clean_acc": 94.1, "layers": 65, "excluded_low_variance": 0, "most_changed": [["features.7.block.2.fc1", 0.7592], ["features.7.block.2.fc2", 0.814], ["features.9.block.2.fc2", 0.8273]]}
+[2026-10-25T19:21:27+00:00] START R08c__ckaft__mnv3__s123 (cka_ft)
+[2026-10-25T19:39:45+00:00] DONE R08c__ckaft__mnv3__s123 in 1098.4 s: {"model_id": "c10__mnv3__pre__s123__jpegft", "best_val_acc": 94.36, "test_clean_acc": 94.14, "layers": 65, "excluded_low_variance": 0, "most_changed": [["features.7.block.2.fc1", 0.7858], ["features.7.block.2.fc2", 0.8436], ["features.6.block.2.fc1", 0.845]]}
+[2026-10-25T19:39:45+00:00] START R08c__ckaft__mnv3__s2026 (cka_ft)
+[2026-10-25T19:58:12+00:00] DONE R08c__ckaft__mnv3__s2026 in 1106.42 s: {"model_id": "c10__mnv3__pre__s2026__jpegft", "best_val_acc": 94.48, "test_clean_acc": 94.05, "layers": 65, "excluded_low_variance": 0, "most_changed": [["features.7.block.2.fc2", 0.7521], ["features.7.block.2.fc1", 0.7682], ["features.6.block.2.fc2", 0.8447]]}
+[2026-10-25T19:58:12+00:00] START R08c__ckaft__shuf__s42 (cka_ft)
+[2026-10-25T20:15:50+00:00] DONE R08c__ckaft__shuf__s42 in 1058.64 s: {"model_id": "c10__shuf__pre__s42__jpegft", "best_val_acc": 90.75999999999999, "test_clean_acc": 90.10000000000001, "layers": 5, "excluded_low_variance": 0, "most_changed": [["stage4", 0.962], ["conv5", 0.9632], ["stage3", 0.9755]]}
+[2026-10-25T20:15:50+00:00] START R08c__ckaft__shuf__s123 (cka_ft)
+[2026-10-25T20:34:02+00:00] DONE R08c__ckaft__shuf__s123 in 1092.27 s: {"model_id": "c10__shuf__pre__s123__jpegft", "best_val_acc": 90.44, "test_clean_acc": 89.84, "layers": 5, "excluded_low_variance": 0, "most_changed": [["stage4", 0.959], ["conv5", 0.9606], ["stage3", 0.9751]]}
+[2026-10-25T20:34:02+00:00] START R08c__ckaft__shuf__s2026 (cka_ft)
+[2026-10-25T20:52:14+00:00] DONE R08c__ckaft__shuf__s2026 in 1091.2 s: {"model_id": "c10__shuf__pre__s2026__jpegft", "best_val_acc": 90.3, "test_clean_acc": 89.53, "layers": 5, "excluded_low_variance": 0, "most_changed": [["conv5", 0.9574], ["stage4", 0.9596], ["stage3", 0.9747]]}
+[2026-10-25T20:52:14+00:00] START R08c__ckaft__mvit__s42 (cka_ft)
+[2026-10-25T21:10:41+00:00] DONE R08c__ckaft__mvit__s42 in 1107.62 s: {"model_id": "c10__mvit__pre__s42__jpegft", "best_val_acc": 94.98, "test_clean_acc": 94.72, "layers": 7, "excluded_low_variance": 0, "most_changed": [["stages.4", 0.9491], ["stages.3", 0.9565], ["final_conv", 0.9712]]}
+[2026-10-25T21:10:41+00:00] START R08c__ckaft__mvit__s123 (cka_ft)
+[2026-10-25T21:28:56+00:00] DONE R08c__ckaft__mvit__s123 in 1094.76 s: {"model_id": "c10__mvit__pre__s123__jpegft", "best_val_acc": 95.17999999999999, "test_clean_acc": 94.65, "layers": 7, "excluded_low_variance": 0, "most_changed": [["stages.4", 0.9358], ["stages.3", 0.9512], ["final_conv", 0.9677]]}
+[2026-10-25T21:28:56+00:00] START R08c__ckaft__mvit__s2026 (cka_ft)
+[2026-10-25T21:47:20+00:00] DONE R08c__ckaft__mvit__s2026 in 1104.39 s: {"model_id": "c10__mvit__pre__s2026__jpegft", "best_val_acc": 95.02000000000001, "test_clean_acc": 94.81, "layers": 7, "excluded_low_variance": 0, "most_changed": [["stages.4", 0.9431], ["stages.3", 0.9554], ["final_conv", 0.9716]]}
+[2026-10-25T21:47:21+00:00] SUMMARY jobs=21 done=18 skipped=0 failed=3 stopped=0 not_started=0

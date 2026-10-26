@@ -629,6 +629,7 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
 - Actual job wall time: R08a 17.1 h, R08b 12.2 h, R08c 8.4 h (projected 17.0 / 13.6 / 12.8). Banks are fast (0.1-0.3 h per seed group).
 - Numbers worth keeping: JPEG fine-tuning (X8f) final clean test accuracy 94.1-94.8 % (mvit), ~90 % (shuf); minimum per-layer CKA to the original
   0.93-0.95 (mvit) and 0.96 (shuf), i.e. the 12-epoch JPEG fine-tune moves every layer only slightly (mnv3 not looked at). Stitching results need the penalty control (D-060).
+- R08c_s1b (3 jobs, own output attached) completed and was ingested into R08c_s1: 21/21, validation PASS with the declared sha mixture. All six R08 notebooks are now ingested+validated.
 - Nothing analysed here (S14 does the analysis). Budget table fixed: it now counts the finished S04/S05 notebooks (209.5 h used, 77.5 h projected remaining).
 
 ## F. Open questions (resolve and strike through)

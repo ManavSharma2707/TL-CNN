@@ -1,0 +1,47 @@
+{
+  "notebook": "R08c_s1",
+  "source": "R08c_s1",
+  "files_copied": 69,
+  "files_left_out": 1,
+  "jobs": {
+    "R08c__ckaft__mnv3__s123": "done",
+    "R08c__ckaft__mnv3__s2026": "done",
+    "R08c__ckaft__mnv3__s42": "done",
+    "R08c__ckaft__mvit__s123": "done",
+    "R08c__ckaft__mvit__s2026": "done",
+    "R08c__ckaft__mvit__s42": "done",
+    "R08c__ckaft__shuf__s123": "done",
+    "R08c__ckaft__shuf__s2026": "done",
+    "R08c__ckaft__shuf__s42": "done",
+    "R08c__probe__mnv3__band": "done",
+    "R08c__probe__mnv3__cka_jpeg": "no done.json (error.txt present)",
+    "R08c__probe__mnv3__gratings": "done",
+    "R08c__probe__mnv3__rdelta": "done",
+    "R08c__probe__mvit__band": "done",
+    "R08c__probe__mvit__cka_jpeg": "no done.json (error.txt present)",
+    "R08c__probe__mvit__gratings": "done",
+    "R08c__probe__mvit__rdelta": "done",
+    "R08c__probe__shuf__band": "done",
+    "R08c__probe__shuf__cka_jpeg": "no done.json (error.txt present)",
+    "R08c__probe__shuf__gratings": "done",
+    "R08c__probe__shuf__rdelta": "done"
+  },
+  "problems": [
+    "R08c__probe__mnv3__cka_jpeg: not finished",
+    "R08c__probe__mvit__cka_jpeg: not finished",
+    "R08c__probe__shuf__cka_jpeg: not finished"
+  ],
+  "revcore_shas": [
+    "da3cbdb7f4e15bc472ca7c5cc29ee700c39ba590d0e92e21d780671f7c18c5a6"
+  ],
+  "merged": [
+    "merged/R08c_s1_cka_ft.csv",
+    "merged/R08c_s1_models.csv",
+    "merged/R08c_s1_probe_band.csv",
+    "merged/R08c_s1_probe_gratings.csv",
+    "merged/R08c_s1_probe_hfi.csv",
+    "merged/R08c_s1_probe_rdelta.csv",
+    "merged/R08c_s1_probe_variance_band.csv",
+    "merged/R08c_s1_probe_variance_rdelta.csv"
+  ]
+}
