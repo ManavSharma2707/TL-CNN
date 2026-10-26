@@ -1,0 +1,112 @@
+[2026-10-25T18:53:00+00:00] revcore_sha=da3cbdb7f4e15bc472ca7c5cc29ee700c39ba590d0e92e21d780671f7c18c5a6 jobs=28/28 shard=None gpus=1 budget=10.5 h smoke=False
+[2026-10-25T18:53:00+00:00] START R08a__train__mnv3__s42__reinitO0 (train)
+[2026-10-25T19:09:41+00:00] DONE R08a__train__mnv3__s42__reinitO0 in 1001.94 s: {"model_id": "c10__mnv3__pre__s42__reinitO0", "best_val_acc": 93.38, "best_epoch": 12, "test_clean_acc": 92.97, "test_jpeg128_q005_acc": NaN, "epochs": 12, "ckpt_sha256": "39b71fec96d4a85a2baf8e950e7d07a72c77f67d1397ae6ed291132155069e0d"}
+[2026-10-25T19:09:41+00:00] START R08a__train__mnv3__s42__reinitO1 (train)
+[2026-10-25T19:25:06+00:00] DONE R08a__train__mnv3__s42__reinitO1 in 924.03 s: {"model_id": "c10__mnv3__pre__s42__reinitO1", "best_val_acc": 92.64, "best_epoch": 11, "test_clean_acc": 91.45, "test_jpeg128_q005_acc": NaN, "epochs": 12, "ckpt_sha256": "ea805652958a48e07290d83ef31afc021c6618da834d5dcb2ec8b9e4d5c84259"}
+[2026-10-25T19:25:06+00:00] START R08a__train__mnv3__s42__reinitO2 (train)
+[2026-10-25T19:40:32+00:00] DONE R08a__train__mnv3__s42__reinitO2 in 926.46 s: {"model_id": "c10__mnv3__pre__s42__reinitO2", "best_val_acc": 91.28, "best_epoch": 11, "test_clean_acc": 91.09, "test_jpeg128_q005_acc": NaN, "epochs": 12, "ckpt_sha256": "9a08ba42a23346e0d858d88b1e2744d7c1aec18cd219e32777a3ae3183684e5e"}
+[2026-10-25T19:40:32+00:00] START R08a__train__mnv3__s42__reinitO3 (train)
+[2026-10-25T19:56:04+00:00] DONE R08a__train__mnv3__s42__reinitO3 in 931.75 s: {"model_id": "c10__mnv3__pre__s42__reinitO3", "best_val_acc": 93.58, "best_epoch": 11, "test_clean_acc": 93.21000000000001, "test_jpeg128_q005_acc": NaN, "epochs": 12, "ckpt_sha256": "e96fa60ecadb65429a4853857b7419db9daec8fdd002d6f0e5dd29671129c1e3"}
+[2026-10-25T19:56:04+00:00] START R08a__train__mnv3__s42__reinitO4 (train)
+[2026-10-25T20:11:49+00:00] DONE R08a__train__mnv3__s42__reinitO4 in 944.91 s: {"model_id": "c10__mnv3__pre__s42__reinitO4", "best_val_acc": 92.72, "best_epoch": 11, "test_clean_acc": 92.51, "test_jpeg128_q005_acc": NaN, "epochs": 12, "ckpt_sha256": "14a37b45d7676576536cf5e482ef5f604252ecc808ccc87be5f3eee89077de34"}
+[2026-10-25T20:11:49+00:00] START R08a__train__mnv3__s42__reinitO5 (train)
+[2026-10-25T20:27:23+00:00] DONE R08a__train__mnv3__s42__reinitO5 in 934.52 s: {"model_id": "c10__mnv3__pre__s42__reinitO5", "best_val_acc": 93.82000000000001, "best_epoch": 10, "test_clean_acc": 93.25, "test_jpeg128_q005_acc": NaN, "epochs": 12, "ckpt_sha256": "a844448bf6178c85fa7e9fb8bb4824769b767daa866e45eedebb02757f8cd64d"}
+[2026-10-25T20:27:23+00:00] START R08a__train__mnv3__s42__reinitO6 (train)
+[2026-10-25T20:42:51+00:00] DONE R08a__train__mnv3__s42__reinitO6 in 927.96 s: {"model_id": "c10__mnv3__pre__s42__reinitO6", "best_val_acc": 93.64, "best_epoch": 11, "test_clean_acc": 93.5, "test_jpeg128_q005_acc": NaN, "epochs": 12, "ckpt_sha256": "35d812b198725a8d32d47ad3b6bfdddd4ea90cc580e6e064c9fd763deb90a16b"}
+[2026-10-25T20:42:51+00:00] START R08a__train__mnv3__s42__reinitO7 (train)
+[2026-10-25T20:58:19+00:00] DONE R08a__train__mnv3__s42__reinitO7 in 928.33 s: {"model_id": "c10__mnv3__pre__s42__reinitO7", "best_val_acc": 89.2, "best_epoch": 11, "test_clean_acc": 89.02, "test_jpeg128_q005_acc": NaN, "epochs": 12, "ckpt_sha256": "db6bfe1f946d6016651f155a28ee6687dec85661b1f3166976d31c82651ef966"}
+[2026-10-25T20:58:19+00:00] START R08a__train__mnv3__s42__reinitO8 (train)
+[2026-10-25T21:13:47+00:00] DONE R08a__train__mnv3__s42__reinitO8 in 927.71 s: {"model_id": "c10__mnv3__pre__s42__reinitO8", "best_val_acc": 93.46, "best_epoch": 12, "test_clean_acc": 93.73, "test_jpeg128_q005_acc": NaN, "epochs": 12, "ckpt_sha256": "d5a062d2302f565fd3518de53d8995b34a6eaa475ca590fddf77eaf046036937"}
+[2026-10-25T21:13:47+00:00] START R08a__train__mnv3__s42__reinitO9 (train)
+[2026-10-25T21:29:07+00:00] DONE R08a__train__mnv3__s42__reinitO9 in 919.86 s: {"model_id": "c10__mnv3__pre__s42__reinitO9", "best_val_acc": 91.97999999999999, "best_epoch": 11, "test_clean_acc": 91.9, "test_jpeg128_q005_acc": NaN, "epochs": 12, "ckpt_sha256": "e3cafbf48e942f82410d44b45638744601770560c385949fa1fd2ec9288c8f29"}
+[2026-10-25T21:29:07+00:00] START R08a__train__mnv3__s42__reinitO10 (train)
+[2026-10-25T21:44:30+00:00] DONE R08a__train__mnv3__s42__reinitO10 in 923.04 s: {"model_id": "c10__mnv3__pre__s42__reinitO10", "best_val_acc": 94.06, "best_epoch": 12, "test_clean_acc": 93.35, "test_jpeg128_q005_acc": NaN, "epochs": 12, "ckpt_sha256": "195d26bc9b3daf2ec60964d68eb736ba6251f4222d66248ebf76442f333236f9"}
+[2026-10-25T21:44:30+00:00] START R08a__train__mnv3__s42__reinitO11 (train)
+[2026-10-25T21:59:52+00:00] DONE R08a__train__mnv3__s42__reinitO11 in 921.8 s: {"model_id": "c10__mnv3__pre__s42__reinitO11", "best_val_acc": 94.14, "best_epoch": 11, "test_clean_acc": 93.37, "test_jpeg128_q005_acc": NaN, "epochs": 12, "ckpt_sha256": "ee244c7f0ddbdcd73c77cb995e0d385cd7f292106c6bab6a62d17a337d0b19ec"}
+[2026-10-25T21:59:52+00:00] START R08a__train__mnv3__s42__reinitO12 (train)
+[2026-10-25T22:15:24+00:00] DONE R08a__train__mnv3__s42__reinitO12 in 931.85 s: {"model_id": "c10__mnv3__pre__s42__reinitO12", "best_val_acc": 93.97999999999999, "best_epoch": 12, "test_clean_acc": 93.71000000000001, "test_jpeg128_q005_acc": NaN, "epochs": 12, "ckpt_sha256": "2a45aa69789b242fcbc5e2234f064428a50a4726a0c6667ac3c8edb057d0c606"}
+[2026-10-25T22:15:24+00:00] START R08a__bank__mnv3__s42 (bank)
+[2026-10-25T22:15:24+00:00] bank R08a__bank__mnv3__s42: mobilenetv3 K=13 profile=ladder conditions=26 mcdrop_passes=0 amp=False
+[2026-10-25T22:15:39+00:00]   [1/26] clean_test: K=13 n=10000 13.2s mean acc=92.54
+[2026-10-25T22:15:46+00:00]   [2/26] clean_val: K=13 n=5000 7.2s mean acc=92.90
+[2026-10-25T22:15:59+00:00]   [3/26] jpeg128_pil420_q003: K=13 n=10000 12.8s mean acc=31.41
+[2026-10-25T22:16:12+00:00]   [4/26] jpeg128_pil420_q005: K=13 n=10000 12.7s mean acc=51.43
+[2026-10-25T22:16:24+00:00]   [5/26] jpeg128_pil420_q008: K=13 n=10000 12.7s mean acc=74.37
+[2026-10-25T22:16:37+00:00]   [6/26] jpeg128_pil420_q010: K=13 n=10000 12.8s mean acc=80.93
+[2026-10-25T22:16:50+00:00]   [7/26] jpeg128_pil420_q020: K=13 n=10000 12.7s mean acc=88.82
+[2026-10-25T22:17:03+00:00]   [8/26] jpeg128_pil420_q050: K=13 n=10000 13.1s mean acc=91.73
+[2026-10-25T22:17:15+00:00]   [9/26] jpeg32_pil420_q005: K=13 n=10000 12.7s mean acc=29.27
+[2026-10-25T22:17:30+00:00]   [10/26] c10c_gaussian_noise_s3: K=13 n=10000 14.1s mean acc=38.62
+[2026-10-25T22:17:42+00:00]   [11/26] c10c_shot_noise_s3: K=13 n=10000 12.4s mean acc=51.36
+[2026-10-25T22:17:55+00:00]   [12/26] c10c_impulse_noise_s3: K=13 n=10000 12.5s mean acc=68.64
+[2026-10-25T22:18:07+00:00]   [13/26] c10c_defocus_blur_s3: K=13 n=10000 12.5s mean acc=87.81
+[2026-10-25T22:18:19+00:00]   [14/26] c10c_glass_blur_s3: K=13 n=10000 12.5s mean acc=66.76
+[2026-10-25T22:18:32+00:00]   [15/26] c10c_motion_blur_s3: K=13 n=10000 12.5s mean acc=76.27
+[2026-10-25T22:18:44+00:00]   [16/26] c10c_zoom_blur_s3: K=13 n=10000 12.5s mean acc=81.17
+[2026-10-25T22:18:57+00:00]   [17/26] c10c_snow_s3: K=13 n=10000 12.5s mean acc=83.14
+[2026-10-25T22:19:09+00:00]   [18/26] c10c_frost_s3: K=13 n=10000 12.5s mean acc=79.80
+[2026-10-25T22:19:22+00:00]   [19/26] c10c_fog_s3: K=13 n=10000 12.5s mean acc=89.76
+[2026-10-25T22:19:35+00:00]   [20/26] c10c_brightness_s3: K=13 n=10000 12.6s mean acc=91.77
+[2026-10-25T22:19:47+00:00]   [21/26] c10c_contrast_s3: K=13 n=10000 12.5s mean acc=89.62
+[2026-10-25T22:20:00+00:00]   [22/26] c10c_elastic_transform_s3: K=13 n=10000 12.5s mean acc=86.04
+[2026-10-25T22:20:12+00:00]   [23/26] c10c_pixelate_s3: K=13 n=10000 12.4s mean acc=80.93
+[2026-10-25T22:20:25+00:00]   [24/26] c10c_jpeg_compression_s3: K=13 n=10000 12.5s mean acc=81.17
+[2026-10-25T22:20:37+00:00]   [25/26] ll_add_b0.25_n0.06: K=13 n=10000 12.8s mean acc=10.37
+[2026-10-25T22:20:50+00:00]   [26/26] ll_add_b0.08_n0.00: K=13 n=10000 12.5s mean acc=35.93
+[2026-10-25T22:20:50+00:00] DONE R08a__bank__mnv3__s42 in 326.11 s: {"arch": "mobilenetv3", "profile": "ladder", "models": 13, "conditions": 26, "computed": 26, "skipped_complete": 0, "compute_seconds": 319.32, "mcdrop_passes": 0}
+[2026-10-25T22:20:50+00:00] START R08a__train__mnv3__s123__reinitO0 (train)
+[2026-10-25T22:36:20+00:00] DONE R08a__train__mnv3__s123__reinitO0 in 930.14 s: {"model_id": "c10__mnv3__pre__s123__reinitO0", "best_val_acc": 94.24, "best_epoch": 11, "test_clean_acc": 93.28999999999999, "test_jpeg128_q005_acc": NaN, "epochs": 12, "ckpt_sha256": "40f532347fb814caf8f28af2eddbb31e626d74563f49bb31382de1a6947347ef"}
+[2026-10-25T22:36:20+00:00] START R08a__train__mnv3__s123__reinitO1 (train)
+[2026-10-25T22:51:55+00:00] DONE R08a__train__mnv3__s123__reinitO1 in 934.69 s: {"model_id": "c10__mnv3__pre__s123__reinitO1", "best_val_acc": 92.36, "best_epoch": 10, "test_clean_acc": 91.95, "test_jpeg128_q005_acc": NaN, "epochs": 12, "ckpt_sha256": "44190ac4b448ead32cda2245f29fce553a6ed160c993d4ed32001fa82d8439c9"}
+[2026-10-25T22:51:55+00:00] START R08a__train__mnv3__s123__reinitO2 (train)
+[2026-10-25T23:07:23+00:00] DONE R08a__train__mnv3__s123__reinitO2 in 928.3 s: {"model_id": "c10__mnv3__pre__s123__reinitO2", "best_val_acc": 91.97999999999999, "best_epoch": 10, "test_clean_acc": 90.9, "test_jpeg128_q005_acc": NaN, "epochs": 12, "ckpt_sha256": "62b2d1bca6ecc2b8dac4080d0a637559a9407719810375b27249462cc8153eb0"}
+[2026-10-25T23:07:23+00:00] START R08a__train__mnv3__s123__reinitO3 (train)
+[2026-10-25T23:22:55+00:00] DONE R08a__train__mnv3__s123__reinitO3 in 932.45 s: {"model_id": "c10__mnv3__pre__s123__reinitO3", "best_val_acc": 93.22, "best_epoch": 10, "test_clean_acc": 92.65, "test_jpeg128_q005_acc": NaN, "epochs": 12, "ckpt_sha256": "05515b01f6e6d446ea3722b267597cdce4c5d0477aa001e586d01fe5e3a6543c"}
+[2026-10-25T23:22:55+00:00] START R08a__train__mnv3__s123__reinitO4 (train)
+[2026-10-25T23:38:30+00:00] DONE R08a__train__mnv3__s123__reinitO4 in 934.21 s: {"model_id": "c10__mnv3__pre__s123__reinitO4", "best_val_acc": 93.02, "best_epoch": 12, "test_clean_acc": 91.91, "test_jpeg128_q005_acc": NaN, "epochs": 12, "ckpt_sha256": "9aa9d4b9cca1e934680aadfb95b8046d9382931a06aabe37f536b8f19a02d316"}
+[2026-10-25T23:38:30+00:00] START R08a__train__mnv3__s123__reinitO5 (train)
+[2026-10-25T23:53:56+00:00] DONE R08a__train__mnv3__s123__reinitO5 in 926.79 s: {"model_id": "c10__mnv3__pre__s123__reinitO5", "best_val_acc": 93.92, "best_epoch": 11, "test_clean_acc": 93.5, "test_jpeg128_q005_acc": NaN, "epochs": 12, "ckpt_sha256": "7bac56f2d085583f8d471a51d4027ee1b1f0478c999ca28338d36a939c3f4134"}
+[2026-10-25T23:53:56+00:00] START R08a__train__mnv3__s123__reinitO6 (train)
+[2026-10-26T00:09:30+00:00] DONE R08a__train__mnv3__s123__reinitO6 in 933.21 s: {"model_id": "c10__mnv3__pre__s123__reinitO6", "best_val_acc": 94.0, "best_epoch": 12, "test_clean_acc": 93.42, "test_jpeg128_q005_acc": NaN, "epochs": 12, "ckpt_sha256": "fe8f80fc8ee21f54b2e25443bb4eea636e03879b13c061a0519ea5d93fa47481"}
+[2026-10-26T00:09:30+00:00] START R08a__train__mnv3__s123__reinitO7 (train)
+[2026-10-26T00:25:05+00:00] DONE R08a__train__mnv3__s123__reinitO7 in 935.22 s: {"model_id": "c10__mnv3__pre__s123__reinitO7", "best_val_acc": 90.98, "best_epoch": 12, "test_clean_acc": 90.68, "test_jpeg128_q005_acc": NaN, "epochs": 12, "ckpt_sha256": "f833c01683d13a98d391fe3ea3fdffa9166f6f8df92c1e38a381f0b9a95b7a36"}
+[2026-10-26T00:25:05+00:00] START R08a__train__mnv3__s123__reinitO8 (train)
+[2026-10-26T00:40:33+00:00] DONE R08a__train__mnv3__s123__reinitO8 in 928.03 s: {"model_id": "c10__mnv3__pre__s123__reinitO8", "best_val_acc": 93.86, "best_epoch": 11, "test_clean_acc": 93.34, "test_jpeg128_q005_acc": NaN, "epochs": 12, "ckpt_sha256": "9169f9234477620ef261bf4bbdff7d1cf57560b5b9e466c3195aa4c3fd229e53"}
+[2026-10-26T00:40:33+00:00] START R08a__train__mnv3__s123__reinitO9 (train)
+[2026-10-26T00:56:32+00:00] DONE R08a__train__mnv3__s123__reinitO9 in 959.21 s: {"model_id": "c10__mnv3__pre__s123__reinitO9", "best_val_acc": 91.9, "best_epoch": 10, "test_clean_acc": 91.47999999999999, "test_jpeg128_q005_acc": NaN, "epochs": 12, "ckpt_sha256": "c4ffdefe7ed2c0c3aa58cd779739e52c5c2bf1b012072cd101c6c14ac5f46389"}
+[2026-10-26T00:56:32+00:00] START R08a__train__mnv3__s123__reinitO10 (train)
+[2026-10-26T01:12:12+00:00] DONE R08a__train__mnv3__s123__reinitO10 in 940.31 s: {"model_id": "c10__mnv3__pre__s123__reinitO10", "best_val_acc": 93.97999999999999, "best_epoch": 12, "test_clean_acc": 93.5, "test_jpeg128_q005_acc": NaN, "epochs": 12, "ckpt_sha256": "0334cc27ac31e89afdc349dee3fd211f93921e0c5924446360b3f908a57c0171"}
+[2026-10-26T01:12:12+00:00] START R08a__train__mnv3__s123__reinitO11 (train)
+[2026-10-26T01:27:35+00:00] DONE R08a__train__mnv3__s123__reinitO11 in 922.81 s: {"model_id": "c10__mnv3__pre__s123__reinitO11", "best_val_acc": 93.8, "best_epoch": 11, "test_clean_acc": 93.62, "test_jpeg128_q005_acc": NaN, "epochs": 12, "ckpt_sha256": "730343fac2b0024cd6408a4b84dc184e283bd7484ceb119751dd262ec5cfc959"}
+[2026-10-26T01:27:35+00:00] START R08a__train__mnv3__s123__reinitO12 (train)
+[2026-10-26T01:43:03+00:00] DONE R08a__train__mnv3__s123__reinitO12 in 927.22 s: {"model_id": "c10__mnv3__pre__s123__reinitO12", "best_val_acc": 94.19999999999999, "best_epoch": 10, "test_clean_acc": 93.57, "test_jpeg128_q005_acc": NaN, "epochs": 12, "ckpt_sha256": "8551970df3a2041aae9916250b34f071787b177e00ce511d8c8fe82ed80ced6b"}
+[2026-10-26T01:43:03+00:00] START R08a__bank__mnv3__s123 (bank)
+[2026-10-26T01:43:03+00:00] bank R08a__bank__mnv3__s123: mobilenetv3 K=13 profile=ladder conditions=26 mcdrop_passes=0 amp=False
+[2026-10-26T01:43:17+00:00]   [1/26] clean_test: K=13 n=10000 12.9s mean acc=92.60
+[2026-10-26T01:43:24+00:00]   [2/26] clean_val: K=13 n=5000 7.2s mean acc=93.18
+[2026-10-26T01:43:37+00:00]   [3/26] jpeg128_pil420_q003: K=13 n=10000 12.8s mean acc=31.77
+[2026-10-26T01:43:50+00:00]   [4/26] jpeg128_pil420_q005: K=13 n=10000 12.6s mean acc=52.71
+[2026-10-26T01:44:02+00:00]   [5/26] jpeg128_pil420_q008: K=13 n=10000 12.4s mean acc=75.41
+[2026-10-26T01:44:14+00:00]   [6/26] jpeg128_pil420_q010: K=13 n=10000 12.3s mean acc=81.46
+[2026-10-26T01:44:27+00:00]   [7/26] jpeg128_pil420_q020: K=13 n=10000 12.4s mean acc=89.15
+[2026-10-26T01:44:39+00:00]   [8/26] jpeg128_pil420_q050: K=13 n=10000 12.5s mean acc=91.86
+[2026-10-26T01:44:52+00:00]   [9/26] jpeg32_pil420_q005: K=13 n=10000 12.6s mean acc=29.24
+[2026-10-26T01:45:05+00:00]   [10/26] c10c_gaussian_noise_s3: K=13 n=10000 12.8s mean acc=39.34
+[2026-10-26T01:45:17+00:00]   [11/26] c10c_shot_noise_s3: K=13 n=10000 12.5s mean acc=52.01
+[2026-10-26T01:45:30+00:00]   [12/26] c10c_impulse_noise_s3: K=13 n=10000 12.5s mean acc=68.88
+[2026-10-26T01:45:42+00:00]   [13/26] c10c_defocus_blur_s3: K=13 n=10000 12.4s mean acc=88.23
+[2026-10-26T01:45:55+00:00]   [14/26] c10c_glass_blur_s3: K=13 n=10000 12.5s mean acc=66.99
+[2026-10-26T01:46:07+00:00]   [15/26] c10c_motion_blur_s3: K=13 n=10000 12.4s mean acc=76.27
+[2026-10-26T01:46:20+00:00]   [16/26] c10c_zoom_blur_s3: K=13 n=10000 12.5s mean acc=82.25
+[2026-10-26T01:46:32+00:00]   [17/26] c10c_snow_s3: K=13 n=10000 12.5s mean acc=83.34
+[2026-10-26T01:46:45+00:00]   [18/26] c10c_frost_s3: K=13 n=10000 12.5s mean acc=80.28
+[2026-10-26T01:46:57+00:00]   [19/26] c10c_fog_s3: K=13 n=10000 12.5s mean acc=89.66
+[2026-10-26T01:47:10+00:00]   [20/26] c10c_brightness_s3: K=13 n=10000 12.5s mean acc=91.93
+[2026-10-26T01:47:22+00:00]   [21/26] c10c_contrast_s3: K=13 n=10000 12.4s mean acc=89.48
+[2026-10-26T01:47:35+00:00]   [22/26] c10c_elastic_transform_s3: K=13 n=10000 12.4s mean acc=86.16
+[2026-10-26T01:47:47+00:00]   [23/26] c10c_pixelate_s3: K=13 n=10000 12.4s mean acc=81.03
+[2026-10-26T01:47:59+00:00]   [24/26] c10c_jpeg_compression_s3: K=13 n=10000 12.5s mean acc=80.94
+[2026-10-26T01:48:12+00:00]   [25/26] ll_add_b0.25_n0.06: K=13 n=10000 13.0s mean acc=10.18
+[2026-10-26T01:48:25+00:00]   [26/26] ll_add_b0.08_n0.00: K=13 n=10000 12.5s mean acc=35.07
+[2026-10-26T01:48:25+00:00] DONE R08a__bank__mnv3__s123 in 322.47 s: {"arch": "mobilenetv3", "profile": "ladder", "models": 13, "conditions": 26, "computed": 26, "skipped_complete": 0, "compute_seconds": 315.62, "mcdrop_passes": 0}
+[2026-10-26T01:48:25+00:00] SUMMARY jobs=28 done=28 skipped=0 failed=0 stopped=0 not_started=0

@@ -1,0 +1,39 @@
+{
+  "job_id": "R08b__bank__mnv3__s2026",
+  "type": "bank",
+  "spec": {
+    "arch": "mobilenetv3",
+    "job_id": "R08b__bank__mnv3__s2026",
+    "models": [
+      "c10__mnv3__pre__s2026__lrx10",
+      "c10__mnv3__pre__s2026__shrink",
+      "c10__mnv3__pre__s2026__transplant"
+    ],
+    "notes": "X8e plasticity controls on stages 0-4",
+    "profile": "ladder",
+    "type": "bank"
+  },
+  "revcore_sha": "da3cbdb7f4e15bc472ca7c5cc29ee700c39ba590d0e92e21d780671f7c18c5a6",
+  "started": "2026-10-26T02:06:29+00:00",
+  "finished": "2026-10-26T02:08:28+00:00",
+  "wall_s": 119.17,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "bank_index.csv",
+    "metrics.csv",
+    "bank_timing.csv"
+  ],
+  "summary": {
+    "arch": "mobilenetv3",
+    "profile": "ladder",
+    "models": 3,
+    "conditions": 26,
+    "computed": 26,
+    "skipped_complete": 0,
+    "compute_seconds": 117.29999999999998,
+    "mcdrop_passes": 0
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "6616fb567df6"
+}

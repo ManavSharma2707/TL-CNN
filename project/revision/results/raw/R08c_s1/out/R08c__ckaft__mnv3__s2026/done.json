@@ -1,0 +1,43 @@
+{
+  "job_id": "R08c__ckaft__mnv3__s2026",
+  "type": "cka_ft",
+  "spec": {
+    "arch": "mobilenetv3",
+    "job_id": "R08c__ckaft__mnv3__s2026",
+    "seed": 2026,
+    "type": "cka_ft"
+  },
+  "revcore_sha": "da3cbdb7f4e15bc472ca7c5cc29ee700c39ba590d0e92e21d780671f7c18c5a6",
+  "started": "2026-10-25T19:39:45+00:00",
+  "finished": "2026-10-25T19:58:12+00:00",
+  "wall_s": 1106.42,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "cka_ft.csv",
+    "models.csv"
+  ],
+  "summary": {
+    "model_id": "c10__mnv3__pre__s2026__jpegft",
+    "best_val_acc": 94.48,
+    "test_clean_acc": 94.05,
+    "layers": 65,
+    "excluded_low_variance": 0,
+    "most_changed": [
+      [
+        "features.7.block.2.fc2",
+        0.7521
+      ],
+      [
+        "features.7.block.2.fc1",
+        0.7682
+      ],
+      [
+        "features.6.block.2.fc2",
+        0.8447
+      ]
+    ]
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "6616fb567df6"
+}

@@ -1,0 +1,51 @@
+{
+  "job_id": "R08c__bank__mnv3__c3",
+  "type": "bank",
+  "spec": {
+    "arch": "mobilenetv3",
+    "job_id": "R08c__bank__mnv3__c3",
+    "models": [
+      "c10__mnv3__stch__s42__Fscr42Bpre42c3",
+      "c10__mnv3__stch__s42__Fpre42Bscr42c3",
+      "c10__mnv3__stch__s123__Fpre42Bpre123c3",
+      "c10__mnv3__stch__s123__Fscr42Bscr123c3",
+      "c10__mnv3__stch__s42__FrawBscr42c3",
+      "c10__mnv3__stch__s123__Fscr123Bpre123c3",
+      "c10__mnv3__stch__s123__Fpre123Bscr123c3",
+      "c10__mnv3__stch__s2026__Fpre123Bpre2026c3",
+      "c10__mnv3__stch__s2026__Fscr123Bscr2026c3",
+      "c10__mnv3__stch__s123__FrawBscr123c3",
+      "c10__mnv3__stch__s2026__Fscr2026Bpre2026c3",
+      "c10__mnv3__stch__s2026__Fpre2026Bscr2026c3",
+      "c10__mnv3__stch__s42__Fpre2026Bpre42c3",
+      "c10__mnv3__stch__s42__Fscr2026Bscr42c3",
+      "c10__mnv3__stch__s2026__FrawBscr2026c3"
+    ],
+    "notes": "X8c stitched networks of one cut point",
+    "profile": "stitch",
+    "type": "bank"
+  },
+  "revcore_sha": "da3cbdb7f4e15bc472ca7c5cc29ee700c39ba590d0e92e21d780671f7c18c5a6",
+  "started": "2026-10-25T20:12:53+00:00",
+  "finished": "2026-10-25T20:14:42+00:00",
+  "wall_s": 108.49,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "bank_index.csv",
+    "metrics.csv",
+    "bank_timing.csv"
+  ],
+  "summary": {
+    "arch": "mobilenetv3",
+    "profile": "stitch",
+    "models": 15,
+    "conditions": 7,
+    "computed": 7,
+    "skipped_complete": 0,
+    "compute_seconds": 102.85000000000001,
+    "mcdrop_passes": 0
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "6616fb567df6"
+}

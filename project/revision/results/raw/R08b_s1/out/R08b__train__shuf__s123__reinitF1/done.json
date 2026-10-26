@@ -1,0 +1,44 @@
+{
+  "job_id": "R08b__train__shuf__s123__reinitF1",
+  "type": "train",
+  "spec": {
+    "arch": "shufflenetv2",
+    "aug": "base",
+    "dataset": "c10",
+    "epochs": 12,
+    "eval_profile": "traj",
+    "img_size": 128,
+    "intervention": {
+      "reinit_first": 1
+    },
+    "job_id": "R08b__train__shuf__s123__reinitF1",
+    "log_traj": false,
+    "regime": "pre",
+    "seed": 123,
+    "start_ckpt": "c10__shuf__pre__s123__base",
+    "type": "train",
+    "variant": "reinitF1"
+  },
+  "revcore_sha": "da3cbdb7f4e15bc472ca7c5cc29ee700c39ba590d0e92e21d780671f7c18c5a6",
+  "started": "2026-10-25T21:01:24+00:00",
+  "finished": "2026-10-25T21:15:49+00:00",
+  "wall_s": 864.94,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "trajectory.csv",
+    "models.csv",
+    "metrics.csv"
+  ],
+  "summary": {
+    "model_id": "c10__shuf__pre__s123__reinitF1",
+    "best_val_acc": 87.56,
+    "best_epoch": 11,
+    "test_clean_acc": 87.16000000000001,
+    "test_jpeg128_q005_acc": NaN,
+    "epochs": 12,
+    "ckpt_sha256": "bf3c3e405ded430092083e35573d49e6f81dd06addcfa4f1364521b15c31ed8b"
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "6616fb567df6"
+}

@@ -1,0 +1,44 @@
+{
+  "job_id": "R08a__train__mnv3__s42__reinitL3",
+  "type": "train",
+  "spec": {
+    "arch": "mobilenetv3",
+    "aug": "base",
+    "dataset": "c10",
+    "epochs": 12,
+    "eval_profile": "traj",
+    "img_size": 128,
+    "intervention": {
+      "reinit_last": 3
+    },
+    "job_id": "R08a__train__mnv3__s42__reinitL3",
+    "log_traj": false,
+    "regime": "pre",
+    "seed": 42,
+    "start_ckpt": "c10__mnv3__pre__s42__base",
+    "type": "train",
+    "variant": "reinitL3"
+  },
+  "revcore_sha": "da3cbdb7f4e15bc472ca7c5cc29ee700c39ba590d0e92e21d780671f7c18c5a6",
+  "started": "2026-10-25T20:53:32+00:00",
+  "finished": "2026-10-25T21:11:01+00:00",
+  "wall_s": 1048.34,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "trajectory.csv",
+    "models.csv",
+    "metrics.csv"
+  ],
+  "summary": {
+    "model_id": "c10__mnv3__pre__s42__reinitL3",
+    "best_val_acc": 93.36,
+    "best_epoch": 11,
+    "test_clean_acc": 92.78999999999999,
+    "test_jpeg128_q005_acc": NaN,
+    "epochs": 12,
+    "ckpt_sha256": "33addcd4d2e4b5a6797cb31ac7bd675fb668134e34d53d93833dfcdbde9abc65"
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "6616fb567df6"
+}

@@ -1,0 +1,42 @@
+{
+  "job_id": "R08b__bank__shuf__s2026",
+  "type": "bank",
+  "spec": {
+    "arch": "shufflenetv2",
+    "job_id": "R08b__bank__shuf__s2026",
+    "models": [
+      "c10__shuf__pre__s2026__reinitF0",
+      "c10__shuf__pre__s2026__reinitF1",
+      "c10__shuf__pre__s2026__reinitF2",
+      "c10__shuf__pre__s2026__reinitF3",
+      "c10__shuf__pre__s2026__freezeF1",
+      "c10__shuf__pre__s2026__freezeF2"
+    ],
+    "notes": "X8a cumulative ladder",
+    "profile": "ladder",
+    "type": "bank"
+  },
+  "revcore_sha": "da3cbdb7f4e15bc472ca7c5cc29ee700c39ba590d0e92e21d780671f7c18c5a6",
+  "started": "2026-10-25T23:43:06+00:00",
+  "finished": "2026-10-25T23:45:25+00:00",
+  "wall_s": 139.05,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "bank_index.csv",
+    "metrics.csv",
+    "bank_timing.csv"
+  ],
+  "summary": {
+    "arch": "shufflenetv2",
+    "profile": "ladder",
+    "models": 6,
+    "conditions": 26,
+    "computed": 26,
+    "skipped_complete": 0,
+    "compute_seconds": 135.78,
+    "mcdrop_passes": 0
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "6616fb567df6"
+}

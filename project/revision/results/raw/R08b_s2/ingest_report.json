@@ -1,0 +1,40 @@
+{
+  "notebook": "R08b_s2",
+  "source": "ingest_o9g0vbzo",
+  "files_copied": 92,
+  "files_left_out": 0,
+  "jobs": {
+    "R08b__bank__mvit__s123": "done",
+    "R08b__bank__mvit__s2026": "done",
+    "R08b__bank__mvit__s42": "done",
+    "R08b__train__mvit__s123__freezeF2": "done",
+    "R08b__train__mvit__s123__reinitF0": "done",
+    "R08b__train__mvit__s123__reinitF1": "done",
+    "R08b__train__mvit__s123__reinitF2": "done",
+    "R08b__train__mvit__s123__reinitF3": "done",
+    "R08b__train__mvit__s123__reinitF4": "done",
+    "R08b__train__mvit__s2026__freezeF2": "done",
+    "R08b__train__mvit__s2026__reinitF0": "done",
+    "R08b__train__mvit__s2026__reinitF1": "done",
+    "R08b__train__mvit__s2026__reinitF2": "done",
+    "R08b__train__mvit__s2026__reinitF3": "done",
+    "R08b__train__mvit__s2026__reinitF4": "done",
+    "R08b__train__mvit__s42__freezeF2": "done",
+    "R08b__train__mvit__s42__reinitF0": "done",
+    "R08b__train__mvit__s42__reinitF1": "done",
+    "R08b__train__mvit__s42__reinitF2": "done",
+    "R08b__train__mvit__s42__reinitF3": "done",
+    "R08b__train__mvit__s42__reinitF4": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "da3cbdb7f4e15bc472ca7c5cc29ee700c39ba590d0e92e21d780671f7c18c5a6"
+  ],
+  "merged": [
+    "merged/R08b_s2_bank_index.csv",
+    "merged/R08b_s2_bank_timing.csv",
+    "merged/R08b_s2_metrics.csv",
+    "merged/R08b_s2_models.csv",
+    "merged/R08b_s2_trajectory.csv"
+  ]
+}

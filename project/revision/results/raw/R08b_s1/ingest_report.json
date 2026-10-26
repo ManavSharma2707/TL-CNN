@@ -1,0 +1,52 @@
+{
+  "notebook": "R08b_s1",
+  "source": "ingest_fe_jvqzq",
+  "files_copied": 140,
+  "files_left_out": 0,
+  "jobs": {
+    "R08b__bank__mnv3__s123": "done",
+    "R08b__bank__mnv3__s2026": "done",
+    "R08b__bank__mnv3__s42": "done",
+    "R08b__bank__shuf__s123": "done",
+    "R08b__bank__shuf__s2026": "done",
+    "R08b__bank__shuf__s42": "done",
+    "R08b__train__mnv3__s123__lrx10": "done",
+    "R08b__train__mnv3__s123__shrink": "done",
+    "R08b__train__mnv3__s123__transplant": "done",
+    "R08b__train__mnv3__s2026__lrx10": "done",
+    "R08b__train__mnv3__s2026__shrink": "done",
+    "R08b__train__mnv3__s2026__transplant": "done",
+    "R08b__train__mnv3__s42__lrx10": "done",
+    "R08b__train__mnv3__s42__shrink": "done",
+    "R08b__train__mnv3__s42__transplant": "done",
+    "R08b__train__shuf__s123__freezeF1": "done",
+    "R08b__train__shuf__s123__freezeF2": "done",
+    "R08b__train__shuf__s123__reinitF0": "done",
+    "R08b__train__shuf__s123__reinitF1": "done",
+    "R08b__train__shuf__s123__reinitF2": "done",
+    "R08b__train__shuf__s123__reinitF3": "done",
+    "R08b__train__shuf__s2026__freezeF1": "done",
+    "R08b__train__shuf__s2026__freezeF2": "done",
+    "R08b__train__shuf__s2026__reinitF0": "done",
+    "R08b__train__shuf__s2026__reinitF1": "done",
+    "R08b__train__shuf__s2026__reinitF2": "done",
+    "R08b__train__shuf__s2026__reinitF3": "done",
+    "R08b__train__shuf__s42__freezeF1": "done",
+    "R08b__train__shuf__s42__freezeF2": "done",
+    "R08b__train__shuf__s42__reinitF0": "done",
+    "R08b__train__shuf__s42__reinitF1": "done",
+    "R08b__train__shuf__s42__reinitF2": "done",
+    "R08b__train__shuf__s42__reinitF3": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "da3cbdb7f4e15bc472ca7c5cc29ee700c39ba590d0e92e21d780671f7c18c5a6"
+  ],
+  "merged": [
+    "merged/R08b_s1_bank_index.csv",
+    "merged/R08b_s1_bank_timing.csv",
+    "merged/R08b_s1_metrics.csv",
+    "merged/R08b_s1_models.csv",
+    "merged/R08b_s1_trajectory.csv"
+  ]
+}

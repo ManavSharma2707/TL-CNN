@@ -1,0 +1,2 @@
+job_id,model_id,revcore_sha,seed,n_images,best_val_acc,best_epoch,test_clean_top1,test_clean_top5
+R08c__stitch__mnv3__stch__s123__Fscr42Bscr123c5,c10__mnv3__stch__s123__Fscr42Bscr123c5,da3cbdb7f4e15bc472ca7c5cc29ee700c39ba590d0e92e21d780671f7c18c5a6,123,10000,69.8,2,70.24000000000001,97.65

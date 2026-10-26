@@ -1,0 +1,322 @@
+[2026-10-25T18:51:57+00:00] revcore_sha=da3cbdb7f4e15bc472ca7c5cc29ee700c39ba590d0e92e21d780671f7c18c5a6 jobs=128/128 shard=None gpus=1 budget=8.0 h smoke=False
+[2026-10-25T18:51:57+00:00] START R08c__stitch__mnv3__stch__s42__Fscr42Bpre42c2 (stitch)
+[2026-10-25T18:55:03+00:00] DONE R08c__stitch__mnv3__stch__s42__Fscr42Bpre42c2 in 186.29 s: {"model_id": "c10__mnv3__stch__s42__Fscr42Bpre42c2", "best_val_acc": 64.75999999999999, "test_clean_acc": 65.79, "trainable_params": 288}
+[2026-10-25T18:55:03+00:00] START R08c__stitch__mnv3__stch__s42__Fpre42Bscr42c2 (stitch)
+[2026-10-25T18:57:39+00:00] DONE R08c__stitch__mnv3__stch__s42__Fpre42Bscr42c2 in 155.3 s: {"model_id": "c10__mnv3__stch__s42__Fpre42Bscr42c2", "best_val_acc": 65.52, "test_clean_acc": 65.06, "trainable_params": 288}
+[2026-10-25T18:57:39+00:00] START R08c__stitch__mnv3__stch__s123__Fpre42Bpre123c2 (stitch)
+[2026-10-25T19:00:21+00:00] DONE R08c__stitch__mnv3__stch__s123__Fpre42Bpre123c2 in 162.89 s: {"model_id": "c10__mnv3__stch__s123__Fpre42Bpre123c2", "best_val_acc": 78.28, "test_clean_acc": 78.29, "trainable_params": 288}
+[2026-10-25T19:00:21+00:00] START R08c__stitch__mnv3__stch__s123__Fscr42Bscr123c2 (stitch)
+[2026-10-25T19:03:03+00:00] DONE R08c__stitch__mnv3__stch__s123__Fscr42Bscr123c2 in 161.83 s: {"model_id": "c10__mnv3__stch__s123__Fscr42Bscr123c2", "best_val_acc": 70.58, "test_clean_acc": 70.78999999999999, "trainable_params": 288}
+[2026-10-25T19:03:03+00:00] START R08c__stitch__mnv3__stch__s42__FrawBscr42c2 (stitch)
+[2026-10-25T19:05:42+00:00] DONE R08c__stitch__mnv3__stch__s42__FrawBscr42c2 in 159.06 s: {"model_id": "c10__mnv3__stch__s42__FrawBscr42c2", "best_val_acc": 70.67999999999999, "test_clean_acc": 71.11, "trainable_params": 288}
+[2026-10-25T19:05:42+00:00] START R08c__stitch__mnv3__stch__s123__Fscr123Bpre123c2 (stitch)
+[2026-10-25T19:08:16+00:00] DONE R08c__stitch__mnv3__stch__s123__Fscr123Bpre123c2 in 153.89 s: {"model_id": "c10__mnv3__stch__s123__Fscr123Bpre123c2", "best_val_acc": 70.48, "test_clean_acc": 70.62, "trainable_params": 288}
+[2026-10-25T19:08:16+00:00] START R08c__stitch__mnv3__stch__s123__Fpre123Bscr123c2 (stitch)
+[2026-10-25T19:10:50+00:00] DONE R08c__stitch__mnv3__stch__s123__Fpre123Bscr123c2 in 153.34 s: {"model_id": "c10__mnv3__stch__s123__Fpre123Bscr123c2", "best_val_acc": 64.02, "test_clean_acc": 65.01, "trainable_params": 288}
+[2026-10-25T19:10:50+00:00] START R08c__stitch__mnv3__stch__s2026__Fpre123Bpre2026c2 (stitch)
+[2026-10-25T19:13:31+00:00] DONE R08c__stitch__mnv3__stch__s2026__Fpre123Bpre2026c2 in 161.55 s: {"model_id": "c10__mnv3__stch__s2026__Fpre123Bpre2026c2", "best_val_acc": 59.699999999999996, "test_clean_acc": 60.919999999999995, "trainable_params": 288}
+[2026-10-25T19:13:31+00:00] START R08c__stitch__mnv3__stch__s2026__Fscr123Bscr2026c2 (stitch)
+[2026-10-25T19:16:11+00:00] DONE R08c__stitch__mnv3__stch__s2026__Fscr123Bscr2026c2 in 160.15 s: {"model_id": "c10__mnv3__stch__s2026__Fscr123Bscr2026c2", "best_val_acc": 63.839999999999996, "test_clean_acc": 62.79, "trainable_params": 288}
+[2026-10-25T19:16:11+00:00] START R08c__stitch__mnv3__stch__s123__FrawBscr123c2 (stitch)
+[2026-10-25T19:18:44+00:00] DONE R08c__stitch__mnv3__stch__s123__FrawBscr123c2 in 152.95 s: {"model_id": "c10__mnv3__stch__s123__FrawBscr123c2", "best_val_acc": 71.78, "test_clean_acc": 71.43, "trainable_params": 288}
+[2026-10-25T19:18:44+00:00] START R08c__stitch__mnv3__stch__s2026__Fscr2026Bpre2026c2 (stitch)
+[2026-10-25T19:21:18+00:00] DONE R08c__stitch__mnv3__stch__s2026__Fscr2026Bpre2026c2 in 153.68 s: {"model_id": "c10__mnv3__stch__s2026__Fscr2026Bpre2026c2", "best_val_acc": 73.9, "test_clean_acc": 73.5, "trainable_params": 288}
+[2026-10-25T19:21:18+00:00] START R08c__stitch__mnv3__stch__s2026__Fpre2026Bscr2026c2 (stitch)
+[2026-10-25T19:23:53+00:00] DONE R08c__stitch__mnv3__stch__s2026__Fpre2026Bscr2026c2 in 154.6 s: {"model_id": "c10__mnv3__stch__s2026__Fpre2026Bscr2026c2", "best_val_acc": 69.04, "test_clean_acc": 68.75, "trainable_params": 288}
+[2026-10-25T19:23:53+00:00] START R08c__stitch__mnv3__stch__s42__Fpre2026Bpre42c2 (stitch)
+[2026-10-25T19:26:25+00:00] DONE R08c__stitch__mnv3__stch__s42__Fpre2026Bpre42c2 in 152.92 s: {"model_id": "c10__mnv3__stch__s42__Fpre2026Bpre42c2", "best_val_acc": 56.58, "test_clean_acc": 57.95, "trainable_params": 288}
+[2026-10-25T19:26:25+00:00] START R08c__stitch__mnv3__stch__s42__Fscr2026Bscr42c2 (stitch)
+[2026-10-25T19:28:58+00:00] DONE R08c__stitch__mnv3__stch__s42__Fscr2026Bscr42c2 in 153.07 s: {"model_id": "c10__mnv3__stch__s42__Fscr2026Bscr42c2", "best_val_acc": 65.60000000000001, "test_clean_acc": 65.57, "trainable_params": 288}
+[2026-10-25T19:28:58+00:00] START R08c__stitch__mnv3__stch__s2026__FrawBscr2026c2 (stitch)
+[2026-10-25T19:31:31+00:00] DONE R08c__stitch__mnv3__stch__s2026__FrawBscr2026c2 in 152.83 s: {"model_id": "c10__mnv3__stch__s2026__FrawBscr2026c2", "best_val_acc": 65.25999999999999, "test_clean_acc": 63.78, "trainable_params": 288}
+[2026-10-25T19:31:31+00:00] START R08c__bank__mnv3__c2 (bank)
+[2026-10-25T19:31:31+00:00] bank R08c__bank__mnv3__c2: mobilenetv3 K=15 profile=stitch conditions=7 mcdrop_passes=0 amp=False
+[2026-10-25T19:31:51+00:00]   [1/7] clean_test: K=15 n=10000 15.6s mean acc=67.42
+[2026-10-25T19:32:10+00:00]   [2/7] jpeg128_pil420_q003: K=15 n=10000 19.3s mean acc=32.31
+[2026-10-25T19:32:30+00:00]   [3/7] jpeg128_pil420_q005: K=15 n=10000 19.3s mean acc=41.42
+[2026-10-25T19:32:49+00:00]   [4/7] jpeg128_pil420_q008: K=15 n=10000 19.7s mean acc=48.96
+[2026-10-25T19:33:09+00:00]   [5/7] jpeg128_pil420_q010: K=15 n=10000 19.1s mean acc=52.02
+[2026-10-25T19:34:05+00:00]   [6/7] c10c_gaussian_noise_s3: K=15 n=10000 56.1s mean acc=24.43
+[2026-10-25T19:34:20+00:00]   [7/7] ll_add_b0.25_n0.06: K=15 n=10000 15.3s mean acc=10.16
+[2026-10-25T19:34:20+00:00] DONE R08c__bank__mnv3__c2 in 168.71 s: {"arch": "mobilenetv3", "profile": "stitch", "models": 15, "conditions": 7, "computed": 7, "skipped_complete": 0, "compute_seconds": 162.96, "mcdrop_passes": 0}
+[2026-10-25T19:34:20+00:00] START R08c__stitch__mnv3__stch__s42__Fscr42Bpre42c3 (stitch)
+[2026-10-25T19:36:53+00:00] DONE R08c__stitch__mnv3__stch__s42__Fscr42Bpre42c3 in 152.83 s: {"model_id": "c10__mnv3__stch__s42__Fscr42Bpre42c3", "best_val_acc": 52.959999999999994, "test_clean_acc": 54.09, "trainable_params": 624}
+[2026-10-25T19:36:53+00:00] START R08c__stitch__mnv3__stch__s42__Fpre42Bscr42c3 (stitch)
+[2026-10-25T19:39:26+00:00] DONE R08c__stitch__mnv3__stch__s42__Fpre42Bscr42c3 in 153.61 s: {"model_id": "c10__mnv3__stch__s42__Fpre42Bscr42c3", "best_val_acc": 68.96, "test_clean_acc": 68.76, "trainable_params": 624}
+[2026-10-25T19:39:26+00:00] START R08c__stitch__mnv3__stch__s123__Fpre42Bpre123c3 (stitch)
+[2026-10-25T19:41:59+00:00] DONE R08c__stitch__mnv3__stch__s123__Fpre42Bpre123c3 in 152.52 s: {"model_id": "c10__mnv3__stch__s123__Fpre42Bpre123c3", "best_val_acc": 21.12, "test_clean_acc": 19.7, "trainable_params": 624}
+[2026-10-25T19:41:59+00:00] START R08c__stitch__mnv3__stch__s123__Fscr42Bscr123c3 (stitch)
+[2026-10-25T19:44:33+00:00] DONE R08c__stitch__mnv3__stch__s123__Fscr42Bscr123c3 in 153.87 s: {"model_id": "c10__mnv3__stch__s123__Fscr42Bscr123c3", "best_val_acc": 68.10000000000001, "test_clean_acc": 68.64, "trainable_params": 624}
+[2026-10-25T19:44:33+00:00] START R08c__stitch__mnv3__stch__s42__FrawBscr42c3 (stitch)
+[2026-10-25T19:47:06+00:00] DONE R08c__stitch__mnv3__stch__s42__FrawBscr42c3 in 153.52 s: {"model_id": "c10__mnv3__stch__s42__FrawBscr42c3", "best_val_acc": 70.19999999999999, "test_clean_acc": 69.0, "trainable_params": 624}
+[2026-10-25T19:47:06+00:00] START R08c__stitch__mnv3__stch__s123__Fscr123Bpre123c3 (stitch)
+[2026-10-25T19:49:40+00:00] DONE R08c__stitch__mnv3__stch__s123__Fscr123Bpre123c3 in 153.8 s: {"model_id": "c10__mnv3__stch__s123__Fscr123Bpre123c3", "best_val_acc": 46.86, "test_clean_acc": 46.18, "trainable_params": 624}
+[2026-10-25T19:49:40+00:00] START R08c__stitch__mnv3__stch__s123__Fpre123Bscr123c3 (stitch)
+[2026-10-25T19:52:14+00:00] DONE R08c__stitch__mnv3__stch__s123__Fpre123Bscr123c3 in 153.43 s: {"model_id": "c10__mnv3__stch__s123__Fpre123Bscr123c3", "best_val_acc": 71.84, "test_clean_acc": 71.3, "trainable_params": 624}
+[2026-10-25T19:52:14+00:00] START R08c__stitch__mnv3__stch__s2026__Fpre123Bpre2026c3 (stitch)
+[2026-10-25T19:54:48+00:00] DONE R08c__stitch__mnv3__stch__s2026__Fpre123Bpre2026c3 in 154.15 s: {"model_id": "c10__mnv3__stch__s2026__Fpre123Bpre2026c3", "best_val_acc": 75.03999999999999, "test_clean_acc": 74.4, "trainable_params": 624}
+[2026-10-25T19:54:48+00:00] START R08c__stitch__mnv3__stch__s2026__Fscr123Bscr2026c3 (stitch)
+[2026-10-25T19:57:22+00:00] DONE R08c__stitch__mnv3__stch__s2026__Fscr123Bscr2026c3 in 154.02 s: {"model_id": "c10__mnv3__stch__s2026__Fscr123Bscr2026c3", "best_val_acc": 68.84, "test_clean_acc": 69.19999999999999, "trainable_params": 624}
+[2026-10-25T19:57:22+00:00] START R08c__stitch__mnv3__stch__s123__FrawBscr123c3 (stitch)
+[2026-10-25T19:59:57+00:00] DONE R08c__stitch__mnv3__stch__s123__FrawBscr123c3 in 154.85 s: {"model_id": "c10__mnv3__stch__s123__FrawBscr123c3", "best_val_acc": 72.1, "test_clean_acc": 71.83, "trainable_params": 624}
+[2026-10-25T19:59:57+00:00] START R08c__stitch__mnv3__stch__s2026__Fscr2026Bpre2026c3 (stitch)
+[2026-10-25T20:02:31+00:00] DONE R08c__stitch__mnv3__stch__s2026__Fscr2026Bpre2026c3 in 154.64 s: {"model_id": "c10__mnv3__stch__s2026__Fscr2026Bpre2026c3", "best_val_acc": 55.279999999999994, "test_clean_acc": 56.2, "trainable_params": 624}
+[2026-10-25T20:02:31+00:00] START R08c__stitch__mnv3__stch__s2026__Fpre2026Bscr2026c3 (stitch)
+[2026-10-25T20:05:07+00:00] DONE R08c__stitch__mnv3__stch__s2026__Fpre2026Bscr2026c3 in 155.76 s: {"model_id": "c10__mnv3__stch__s2026__Fpre2026Bscr2026c3", "best_val_acc": 64.53999999999999, "test_clean_acc": 64.89, "trainable_params": 624}
+[2026-10-25T20:05:07+00:00] START R08c__stitch__mnv3__stch__s42__Fpre2026Bpre42c3 (stitch)
+[2026-10-25T20:07:43+00:00] DONE R08c__stitch__mnv3__stch__s42__Fpre2026Bpre42c3 in 155.79 s: {"model_id": "c10__mnv3__stch__s42__Fpre2026Bpre42c3", "best_val_acc": 21.38, "test_clean_acc": 22.3, "trainable_params": 624}
+[2026-10-25T20:07:43+00:00] START R08c__stitch__mnv3__stch__s42__Fscr2026Bscr42c3 (stitch)
+[2026-10-25T20:10:18+00:00] DONE R08c__stitch__mnv3__stch__s42__Fscr2026Bscr42c3 in 155.43 s: {"model_id": "c10__mnv3__stch__s42__Fscr2026Bscr42c3", "best_val_acc": 72.08, "test_clean_acc": 71.15, "trainable_params": 624}
+[2026-10-25T20:10:18+00:00] START R08c__stitch__mnv3__stch__s2026__FrawBscr2026c3 (stitch)
+[2026-10-25T20:12:53+00:00] DONE R08c__stitch__mnv3__stch__s2026__FrawBscr2026c3 in 155.01 s: {"model_id": "c10__mnv3__stch__s2026__FrawBscr2026c3", "best_val_acc": 68.74, "test_clean_acc": 67.57, "trainable_params": 624}
+[2026-10-25T20:12:53+00:00] START R08c__bank__mnv3__c3 (bank)
+[2026-10-25T20:12:53+00:00] bank R08c__bank__mnv3__c3: mobilenetv3 K=15 profile=stitch conditions=7 mcdrop_passes=0 amp=False
+[2026-10-25T20:13:13+00:00]   [1/7] clean_test: K=15 n=10000 15.5s mean acc=59.68
+[2026-10-25T20:13:28+00:00]   [2/7] jpeg128_pil420_q003: K=15 n=10000 14.9s mean acc=34.48
+[2026-10-25T20:13:43+00:00]   [3/7] jpeg128_pil420_q005: K=15 n=10000 14.6s mean acc=43.21
+[2026-10-25T20:13:57+00:00]   [4/7] jpeg128_pil420_q008: K=15 n=10000 14.6s mean acc=49.27
+[2026-10-25T20:14:12+00:00]   [5/7] jpeg128_pil420_q010: K=15 n=10000 14.6s mean acc=51.47
+[2026-10-25T20:14:27+00:00]   [6/7] c10c_gaussian_noise_s3: K=15 n=10000 14.9s mean acc=23.45
+[2026-10-25T20:14:42+00:00]   [7/7] ll_add_b0.25_n0.06: K=15 n=10000 15.2s mean acc=10.30
+[2026-10-25T20:14:42+00:00] DONE R08c__bank__mnv3__c3 in 108.49 s: {"arch": "mobilenetv3", "profile": "stitch", "models": 15, "conditions": 7, "computed": 7, "skipped_complete": 0, "compute_seconds": 102.85000000000001, "mcdrop_passes": 0}
+[2026-10-25T20:14:42+00:00] START R08c__stitch__mnv3__stch__s42__Fscr42Bpre42c5 (stitch)
+[2026-10-25T20:17:16+00:00] DONE R08c__stitch__mnv3__stch__s42__Fscr42Bpre42c5 in 154.02 s: {"model_id": "c10__mnv3__stch__s42__Fscr42Bpre42c5", "best_val_acc": 55.24, "test_clean_acc": 55.120000000000005, "trainable_params": 1680}
+[2026-10-25T20:17:16+00:00] START R08c__stitch__mnv3__stch__s42__Fpre42Bscr42c5 (stitch)
+[2026-10-25T20:19:51+00:00] DONE R08c__stitch__mnv3__stch__s42__Fpre42Bscr42c5 in 154.81 s: {"model_id": "c10__mnv3__stch__s42__Fpre42Bscr42c5", "best_val_acc": 69.02000000000001, "test_clean_acc": 70.0, "trainable_params": 1680}
+[2026-10-25T20:19:51+00:00] START R08c__stitch__mnv3__stch__s123__Fpre42Bpre123c5 (stitch)
+[2026-10-25T20:22:26+00:00] DONE R08c__stitch__mnv3__stch__s123__Fpre42Bpre123c5 in 155.42 s: {"model_id": "c10__mnv3__stch__s123__Fpre42Bpre123c5", "best_val_acc": 85.28, "test_clean_acc": 84.99, "trainable_params": 1680}
+[2026-10-25T20:22:26+00:00] START R08c__stitch__mnv3__stch__s123__Fscr42Bscr123c5 (stitch)
+[2026-10-25T20:25:00+00:00] DONE R08c__stitch__mnv3__stch__s123__Fscr42Bscr123c5 in 154.34 s: {"model_id": "c10__mnv3__stch__s123__Fscr42Bscr123c5", "best_val_acc": 69.8, "test_clean_acc": 70.24000000000001, "trainable_params": 1680}
+[2026-10-25T20:25:00+00:00] START R08c__stitch__mnv3__stch__s42__FrawBscr42c5 (stitch)
+[2026-10-25T20:27:35+00:00] DONE R08c__stitch__mnv3__stch__s42__FrawBscr42c5 in 154.97 s: {"model_id": "c10__mnv3__stch__s42__FrawBscr42c5", "best_val_acc": 70.72, "test_clean_acc": 70.94, "trainable_params": 1680}
+[2026-10-25T20:27:35+00:00] START R08c__stitch__mnv3__stch__s123__Fscr123Bpre123c5 (stitch)
+[2026-10-25T20:30:11+00:00] DONE R08c__stitch__mnv3__stch__s123__Fscr123Bpre123c5 in 155.52 s: {"model_id": "c10__mnv3__stch__s123__Fscr123Bpre123c5", "best_val_acc": 64.62, "test_clean_acc": 65.22, "trainable_params": 1680}
+[2026-10-25T20:30:11+00:00] START R08c__stitch__mnv3__stch__s123__Fpre123Bscr123c5 (stitch)
+[2026-10-25T20:32:47+00:00] DONE R08c__stitch__mnv3__stch__s123__Fpre123Bscr123c5 in 156.28 s: {"model_id": "c10__mnv3__stch__s123__Fpre123Bscr123c5", "best_val_acc": 70.62, "test_clean_acc": 70.59, "trainable_params": 1680}
+[2026-10-25T20:32:47+00:00] START R08c__stitch__mnv3__stch__s2026__Fpre123Bpre2026c5 (stitch)
+[2026-10-25T20:35:23+00:00] DONE R08c__stitch__mnv3__stch__s2026__Fpre123Bpre2026c5 in 156.02 s: {"model_id": "c10__mnv3__stch__s2026__Fpre123Bpre2026c5", "best_val_acc": 82.5, "test_clean_acc": 81.54, "trainable_params": 1680}
+[2026-10-25T20:35:23+00:00] START R08c__stitch__mnv3__stch__s2026__Fscr123Bscr2026c5 (stitch)
+[2026-10-25T20:38:00+00:00] DONE R08c__stitch__mnv3__stch__s2026__Fscr123Bscr2026c5 in 156.66 s: {"model_id": "c10__mnv3__stch__s2026__Fscr123Bscr2026c5", "best_val_acc": 68.78, "test_clean_acc": 68.49, "trainable_params": 1680}
+[2026-10-25T20:38:00+00:00] START R08c__stitch__mnv3__stch__s123__FrawBscr123c5 (stitch)
+[2026-10-25T20:40:37+00:00] DONE R08c__stitch__mnv3__stch__s123__FrawBscr123c5 in 156.8 s: {"model_id": "c10__mnv3__stch__s123__FrawBscr123c5", "best_val_acc": 69.22, "test_clean_acc": 68.82000000000001, "trainable_params": 1680}
+[2026-10-25T20:40:37+00:00] START R08c__stitch__mnv3__stch__s2026__Fscr2026Bpre2026c5 (stitch)
+[2026-10-25T20:43:14+00:00] DONE R08c__stitch__mnv3__stch__s2026__Fscr2026Bpre2026c5 in 157.18 s: {"model_id": "c10__mnv3__stch__s2026__Fscr2026Bpre2026c5", "best_val_acc": 70.62, "test_clean_acc": 70.53, "trainable_params": 1680}
+[2026-10-25T20:43:14+00:00] START R08c__stitch__mnv3__stch__s2026__Fpre2026Bscr2026c5 (stitch)
+[2026-10-25T20:45:49+00:00] DONE R08c__stitch__mnv3__stch__s2026__Fpre2026Bscr2026c5 in 154.87 s: {"model_id": "c10__mnv3__stch__s2026__Fpre2026Bscr2026c5", "best_val_acc": 69.46, "test_clean_acc": 69.55, "trainable_params": 1680}
+[2026-10-25T20:45:49+00:00] START R08c__stitch__mnv3__stch__s42__Fpre2026Bpre42c5 (stitch)
+[2026-10-25T20:48:24+00:00] DONE R08c__stitch__mnv3__stch__s42__Fpre2026Bpre42c5 in 155.2 s: {"model_id": "c10__mnv3__stch__s42__Fpre2026Bpre42c5", "best_val_acc": 83.8, "test_clean_acc": 82.92, "trainable_params": 1680}
+[2026-10-25T20:48:24+00:00] START R08c__stitch__mnv3__stch__s42__Fscr2026Bscr42c5 (stitch)
+[2026-10-25T20:51:00+00:00] DONE R08c__stitch__mnv3__stch__s42__Fscr2026Bscr42c5 in 155.6 s: {"model_id": "c10__mnv3__stch__s42__Fscr2026Bscr42c5", "best_val_acc": 71.61999999999999, "test_clean_acc": 72.46000000000001, "trainable_params": 1680}
+[2026-10-25T20:51:00+00:00] START R08c__stitch__mnv3__stch__s2026__FrawBscr2026c5 (stitch)
+[2026-10-25T20:53:35+00:00] DONE R08c__stitch__mnv3__stch__s2026__FrawBscr2026c5 in 155.55 s: {"model_id": "c10__mnv3__stch__s2026__FrawBscr2026c5", "best_val_acc": 68.06, "test_clean_acc": 67.4, "trainable_params": 1680}
+[2026-10-25T20:53:35+00:00] START R08c__bank__mnv3__c5 (bank)
+[2026-10-25T20:53:35+00:00] bank R08c__bank__mnv3__c5: mobilenetv3 K=15 profile=stitch conditions=7 mcdrop_passes=0 amp=False
+[2026-10-25T20:53:55+00:00]   [1/7] clean_test: K=15 n=10000 15.5s mean acc=71.25
+[2026-10-25T20:54:10+00:00]   [2/7] jpeg128_pil420_q003: K=15 n=10000 14.9s mean acc=33.27
+[2026-10-25T20:54:24+00:00]   [3/7] jpeg128_pil420_q005: K=15 n=10000 14.6s mean acc=44.29
+[2026-10-25T20:54:39+00:00]   [4/7] jpeg128_pil420_q008: K=15 n=10000 14.5s mean acc=54.55
+[2026-10-25T20:54:53+00:00]   [5/7] jpeg128_pil420_q010: K=15 n=10000 14.6s mean acc=58.69
+[2026-10-25T20:55:08+00:00]   [6/7] c10c_gaussian_noise_s3: K=15 n=10000 14.8s mean acc=31.23
+[2026-10-25T20:55:23+00:00]   [7/7] ll_add_b0.25_n0.06: K=15 n=10000 15.1s mean acc=11.11
+[2026-10-25T20:55:23+00:00] DONE R08c__bank__mnv3__c5 in 108.25 s: {"arch": "mobilenetv3", "profile": "stitch", "models": 15, "conditions": 7, "computed": 7, "skipped_complete": 0, "compute_seconds": 102.55000000000001, "mcdrop_passes": 0}
+[2026-10-25T20:55:23+00:00] START R08c__stitch__mnv3__stch__s42__Fscr42Bpre42c8 (stitch)
+[2026-10-25T20:57:57+00:00] DONE R08c__stitch__mnv3__stch__s42__Fscr42Bpre42c8 in 153.14 s: {"model_id": "c10__mnv3__stch__s42__Fscr42Bpre42c8", "best_val_acc": 63.06, "test_clean_acc": 62.6, "trainable_params": 2400}
+[2026-10-25T20:57:57+00:00] START R08c__stitch__mnv3__stch__s42__Fpre42Bscr42c8 (stitch)
+[2026-10-25T21:00:29+00:00] DONE R08c__stitch__mnv3__stch__s42__Fpre42Bscr42c8 in 152.84 s: {"model_id": "c10__mnv3__stch__s42__Fpre42Bscr42c8", "best_val_acc": 69.24, "test_clean_acc": 69.17999999999999, "trainable_params": 2400}
+[2026-10-25T21:00:29+00:00] START R08c__stitch__mnv3__stch__s123__Fpre42Bpre123c8 (stitch)
+[2026-10-25T21:03:05+00:00] DONE R08c__stitch__mnv3__stch__s123__Fpre42Bpre123c8 in 155.34 s: {"model_id": "c10__mnv3__stch__s123__Fpre42Bpre123c8", "best_val_acc": 79.4, "test_clean_acc": 78.68, "trainable_params": 2400}
+[2026-10-25T21:03:05+00:00] START R08c__stitch__mnv3__stch__s123__Fscr42Bscr123c8 (stitch)
+[2026-10-25T21:05:39+00:00] DONE R08c__stitch__mnv3__stch__s123__Fscr42Bscr123c8 in 154.27 s: {"model_id": "c10__mnv3__stch__s123__Fscr42Bscr123c8", "best_val_acc": 72.14, "test_clean_acc": 72.21, "trainable_params": 2400}
+[2026-10-25T21:05:39+00:00] START R08c__stitch__mnv3__stch__s42__FrawBscr42c8 (stitch)
+[2026-10-25T21:08:15+00:00] DONE R08c__stitch__mnv3__stch__s42__FrawBscr42c8 in 155.62 s: {"model_id": "c10__mnv3__stch__s42__FrawBscr42c8", "best_val_acc": 67.36, "test_clean_acc": 66.71000000000001, "trainable_params": 2400}
+[2026-10-25T21:08:15+00:00] START R08c__stitch__mnv3__stch__s123__Fscr123Bpre123c8 (stitch)
+[2026-10-25T21:10:50+00:00] DONE R08c__stitch__mnv3__stch__s123__Fscr123Bpre123c8 in 155.03 s: {"model_id": "c10__mnv3__stch__s123__Fscr123Bpre123c8", "best_val_acc": 60.38, "test_clean_acc": 61.029999999999994, "trainable_params": 2400}
+[2026-10-25T21:10:50+00:00] START R08c__stitch__mnv3__stch__s123__Fpre123Bscr123c8 (stitch)
+[2026-10-25T21:13:25+00:00] DONE R08c__stitch__mnv3__stch__s123__Fpre123Bscr123c8 in 155.33 s: {"model_id": "c10__mnv3__stch__s123__Fpre123Bscr123c8", "best_val_acc": 69.1, "test_clean_acc": 69.04, "trainable_params": 2400}
+[2026-10-25T21:13:25+00:00] START R08c__stitch__mnv3__stch__s2026__Fpre123Bpre2026c8 (stitch)
+[2026-10-25T21:16:01+00:00] DONE R08c__stitch__mnv3__stch__s2026__Fpre123Bpre2026c8 in 156.37 s: {"model_id": "c10__mnv3__stch__s2026__Fpre123Bpre2026c8", "best_val_acc": 68.60000000000001, "test_clean_acc": 67.55, "trainable_params": 2400}
+[2026-10-25T21:16:01+00:00] START R08c__stitch__mnv3__stch__s2026__Fscr123Bscr2026c8 (stitch)
+[2026-10-25T21:18:38+00:00] DONE R08c__stitch__mnv3__stch__s2026__Fscr123Bscr2026c8 in 156.21 s: {"model_id": "c10__mnv3__stch__s2026__Fscr123Bscr2026c8", "best_val_acc": 70.6, "test_clean_acc": 70.62, "trainable_params": 2400}
+[2026-10-25T21:18:38+00:00] START R08c__stitch__mnv3__stch__s123__FrawBscr123c8 (stitch)
+[2026-10-25T21:21:13+00:00] DONE R08c__stitch__mnv3__stch__s123__FrawBscr123c8 in 155.49 s: {"model_id": "c10__mnv3__stch__s123__FrawBscr123c8", "best_val_acc": 63.480000000000004, "test_clean_acc": 63.980000000000004, "trainable_params": 2400}
+[2026-10-25T21:21:13+00:00] START R08c__stitch__mnv3__stch__s2026__Fscr2026Bpre2026c8 (stitch)
+[2026-10-25T21:23:48+00:00] DONE R08c__stitch__mnv3__stch__s2026__Fscr2026Bpre2026c8 in 154.55 s: {"model_id": "c10__mnv3__stch__s2026__Fscr2026Bpre2026c8", "best_val_acc": 62.92, "test_clean_acc": 63.44, "trainable_params": 2400}
+[2026-10-25T21:23:48+00:00] START R08c__stitch__mnv3__stch__s2026__Fpre2026Bscr2026c8 (stitch)
+[2026-10-25T21:26:22+00:00] DONE R08c__stitch__mnv3__stch__s2026__Fpre2026Bscr2026c8 in 154.13 s: {"model_id": "c10__mnv3__stch__s2026__Fpre2026Bscr2026c8", "best_val_acc": 67.84, "test_clean_acc": 67.55, "trainable_params": 2400}
+[2026-10-25T21:26:22+00:00] START R08c__stitch__mnv3__stch__s42__Fpre2026Bpre42c8 (stitch)
+[2026-10-25T21:28:55+00:00] DONE R08c__stitch__mnv3__stch__s42__Fpre2026Bpre42c8 in 153.11 s: {"model_id": "c10__mnv3__stch__s42__Fpre2026Bpre42c8", "best_val_acc": 77.53999999999999, "test_clean_acc": 76.7, "trainable_params": 2400}
+[2026-10-25T21:28:55+00:00] START R08c__stitch__mnv3__stch__s42__Fscr2026Bscr42c8 (stitch)
+[2026-10-25T21:31:28+00:00] DONE R08c__stitch__mnv3__stch__s42__Fscr2026Bscr42c8 in 153.35 s: {"model_id": "c10__mnv3__stch__s42__Fscr2026Bscr42c8", "best_val_acc": 72.89999999999999, "test_clean_acc": 73.48, "trainable_params": 2400}
+[2026-10-25T21:31:28+00:00] START R08c__stitch__mnv3__stch__s2026__FrawBscr2026c8 (stitch)
+[2026-10-25T21:34:05+00:00] DONE R08c__stitch__mnv3__stch__s2026__FrawBscr2026c8 in 156.43 s: {"model_id": "c10__mnv3__stch__s2026__FrawBscr2026c8", "best_val_acc": 63.0, "test_clean_acc": 63.39, "trainable_params": 2400}
+[2026-10-25T21:34:05+00:00] START R08c__bank__mnv3__c8 (bank)
+[2026-10-25T21:34:05+00:00] bank R08c__bank__mnv3__c8: mobilenetv3 K=15 profile=stitch conditions=7 mcdrop_passes=0 amp=False
+[2026-10-25T21:34:24+00:00]   [1/7] clean_test: K=15 n=10000 15.6s mean acc=68.41
+[2026-10-25T21:34:39+00:00]   [2/7] jpeg128_pil420_q003: K=15 n=10000 14.9s mean acc=29.47
+[2026-10-25T21:34:54+00:00]   [3/7] jpeg128_pil420_q005: K=15 n=10000 14.7s mean acc=40.43
+[2026-10-25T21:35:09+00:00]   [4/7] jpeg128_pil420_q008: K=15 n=10000 14.5s mean acc=50.98
+[2026-10-25T21:35:23+00:00]   [5/7] jpeg128_pil420_q010: K=15 n=10000 14.6s mean acc=54.92
+[2026-10-25T21:35:38+00:00]   [6/7] c10c_gaussian_noise_s3: K=15 n=10000 14.8s mean acc=26.65
+[2026-10-25T21:35:53+00:00]   [7/7] ll_add_b0.25_n0.06: K=15 n=10000 15.1s mean acc=11.63
+[2026-10-25T21:35:53+00:00] DONE R08c__bank__mnv3__c8 in 108.44 s: {"arch": "mobilenetv3", "profile": "stitch", "models": 15, "conditions": 7, "computed": 7, "skipped_complete": 0, "compute_seconds": 102.66, "mcdrop_passes": 0}
+[2026-10-25T21:35:53+00:00] START R08c__stitch__shuf__stch__s42__Fscr42Bpre42c1 (stitch)
+[2026-10-25T21:38:32+00:00] DONE R08c__stitch__shuf__stch__s42__Fscr42Bpre42c1 in 158.58 s: {"model_id": "c10__shuf__stch__s42__Fscr42Bpre42c1", "best_val_acc": 16.42, "test_clean_acc": 16.66, "trainable_params": 624}
+[2026-10-25T21:38:32+00:00] START R08c__stitch__shuf__stch__s42__Fpre42Bscr42c1 (stitch)
+[2026-10-25T21:41:05+00:00] DONE R08c__stitch__shuf__stch__s42__Fpre42Bscr42c1 in 152.92 s: {"model_id": "c10__shuf__stch__s42__Fpre42Bscr42c1", "best_val_acc": 44.4, "test_clean_acc": 44.6, "trainable_params": 624}
+[2026-10-25T21:41:05+00:00] START R08c__stitch__shuf__stch__s123__Fpre42Bpre123c1 (stitch)
+[2026-10-25T21:43:41+00:00] DONE R08c__stitch__shuf__stch__s123__Fpre42Bpre123c1 in 156.5 s: {"model_id": "c10__shuf__stch__s123__Fpre42Bpre123c1", "best_val_acc": 11.34, "test_clean_acc": 10.71, "trainable_params": 624}
+[2026-10-25T21:43:41+00:00] START R08c__stitch__shuf__stch__s123__Fscr42Bscr123c1 (stitch)
+[2026-10-25T21:46:17+00:00] DONE R08c__stitch__shuf__stch__s123__Fscr42Bscr123c1 in 155.87 s: {"model_id": "c10__shuf__stch__s123__Fscr42Bscr123c1", "best_val_acc": 51.019999999999996, "test_clean_acc": 51.73, "trainable_params": 624}
+[2026-10-25T21:46:17+00:00] START R08c__stitch__shuf__stch__s42__FrawBscr42c1 (stitch)
+[2026-10-25T21:48:54+00:00] DONE R08c__stitch__shuf__stch__s42__FrawBscr42c1 in 157.39 s: {"model_id": "c10__shuf__stch__s42__FrawBscr42c1", "best_val_acc": 46.339999999999996, "test_clean_acc": 46.67, "trainable_params": 624}
+[2026-10-25T21:48:54+00:00] START R08c__stitch__shuf__stch__s123__Fscr123Bpre123c1 (stitch)
+[2026-10-25T21:51:27+00:00] DONE R08c__stitch__shuf__stch__s123__Fscr123Bpre123c1 in 152.14 s: {"model_id": "c10__shuf__stch__s123__Fscr123Bpre123c1", "best_val_acc": 11.600000000000001, "test_clean_acc": 11.26, "trainable_params": 624}
+[2026-10-25T21:51:27+00:00] START R08c__stitch__shuf__stch__s123__Fpre123Bscr123c1 (stitch)
+[2026-10-25T21:54:00+00:00] DONE R08c__stitch__shuf__stch__s123__Fpre123Bscr123c1 in 153.02 s: {"model_id": "c10__shuf__stch__s123__Fpre123Bscr123c1", "best_val_acc": 52.019999999999996, "test_clean_acc": 50.9, "trainable_params": 624}
+[2026-10-25T21:54:00+00:00] START R08c__stitch__shuf__stch__s2026__Fpre123Bpre2026c1 (stitch)
+[2026-10-25T21:56:34+00:00] DONE R08c__stitch__shuf__stch__s2026__Fpre123Bpre2026c1 in 154.86 s: {"model_id": "c10__shuf__stch__s2026__Fpre123Bpre2026c1", "best_val_acc": 12.86, "test_clean_acc": 11.85, "trainable_params": 624}
+[2026-10-25T21:56:34+00:00] START R08c__stitch__shuf__stch__s2026__Fscr123Bscr2026c1 (stitch)
+[2026-10-25T21:59:10+00:00] DONE R08c__stitch__shuf__stch__s2026__Fscr123Bscr2026c1 in 155.97 s: {"model_id": "c10__shuf__stch__s2026__Fscr123Bscr2026c1", "best_val_acc": 47.24, "test_clean_acc": 47.03, "trainable_params": 624}
+[2026-10-25T21:59:10+00:00] START R08c__stitch__shuf__stch__s123__FrawBscr123c1 (stitch)
+[2026-10-25T22:01:43+00:00] DONE R08c__stitch__shuf__stch__s123__FrawBscr123c1 in 152.93 s: {"model_id": "c10__shuf__stch__s123__FrawBscr123c1", "best_val_acc": 47.52, "test_clean_acc": 47.010000000000005, "trainable_params": 624}
+[2026-10-25T22:01:43+00:00] START R08c__stitch__shuf__stch__s2026__Fscr2026Bpre2026c1 (stitch)
+[2026-10-25T22:04:16+00:00] DONE R08c__stitch__shuf__stch__s2026__Fscr2026Bpre2026c1 in 153.15 s: {"model_id": "c10__shuf__stch__s2026__Fscr2026Bpre2026c1", "best_val_acc": 13.120000000000001, "test_clean_acc": 12.44, "trainable_params": 624}
+[2026-10-25T22:04:16+00:00] START R08c__stitch__shuf__stch__s2026__Fpre2026Bscr2026c1 (stitch)
+[2026-10-25T22:06:49+00:00] DONE R08c__stitch__shuf__stch__s2026__Fpre2026Bscr2026c1 in 152.28 s: {"model_id": "c10__shuf__stch__s2026__Fpre2026Bscr2026c1", "best_val_acc": 49.08, "test_clean_acc": 49.730000000000004, "trainable_params": 624}
+[2026-10-25T22:06:49+00:00] START R08c__stitch__shuf__stch__s42__Fpre2026Bpre42c1 (stitch)
+[2026-10-25T22:09:22+00:00] DONE R08c__stitch__shuf__stch__s42__Fpre2026Bpre42c1 in 153.03 s: {"model_id": "c10__shuf__stch__s42__Fpre2026Bpre42c1", "best_val_acc": 16.8, "test_clean_acc": 16.34, "trainable_params": 624}
+[2026-10-25T22:09:22+00:00] START R08c__stitch__shuf__stch__s42__Fscr2026Bscr42c1 (stitch)
+[2026-10-25T22:11:54+00:00] DONE R08c__stitch__shuf__stch__s42__Fscr2026Bscr42c1 in 152.72 s: {"model_id": "c10__shuf__stch__s42__Fscr2026Bscr42c1", "best_val_acc": 45.18, "test_clean_acc": 45.59, "trainable_params": 624}
+[2026-10-25T22:11:54+00:00] START R08c__stitch__shuf__stch__s2026__FrawBscr2026c1 (stitch)
+[2026-10-25T22:14:28+00:00] DONE R08c__stitch__shuf__stch__s2026__FrawBscr2026c1 in 153.32 s: {"model_id": "c10__shuf__stch__s2026__FrawBscr2026c1", "best_val_acc": 48.02, "test_clean_acc": 47.589999999999996, "trainable_params": 624}
+[2026-10-25T22:14:28+00:00] START R08c__bank__shuf__c1 (bank)
+[2026-10-25T22:14:28+00:00] bank R08c__bank__shuf__c1: shufflenetv2 K=15 profile=stitch conditions=7 mcdrop_passes=0 amp=False
+[2026-10-25T22:14:43+00:00]   [1/7] clean_test: K=15 n=10000 12.1s mean acc=34.01
+[2026-10-25T22:14:55+00:00]   [2/7] jpeg128_pil420_q003: K=15 n=10000 11.7s mean acc=24.36
+[2026-10-25T22:15:06+00:00]   [3/7] jpeg128_pil420_q005: K=15 n=10000 11.4s mean acc=27.59
+[2026-10-25T22:15:18+00:00]   [4/7] jpeg128_pil420_q008: K=15 n=10000 11.4s mean acc=30.04
+[2026-10-25T22:15:29+00:00]   [5/7] jpeg128_pil420_q010: K=15 n=10000 11.3s mean acc=31.00
+[2026-10-25T22:15:41+00:00]   [6/7] c10c_gaussian_noise_s3: K=15 n=10000 11.5s mean acc=26.99
+[2026-10-25T22:15:53+00:00]   [7/7] ll_add_b0.25_n0.06: K=15 n=10000 12.0s mean acc=10.72
+[2026-10-25T22:15:53+00:00] DONE R08c__bank__shuf__c1 in 84.88 s: {"arch": "shufflenetv2", "profile": "stitch", "models": 15, "conditions": 7, "computed": 7, "skipped_complete": 0, "compute_seconds": 79.98000000000002, "mcdrop_passes": 0}
+[2026-10-25T22:15:53+00:00] START R08c__stitch__shuf__stch__s42__Fscr42Bpre42c2 (stitch)
+[2026-10-25T22:18:25+00:00] DONE R08c__stitch__shuf__stch__s42__Fscr42Bpre42c2 in 152.71 s: {"model_id": "c10__shuf__stch__s42__Fscr42Bpre42c2", "best_val_acc": 15.06, "test_clean_acc": 15.57, "trainable_params": 2400}
+[2026-10-25T22:18:25+00:00] START R08c__stitch__shuf__stch__s42__Fpre42Bscr42c2 (stitch)
+[2026-10-25T22:20:59+00:00] DONE R08c__stitch__shuf__stch__s42__Fpre42Bscr42c2 in 153.35 s: {"model_id": "c10__shuf__stch__s42__Fpre42Bscr42c2", "best_val_acc": 55.059999999999995, "test_clean_acc": 55.43, "trainable_params": 2400}
+[2026-10-25T22:20:59+00:00] START R08c__stitch__shuf__stch__s123__Fpre42Bpre123c2 (stitch)
+[2026-10-25T22:23:32+00:00] DONE R08c__stitch__shuf__stch__s123__Fpre42Bpre123c2 in 153.61 s: {"model_id": "c10__shuf__stch__s123__Fpre42Bpre123c2", "best_val_acc": 29.14, "test_clean_acc": 29.23, "trainable_params": 2400}
+[2026-10-25T22:23:32+00:00] START R08c__stitch__shuf__stch__s123__Fscr42Bscr123c2 (stitch)
+[2026-10-25T22:26:05+00:00] DONE R08c__stitch__shuf__stch__s123__Fscr42Bscr123c2 in 152.94 s: {"model_id": "c10__shuf__stch__s123__Fscr42Bscr123c2", "best_val_acc": 50.78, "test_clean_acc": 51.83, "trainable_params": 2400}
+[2026-10-25T22:26:05+00:00] START R08c__stitch__shuf__stch__s42__FrawBscr42c2 (stitch)
+[2026-10-25T22:28:39+00:00] DONE R08c__stitch__shuf__stch__s42__FrawBscr42c2 in 153.64 s: {"model_id": "c10__shuf__stch__s42__FrawBscr42c2", "best_val_acc": 54.800000000000004, "test_clean_acc": 54.76, "trainable_params": 2400}
+[2026-10-25T22:28:39+00:00] START R08c__stitch__shuf__stch__s123__Fscr123Bpre123c2 (stitch)
+[2026-10-25T22:31:11+00:00] DONE R08c__stitch__shuf__stch__s123__Fscr123Bpre123c2 in 152.43 s: {"model_id": "c10__shuf__stch__s123__Fscr123Bpre123c2", "best_val_acc": 27.42, "test_clean_acc": 27.250000000000004, "trainable_params": 2400}
+[2026-10-25T22:31:11+00:00] START R08c__stitch__shuf__stch__s123__Fpre123Bscr123c2 (stitch)
+[2026-10-25T22:33:44+00:00] DONE R08c__stitch__shuf__stch__s123__Fpre123Bscr123c2 in 152.25 s: {"model_id": "c10__shuf__stch__s123__Fpre123Bscr123c2", "best_val_acc": 59.38, "test_clean_acc": 58.17, "trainable_params": 2400}
+[2026-10-25T22:33:44+00:00] START R08c__stitch__shuf__stch__s2026__Fpre123Bpre2026c2 (stitch)
+[2026-10-25T22:36:16+00:00] DONE R08c__stitch__shuf__stch__s2026__Fpre123Bpre2026c2 in 152.52 s: {"model_id": "c10__shuf__stch__s2026__Fpre123Bpre2026c2", "best_val_acc": 26.779999999999998, "test_clean_acc": 27.02, "trainable_params": 2400}
+[2026-10-25T22:36:16+00:00] START R08c__stitch__shuf__stch__s2026__Fscr123Bscr2026c2 (stitch)
+[2026-10-25T22:38:48+00:00] DONE R08c__stitch__shuf__stch__s2026__Fscr123Bscr2026c2 in 152.32 s: {"model_id": "c10__shuf__stch__s2026__Fscr123Bscr2026c2", "best_val_acc": 51.5, "test_clean_acc": 51.66, "trainable_params": 2400}
+[2026-10-25T22:38:49+00:00] START R08c__stitch__shuf__stch__s123__FrawBscr123c2 (stitch)
+[2026-10-25T22:41:21+00:00] DONE R08c__stitch__shuf__stch__s123__FrawBscr123c2 in 152.77 s: {"model_id": "c10__shuf__stch__s123__FrawBscr123c2", "best_val_acc": 58.099999999999994, "test_clean_acc": 57.36, "trainable_params": 2400}
+[2026-10-25T22:41:21+00:00] START R08c__stitch__shuf__stch__s2026__Fscr2026Bpre2026c2 (stitch)
+[2026-10-25T22:43:55+00:00] DONE R08c__stitch__shuf__stch__s2026__Fscr2026Bpre2026c2 in 153.46 s: {"model_id": "c10__shuf__stch__s2026__Fscr2026Bpre2026c2", "best_val_acc": 26.179999999999996, "test_clean_acc": 26.32, "trainable_params": 2400}
+[2026-10-25T22:43:55+00:00] START R08c__stitch__shuf__stch__s2026__Fpre2026Bscr2026c2 (stitch)
+[2026-10-25T22:46:27+00:00] DONE R08c__stitch__shuf__stch__s2026__Fpre2026Bscr2026c2 in 152.76 s: {"model_id": "c10__shuf__stch__s2026__Fpre2026Bscr2026c2", "best_val_acc": 57.879999999999995, "test_clean_acc": 58.95, "trainable_params": 2400}
+[2026-10-25T22:46:27+00:00] START R08c__stitch__shuf__stch__s42__Fpre2026Bpre42c2 (stitch)
+[2026-10-25T22:49:01+00:00] DONE R08c__stitch__shuf__stch__s42__Fpre2026Bpre42c2 in 153.31 s: {"model_id": "c10__shuf__stch__s42__Fpre2026Bpre42c2", "best_val_acc": 17.599999999999998, "test_clean_acc": 17.580000000000002, "trainable_params": 2400}
+[2026-10-25T22:49:01+00:00] START R08c__stitch__shuf__stch__s42__Fscr2026Bscr42c2 (stitch)
+[2026-10-25T22:51:34+00:00] DONE R08c__stitch__shuf__stch__s42__Fscr2026Bscr42c2 in 153.52 s: {"model_id": "c10__shuf__stch__s42__Fscr2026Bscr42c2", "best_val_acc": 51.0, "test_clean_acc": 51.78, "trainable_params": 2400}
+[2026-10-25T22:51:34+00:00] START R08c__stitch__shuf__stch__s2026__FrawBscr2026c2 (stitch)
+[2026-10-25T22:54:08+00:00] DONE R08c__stitch__shuf__stch__s2026__FrawBscr2026c2 in 153.21 s: {"model_id": "c10__shuf__stch__s2026__FrawBscr2026c2", "best_val_acc": 58.4, "test_clean_acc": 57.54, "trainable_params": 2400}
+[2026-10-25T22:54:08+00:00] START R08c__bank__shuf__c2 (bank)
+[2026-10-25T22:54:08+00:00] bank R08c__bank__shuf__c2: shufflenetv2 K=15 profile=stitch conditions=7 mcdrop_passes=0 amp=False
+[2026-10-25T22:54:23+00:00]   [1/7] clean_test: K=15 n=10000 11.9s mean acc=42.70
+[2026-10-25T22:54:35+00:00]   [2/7] jpeg128_pil420_q003: K=15 n=10000 11.4s mean acc=28.14
+[2026-10-25T22:54:46+00:00]   [3/7] jpeg128_pil420_q005: K=15 n=10000 11.4s mean acc=32.38
+[2026-10-25T22:54:57+00:00]   [4/7] jpeg128_pil420_q008: K=15 n=10000 11.2s mean acc=36.74
+[2026-10-25T22:55:08+00:00]   [5/7] jpeg128_pil420_q010: K=15 n=10000 11.2s mean acc=38.34
+[2026-10-25T22:55:20+00:00]   [6/7] c10c_gaussian_noise_s3: K=15 n=10000 11.3s mean acc=30.53
+[2026-10-25T22:55:32+00:00]   [7/7] ll_add_b0.25_n0.06: K=15 n=10000 12.1s mean acc=11.72
+[2026-10-25T22:55:32+00:00] DONE R08c__bank__shuf__c2 in 84.33 s: {"arch": "shufflenetv2", "profile": "stitch", "models": 15, "conditions": 7, "computed": 7, "skipped_complete": 0, "compute_seconds": 79.05, "mcdrop_passes": 0}
+[2026-10-25T22:55:32+00:00] START R08c__stitch__mvit__stch__s42__Fscr42Bpre42c2 (stitch)
+[2026-10-25T22:58:27+00:00] DONE R08c__stitch__mvit__stch__s42__Fscr42Bpre42c2 in 175.47 s: {"model_id": "c10__mvit__stch__s42__Fscr42Bpre42c2", "best_val_acc": 55.120000000000005, "test_clean_acc": 54.7, "trainable_params": 288}
+[2026-10-25T22:58:27+00:00] START R08c__stitch__mvit__stch__s42__Fpre42Bscr42c2 (stitch)
+[2026-10-25T23:01:15+00:00] DONE R08c__stitch__mvit__stch__s42__Fpre42Bscr42c2 in 167.3 s: {"model_id": "c10__mvit__stch__s42__Fpre42Bscr42c2", "best_val_acc": 58.64, "test_clean_acc": 59.07, "trainable_params": 288}
+[2026-10-25T23:01:15+00:00] START R08c__stitch__mvit__stch__s123__Fpre42Bpre123c2 (stitch)
+[2026-10-25T23:04:07+00:00] DONE R08c__stitch__mvit__stch__s123__Fpre42Bpre123c2 in 171.88 s: {"model_id": "c10__mvit__stch__s123__Fpre42Bpre123c2", "best_val_acc": 78.12, "test_clean_acc": 79.25999999999999, "trainable_params": 288}
+[2026-10-25T23:04:07+00:00] START R08c__stitch__mvit__stch__s123__Fscr42Bscr123c2 (stitch)
+[2026-10-25T23:07:00+00:00] DONE R08c__stitch__mvit__stch__s123__Fscr42Bscr123c2 in 173.08 s: {"model_id": "c10__mvit__stch__s123__Fscr42Bscr123c2", "best_val_acc": 70.34, "test_clean_acc": 70.19, "trainable_params": 288}
+[2026-10-25T23:07:00+00:00] START R08c__stitch__mvit__stch__s42__FrawBscr42c2 (stitch)
+[2026-10-25T23:09:45+00:00] DONE R08c__stitch__mvit__stch__s42__FrawBscr42c2 in 165.23 s: {"model_id": "c10__mvit__stch__s42__FrawBscr42c2", "best_val_acc": 49.38, "test_clean_acc": 49.09, "trainable_params": 288}
+[2026-10-25T23:09:45+00:00] START R08c__stitch__mvit__stch__s123__Fscr123Bpre123c2 (stitch)
+[2026-10-25T23:12:34+00:00] DONE R08c__stitch__mvit__stch__s123__Fscr123Bpre123c2 in 169.08 s: {"model_id": "c10__mvit__stch__s123__Fscr123Bpre123c2", "best_val_acc": 33.379999999999995, "test_clean_acc": 33.03, "trainable_params": 288}
+[2026-10-25T23:12:34+00:00] START R08c__stitch__mvit__stch__s123__Fpre123Bscr123c2 (stitch)
+[2026-10-25T23:15:20+00:00] DONE R08c__stitch__mvit__stch__s123__Fpre123Bscr123c2 in 165.92 s: {"model_id": "c10__mvit__stch__s123__Fpre123Bscr123c2", "best_val_acc": 50.44, "test_clean_acc": 50.21, "trainable_params": 288}
+[2026-10-25T23:15:20+00:00] START R08c__stitch__mvit__stch__s2026__Fpre123Bpre2026c2 (stitch)
+[2026-10-25T23:18:11+00:00] DONE R08c__stitch__mvit__stch__s2026__Fpre123Bpre2026c2 in 170.66 s: {"model_id": "c10__mvit__stch__s2026__Fpre123Bpre2026c2", "best_val_acc": 79.94, "test_clean_acc": 81.02000000000001, "trainable_params": 288}
+[2026-10-25T23:18:11+00:00] START R08c__stitch__mvit__stch__s2026__Fscr123Bscr2026c2 (stitch)
+[2026-10-25T23:21:01+00:00] DONE R08c__stitch__mvit__stch__s2026__Fscr123Bscr2026c2 in 170.29 s: {"model_id": "c10__mvit__stch__s2026__Fscr123Bscr2026c2", "best_val_acc": 70.92, "test_clean_acc": 71.09, "trainable_params": 288}
+[2026-10-25T23:21:01+00:00] START R08c__stitch__mvit__stch__s123__FrawBscr123c2 (stitch)
+[2026-10-25T23:23:51+00:00] DONE R08c__stitch__mvit__stch__s123__FrawBscr123c2 in 170.64 s: {"model_id": "c10__mvit__stch__s123__FrawBscr123c2", "best_val_acc": 62.239999999999995, "test_clean_acc": 62.11, "trainable_params": 288}
+[2026-10-25T23:23:51+00:00] START R08c__stitch__mvit__stch__s2026__Fscr2026Bpre2026c2 (stitch)
+[2026-10-25T23:26:42+00:00] DONE R08c__stitch__mvit__stch__s2026__Fscr2026Bpre2026c2 in 170.65 s: {"model_id": "c10__mvit__stch__s2026__Fscr2026Bpre2026c2", "best_val_acc": 49.559999999999995, "test_clean_acc": 48.82, "trainable_params": 288}
+[2026-10-25T23:26:42+00:00] START R08c__stitch__mvit__stch__s2026__Fpre2026Bscr2026c2 (stitch)
+[2026-10-25T23:29:32+00:00] DONE R08c__stitch__mvit__stch__s2026__Fpre2026Bscr2026c2 in 169.98 s: {"model_id": "c10__mvit__stch__s2026__Fpre2026Bscr2026c2", "best_val_acc": 60.940000000000005, "test_clean_acc": 60.67, "trainable_params": 288}
+[2026-10-25T23:29:32+00:00] START R08c__stitch__mvit__stch__s42__Fpre2026Bpre42c2 (stitch)
+[2026-10-25T23:32:22+00:00] DONE R08c__stitch__mvit__stch__s42__Fpre2026Bpre42c2 in 170.19 s: {"model_id": "c10__mvit__stch__s42__Fpre2026Bpre42c2", "best_val_acc": 75.98, "test_clean_acc": 76.83, "trainable_params": 288}
+[2026-10-25T23:32:22+00:00] START R08c__stitch__mvit__stch__s42__Fscr2026Bscr42c2 (stitch)
+[2026-10-25T23:35:12+00:00] DONE R08c__stitch__mvit__stch__s42__Fscr2026Bscr42c2 in 169.42 s: {"model_id": "c10__mvit__stch__s42__Fscr2026Bscr42c2", "best_val_acc": 66.44, "test_clean_acc": 66.9, "trainable_params": 288}
+[2026-10-25T23:35:12+00:00] START R08c__stitch__mvit__stch__s2026__FrawBscr2026c2 (stitch)
+[2026-10-25T23:37:52+00:00] DONE R08c__stitch__mvit__stch__s2026__FrawBscr2026c2 in 160.55 s: {"model_id": "c10__mvit__stch__s2026__FrawBscr2026c2", "best_val_acc": 50.480000000000004, "test_clean_acc": 49.09, "trainable_params": 288}
+[2026-10-25T23:37:52+00:00] START R08c__bank__mvit__c2 (bank)
+[2026-10-25T23:37:52+00:00] bank R08c__bank__mvit__c2: mobilevit K=15 profile=stitch conditions=7 mcdrop_passes=0 amp=False
+[2026-10-25T23:38:42+00:00]   [1/7] clean_test: K=15 n=10000 44.3s mean acc=60.81
+[2026-10-25T23:39:25+00:00]   [2/7] jpeg128_pil420_q003: K=15 n=10000 43.2s mean acc=31.03
+[2026-10-25T23:40:08+00:00]   [3/7] jpeg128_pil420_q005: K=15 n=10000 43.6s mean acc=38.87
+[2026-10-25T23:40:52+00:00]   [4/7] jpeg128_pil420_q008: K=15 n=10000 43.4s mean acc=45.46
+[2026-10-25T23:41:35+00:00]   [5/7] jpeg128_pil420_q010: K=15 n=10000 43.5s mean acc=47.70
+[2026-10-25T23:42:19+00:00]   [6/7] c10c_gaussian_noise_s3: K=15 n=10000 43.6s mean acc=26.73
+[2026-10-25T23:43:03+00:00]   [7/7] ll_add_b0.25_n0.06: K=15 n=10000 43.9s mean acc=10.54
+[2026-10-25T23:43:03+00:00] DONE R08c__bank__mvit__c2 in 310.66 s: {"arch": "mobilevit", "profile": "stitch", "models": 15, "conditions": 7, "computed": 7, "skipped_complete": 0, "compute_seconds": 303.91999999999996, "mcdrop_passes": 0}
+[2026-10-25T23:43:03+00:00] START R08c__stitch__mvit__stch__s42__Fscr42Bpre42c3 (stitch)
+[2026-10-25T23:45:44+00:00] DONE R08c__stitch__mvit__stch__s42__Fscr42Bpre42c3 in 161.54 s: {"model_id": "c10__mvit__stch__s42__Fscr42Bpre42c3", "best_val_acc": 20.5, "test_clean_acc": 20.349999999999998, "trainable_params": 624}
+[2026-10-25T23:45:44+00:00] START R08c__stitch__mvit__stch__s42__Fpre42Bscr42c3 (stitch)
+[2026-10-25T23:48:27+00:00] DONE R08c__stitch__mvit__stch__s42__Fpre42Bscr42c3 in 162.12 s: {"model_id": "c10__mvit__stch__s42__Fpre42Bscr42c3", "best_val_acc": 69.34, "test_clean_acc": 69.28, "trainable_params": 624}
+[2026-10-25T23:48:27+00:00] START R08c__stitch__mvit__stch__s123__Fpre42Bpre123c3 (stitch)
+[2026-10-25T23:51:07+00:00] DONE R08c__stitch__mvit__stch__s123__Fpre42Bpre123c3 in 160.73 s: {"model_id": "c10__mvit__stch__s123__Fpre42Bpre123c3", "best_val_acc": 24.3, "test_clean_acc": 25.4, "trainable_params": 624}
+[2026-10-25T23:51:07+00:00] START R08c__stitch__mvit__stch__s123__Fscr42Bscr123c3 (stitch)
+[2026-10-25T23:53:49+00:00] DONE R08c__stitch__mvit__stch__s123__Fscr42Bscr123c3 in 161.31 s: {"model_id": "c10__mvit__stch__s123__Fscr42Bscr123c3", "best_val_acc": 68.72, "test_clean_acc": 69.15, "trainable_params": 624}
+[2026-10-25T23:53:49+00:00] START R08c__stitch__mvit__stch__s42__FrawBscr42c3 (stitch)
+[2026-10-25T23:56:31+00:00] DONE R08c__stitch__mvit__stch__s42__FrawBscr42c3 in 161.98 s: {"model_id": "c10__mvit__stch__s42__FrawBscr42c3", "best_val_acc": 53.1, "test_clean_acc": 53.21, "trainable_params": 624}
+[2026-10-25T23:56:31+00:00] START R08c__stitch__mvit__stch__s123__Fscr123Bpre123c3 (stitch)
+[2026-10-25T23:59:13+00:00] DONE R08c__stitch__mvit__stch__s123__Fscr123Bpre123c3 in 162.25 s: {"model_id": "c10__mvit__stch__s123__Fscr123Bpre123c3", "best_val_acc": 17.46, "test_clean_acc": 17.97, "trainable_params": 624}
+[2026-10-25T23:59:13+00:00] START R08c__stitch__mvit__stch__s123__Fpre123Bscr123c3 (stitch)
+[2026-10-26T00:01:55+00:00] DONE R08c__stitch__mvit__stch__s123__Fpre123Bscr123c3 in 161.72 s: {"model_id": "c10__mvit__stch__s123__Fpre123Bscr123c3", "best_val_acc": 64.88000000000001, "test_clean_acc": 64.59, "trainable_params": 624}
+[2026-10-26T00:01:55+00:00] START R08c__stitch__mvit__stch__s2026__Fpre123Bpre2026c3 (stitch)
+[2026-10-26T00:04:37+00:00] DONE R08c__stitch__mvit__stch__s2026__Fpre123Bpre2026c3 in 162.35 s: {"model_id": "c10__mvit__stch__s2026__Fpre123Bpre2026c3", "best_val_acc": 16.439999999999998, "test_clean_acc": 16.74, "trainable_params": 624}
+[2026-10-26T00:04:37+00:00] START R08c__stitch__mvit__stch__s2026__Fscr123Bscr2026c3 (stitch)
+[2026-10-26T00:07:19+00:00] DONE R08c__stitch__mvit__stch__s2026__Fscr123Bscr2026c3 in 162.09 s: {"model_id": "c10__mvit__stch__s2026__Fscr123Bscr2026c3", "best_val_acc": 73.6, "test_clean_acc": 73.59, "trainable_params": 624}
+[2026-10-26T00:07:19+00:00] START R08c__stitch__mvit__stch__s123__FrawBscr123c3 (stitch)
+[2026-10-26T00:10:02+00:00] DONE R08c__stitch__mvit__stch__s123__FrawBscr123c3 in 162.45 s: {"model_id": "c10__mvit__stch__s123__FrawBscr123c3", "best_val_acc": 49.14, "test_clean_acc": 49.59, "trainable_params": 624}
+[2026-10-26T00:10:02+00:00] START R08c__stitch__mvit__stch__s2026__Fscr2026Bpre2026c3 (stitch)
+[2026-10-26T00:12:45+00:00] DONE R08c__stitch__mvit__stch__s2026__Fscr2026Bpre2026c3 in 163.21 s: {"model_id": "c10__mvit__stch__s2026__Fscr2026Bpre2026c3", "best_val_acc": 22.900000000000002, "test_clean_acc": 22.189999999999998, "trainable_params": 624}
+[2026-10-26T00:12:45+00:00] START R08c__stitch__mvit__stch__s2026__Fpre2026Bscr2026c3 (stitch)
+[2026-10-26T00:15:28+00:00] DONE R08c__stitch__mvit__stch__s2026__Fpre2026Bscr2026c3 in 163.49 s: {"model_id": "c10__mvit__stch__s2026__Fpre2026Bscr2026c3", "best_val_acc": 71.28, "test_clean_acc": 70.37, "trainable_params": 624}
+[2026-10-26T00:15:28+00:00] START R08c__stitch__mvit__stch__s42__Fpre2026Bpre42c3 (stitch)
+[2026-10-26T00:18:11+00:00] DONE R08c__stitch__mvit__stch__s42__Fpre2026Bpre42c3 in 163.0 s: {"model_id": "c10__mvit__stch__s42__Fpre2026Bpre42c3", "best_val_acc": 21.72, "test_clean_acc": 22.11, "trainable_params": 624}
+[2026-10-26T00:18:11+00:00] START R08c__stitch__mvit__stch__s42__Fscr2026Bscr42c3 (stitch)
+[2026-10-26T00:20:54+00:00] DONE R08c__stitch__mvit__stch__s42__Fscr2026Bscr42c3 in 162.4 s: {"model_id": "c10__mvit__stch__s42__Fscr2026Bscr42c3", "best_val_acc": 63.75999999999999, "test_clean_acc": 64.84, "trainable_params": 624}
+[2026-10-26T00:20:54+00:00] START R08c__stitch__mvit__stch__s2026__FrawBscr2026c3 (stitch)
+[2026-10-26T00:23:35+00:00] DONE R08c__stitch__mvit__stch__s2026__FrawBscr2026c3 in 161.75 s: {"model_id": "c10__mvit__stch__s2026__FrawBscr2026c3", "best_val_acc": 45.34, "test_clean_acc": 45.87, "trainable_params": 624}
+[2026-10-26T00:23:35+00:00] START R08c__bank__mvit__c3 (bank)
+[2026-10-26T00:23:35+00:00] bank R08c__bank__mvit__c3: mobilevit K=15 profile=stitch conditions=7 mcdrop_passes=0 amp=False
+[2026-10-26T00:24:24+00:00]   [1/7] clean_test: K=15 n=10000 43.7s mean acc=45.68
+[2026-10-26T00:25:07+00:00]   [2/7] jpeg128_pil420_q003: K=15 n=10000 42.5s mean acc=29.49
+[2026-10-26T00:25:50+00:00]   [3/7] jpeg128_pil420_q005: K=15 n=10000 43.0s mean acc=34.25
+[2026-10-26T00:26:33+00:00]   [4/7] jpeg128_pil420_q008: K=15 n=10000 42.7s mean acc=37.31
+[2026-10-26T00:27:15+00:00]   [5/7] jpeg128_pil420_q010: K=15 n=10000 42.8s mean acc=38.74
+[2026-10-26T00:27:58+00:00]   [6/7] c10c_gaussian_noise_s3: K=15 n=10000 42.9s mean acc=24.33
+[2026-10-26T00:28:41+00:00]   [7/7] ll_add_b0.25_n0.06: K=15 n=10000 43.2s mean acc=11.35
+[2026-10-26T00:28:42+00:00] DONE R08c__bank__mvit__c3 in 306.16 s: {"arch": "mobilevit", "profile": "stitch", "models": 15, "conditions": 7, "computed": 7, "skipped_complete": 0, "compute_seconds": 299.27, "mcdrop_passes": 0}
+[2026-10-26T00:28:42+00:00] SUMMARY jobs=128 done=128 skipped=0 failed=0 stopped=0 not_started=0

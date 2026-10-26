@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/kaggle/working/revcore_src/revcore/runner.py", line 184, in _run_jobs
+    summary, outputs = HANDLERS[j['type']](j, ctx)
+                       ~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/kaggle/working/revcore_src/revcore/layerwise.py", line 171, in probe_layers
+    'variance': var[layer], 'low_variance': bool(var[layer] < probes.VARIANCE_FLOOR)})
+                ~~~^^^^^^^
+KeyError: 'features.0.0'

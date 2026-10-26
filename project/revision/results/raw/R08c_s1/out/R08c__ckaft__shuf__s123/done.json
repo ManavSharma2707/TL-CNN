@@ -1,0 +1,43 @@
+{
+  "job_id": "R08c__ckaft__shuf__s123",
+  "type": "cka_ft",
+  "spec": {
+    "arch": "shufflenetv2",
+    "job_id": "R08c__ckaft__shuf__s123",
+    "seed": 123,
+    "type": "cka_ft"
+  },
+  "revcore_sha": "da3cbdb7f4e15bc472ca7c5cc29ee700c39ba590d0e92e21d780671f7c18c5a6",
+  "started": "2026-10-25T20:15:50+00:00",
+  "finished": "2026-10-25T20:34:02+00:00",
+  "wall_s": 1092.27,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "cka_ft.csv",
+    "models.csv"
+  ],
+  "summary": {
+    "model_id": "c10__shuf__pre__s123__jpegft",
+    "best_val_acc": 90.44,
+    "test_clean_acc": 89.84,
+    "layers": 5,
+    "excluded_low_variance": 0,
+    "most_changed": [
+      [
+        "stage4",
+        0.959
+      ],
+      [
+        "conv5",
+        0.9606
+      ],
+      [
+        "stage3",
+        0.9751
+      ]
+    ]
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "6616fb567df6"
+}

@@ -1,0 +1,49 @@
+{
+  "job_id": "R08a__bank__mnv3__s123",
+  "type": "bank",
+  "spec": {
+    "arch": "mobilenetv3",
+    "job_id": "R08a__bank__mnv3__s123",
+    "models": [
+      "c10__mnv3__pre__s123__reinitO0",
+      "c10__mnv3__pre__s123__reinitO1",
+      "c10__mnv3__pre__s123__reinitO2",
+      "c10__mnv3__pre__s123__reinitO3",
+      "c10__mnv3__pre__s123__reinitO4",
+      "c10__mnv3__pre__s123__reinitO5",
+      "c10__mnv3__pre__s123__reinitO6",
+      "c10__mnv3__pre__s123__reinitO7",
+      "c10__mnv3__pre__s123__reinitO8",
+      "c10__mnv3__pre__s123__reinitO9",
+      "c10__mnv3__pre__s123__reinitO10",
+      "c10__mnv3__pre__s123__reinitO11",
+      "c10__mnv3__pre__s123__reinitO12"
+    ],
+    "notes": "X8b single-stage re-init",
+    "profile": "ladder",
+    "type": "bank"
+  },
+  "revcore_sha": "da3cbdb7f4e15bc472ca7c5cc29ee700c39ba590d0e92e21d780671f7c18c5a6",
+  "started": "2026-10-26T01:43:03+00:00",
+  "finished": "2026-10-26T01:48:25+00:00",
+  "wall_s": 322.47,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "bank_index.csv",
+    "metrics.csv",
+    "bank_timing.csv"
+  ],
+  "summary": {
+    "arch": "mobilenetv3",
+    "profile": "ladder",
+    "models": 13,
+    "conditions": 26,
+    "computed": 26,
+    "skipped_complete": 0,
+    "compute_seconds": 315.62,
+    "mcdrop_passes": 0
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "6616fb567df6"
+}

@@ -1,0 +1,51 @@
+{
+  "job_id": "R08c__bank__shuf__c2",
+  "type": "bank",
+  "spec": {
+    "arch": "shufflenetv2",
+    "job_id": "R08c__bank__shuf__c2",
+    "models": [
+      "c10__shuf__stch__s42__Fscr42Bpre42c2",
+      "c10__shuf__stch__s42__Fpre42Bscr42c2",
+      "c10__shuf__stch__s123__Fpre42Bpre123c2",
+      "c10__shuf__stch__s123__Fscr42Bscr123c2",
+      "c10__shuf__stch__s42__FrawBscr42c2",
+      "c10__shuf__stch__s123__Fscr123Bpre123c2",
+      "c10__shuf__stch__s123__Fpre123Bscr123c2",
+      "c10__shuf__stch__s2026__Fpre123Bpre2026c2",
+      "c10__shuf__stch__s2026__Fscr123Bscr2026c2",
+      "c10__shuf__stch__s123__FrawBscr123c2",
+      "c10__shuf__stch__s2026__Fscr2026Bpre2026c2",
+      "c10__shuf__stch__s2026__Fpre2026Bscr2026c2",
+      "c10__shuf__stch__s42__Fpre2026Bpre42c2",
+      "c10__shuf__stch__s42__Fscr2026Bscr42c2",
+      "c10__shuf__stch__s2026__FrawBscr2026c2"
+    ],
+    "notes": "X8c stitched networks of one cut point",
+    "profile": "stitch",
+    "type": "bank"
+  },
+  "revcore_sha": "da3cbdb7f4e15bc472ca7c5cc29ee700c39ba590d0e92e21d780671f7c18c5a6",
+  "started": "2026-10-25T22:54:08+00:00",
+  "finished": "2026-10-25T22:55:32+00:00",
+  "wall_s": 84.33,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "bank_index.csv",
+    "metrics.csv",
+    "bank_timing.csv"
+  ],
+  "summary": {
+    "arch": "shufflenetv2",
+    "profile": "stitch",
+    "models": 15,
+    "conditions": 7,
+    "computed": 7,
+    "skipped_complete": 0,
+    "compute_seconds": 79.05,
+    "mcdrop_passes": 0
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "6616fb567df6"
+}

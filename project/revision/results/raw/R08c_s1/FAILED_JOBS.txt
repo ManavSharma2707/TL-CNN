@@ -1,0 +1,1 @@
+3 job(s) failed: ['R08c__probe__mnv3__cka_jpeg', 'R08c__probe__shuf__cka_jpeg', 'R08c__probe__mvit__cka_jpeg'] (see run_log.txt)
