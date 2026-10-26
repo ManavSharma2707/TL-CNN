@@ -257,6 +257,7 @@ def test_layer_taps_and_rdelta(arch):
     assert set(var) == set(order)
     cka, _v, _o = probes.cka_layers(m, arch, x, v, dev, batch=6, group_bytes=2e6)       # several groups
     assert all(abs(c - 1.0) < 1e-6 or np.isnan(c) for c in cka['same'].values())
+    assert set(_v) == set(order) == set(cka['same']), 'variance must exist for the layers of EVERY group'
 
 
 def test_cka_between_models_self_is_one():
@@ -417,7 +418,7 @@ def test_smoke_stitch_probe_and_cka_ft(smoke):
 # ------------------------------------------------------------------------------ manifests
 MANIFEST_COUNTS = {'R08a_s1': {'train': 33, 'bank': 3}, 'R08a_s2': {'train': 26, 'bank': 2},
                    'R08b_s1': {'train': 27, 'bank': 6}, 'R08b_s2': {'train': 18, 'bank': 3},
-                   'R08c_s1': {'probe_layers': 12, 'cka_ft': 9}, 'R08c_s2': {'stitch': 120, 'bank': 8}}
+                   'R08c_s1': {'probe_layers': 12, 'cka_ft': 9}, 'R08c_s1b': {'probe_layers': 3}, 'R08c_s2': {'stitch': 120, 'bank': 8}}
 
 
 def _manifest(name):
@@ -443,7 +444,7 @@ def test_s05_manifest_counts_and_internal_consistency(name):
         if j['type'] == 'stitch':
             seen.add(jobs.stitch_model_id(j['arch'], j['front'], j['back'], j['cut']))
     banked = {m for j in jl if j['type'] == 'bank' for m in j['models']}
-    if name != 'R08c_s1':
+    if name not in ('R08c_s1', 'R08c_s1b'):
         assert banked == produced, 'every trained / stitched model is in exactly one bank'
         assert sum(len(j['models']) for j in jl if j['type'] == 'bank') == len(produced)
 

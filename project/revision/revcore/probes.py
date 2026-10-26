@@ -216,8 +216,7 @@ def cka_layers(model, arch, x_raw, variants, device, batch=100, group_bytes=GROU
                 feats = tap.forward(xb)
                 for k in group:
                     store[k]['clean'].append(feats[k].flatten(1).float().cpu())
-                if gi == 0:
-                    var_stats.add_clean(feats)
+                var_stats.add_clean(feats)                 # every group's own layers (feats holds only the group)
                 for name, vx in variants.items():
                     feats = tap.forward(vx[i:i + batch].to(device))
                     for k in group:
