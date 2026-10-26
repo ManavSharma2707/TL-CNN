@@ -29,6 +29,8 @@ NAN_OK = {'best_val_acc', 'max_abs_weight_diff_vs_repeat0', 'seed', 'best_epoch'
           # bank metrics.csv: label-based columns are empty for the OOD cells and msp/energy/masked4 for the others (r03() checks where)
           'acc', 'top5', 'ece15', 'adaece15', 'nll', 'brier', 'conf_wrong', 'conf_right', 'msp_mean', 'energy_mean',
           'acc_masked4',
+          # S05 probes: CKA is NaN where a self-HSIC is not positive (squeeze-excite gates of mnv3), HFI where nothing responds above the grey baseline
+          'cka', 'hfi',
           # transfer-dataset training: the A pre-training has no test set
           'test_clean_acc', 'test_clean_top1', 'test_clean_top5', 'test_jpeg128_q005_acc'}   # models.csv: empty for from-scratch starts / imports / snapshots   # cache_meta rows of non-codec caches
 
@@ -370,13 +372,17 @@ def layerwise_nb(raw):
     above chance (twice the chance level), and for the probe jobs the expected model and layer counts with finite values."""
     has_bank = bool(glob.glob(os.path.join(raw, 'out', '*', 'bank_index.csv')))
     problems, info = r03(raw) if has_bank else ([], {})
-    low, n = [], 0
+    low, weak, n = [], [], 0
     for mp in sorted(glob.glob(os.path.join(raw, 'out', '*', 'models.csv'))):
         for r in pd.read_csv(mp).itertuples():
             n += 1
             if r.test_clean_acc < 20.0:
-                low.append(f'{r.model_id}: test {r.test_clean_acc:.1f} %')
+                # a stitched network trains one 1x1 conv + BN for 2 epochs (X8c): a weak stitch is a finding to control for
+                # (clean accuracy / stitching penalty), not a failed run, so it is reported and not flagged
+                (weak if r.model_id.split('__')[2] == 'stch' else low).append(f'{r.model_id}: test {r.test_clean_acc:.1f} %')
     info['trained_models'] = n
+    if weak:
+        info['weak_stitches_below_20pct'] = len(weak)
     if low:
         problems.append(f'{len(low)} model(s) near chance: {low[:4]}')
     for dj in sorted(glob.glob(os.path.join(raw, 'out', '*', 'done.json'))):
@@ -406,7 +412,7 @@ def layerwise_nb(raw):
 
 
 SPECIFIC = {'R00': r00, 'R01a': r01a, 'R01b': r01b, 'R03a': r03, 'R03b': r03, 'R03c_s1': r03, 'R03c_s2': r03, 'R07c': r03,
-            **{nb: layerwise_nb for nb in ('R08a_s1', 'R08a_s2', 'R08b_s1', 'R08b_s2', 'R08c_s1', 'R08c_s2')},
+            **{nb: layerwise_nb for nb in ('R08a_s1', 'R08a_s2', 'R08b_s1', 'R08b_s2', 'R08c_s1', 'R08c_s1b', 'R08c_s2')},
             **{nb: xfer_nb for nb in ('R04a', 'R04b', 'R04c', 'R04d', 'R05a', 'R05b', 'R05c', 'R06a', 'R06b', 'R06c', 'R06d')}}
 
 

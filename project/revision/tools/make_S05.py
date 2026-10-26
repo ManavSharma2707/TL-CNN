@@ -13,6 +13,7 @@ R02c) so that each holds complete seed groups.
            on stages 0-4: LR x10, shrink-and-perturb, transplant from the scratch model of the seed (9 runs)
   R08b_s2  X8a mvit x sec3: first k in {0,1,2,3,4}, freeze first k = 2                                          (18 runs)
   R08c_s1  X8d layer probes (4 kinds x 3 archs, 11 models each), X8f JPEG fine-tuning + CKA (3 archs x sec3)
+  R08c_s1b the three `cka_jpeg` probes of R08c_s1 only (re-run after a bug fix)
   R08c_s2  X8c stitching (120 stitched models, one `stitch` bank per arch and cut point)
 R08c is two manifests because the budget model puts one notebook at ~12.8 h, above the 8 h guard and the session limit (D-055).
 """
@@ -124,6 +125,9 @@ def build():
     m['R08b_s2'] = grouped('R08b', 'mobilevit', SEC3, ladder_ivs((0, 1, 2, 3, 4), (), (2,)), 'X8a cumulative ladder')
     m['R08c_s1'] = r08c_probes_ckaft()
     m['R08c_s2'] = r08c_stitching()
+    # re-run of the three cka_jpeg probes that crashed on the first run (layer variances were only kept for the first layer
+    # group, D-059); same job ids, so their outputs complete R08c_s1. The 18 finished jobs are not in this manifest.
+    m['R08c_s1b'] = [j for j in m['R08c_s1'] if j['type'] == 'probe_layers' and j['what'] == 'cka_jpeg']
     return m
 
 
