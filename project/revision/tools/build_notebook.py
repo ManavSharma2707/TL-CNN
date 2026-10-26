@@ -109,6 +109,15 @@ META = {
     'R08c': {'title': 'X8 representation experiments: shard 1 = per-layer probes of raw-ImageNet / pretrained / scratch models (X8d) + JPEG fine-tuning with CKA (X8f), shard 2 = model stitching (X8c, 120 stitched networks) with `stitch` banks',
              'accelerator': 'GPU T4 x1', 'internet': False, 'hours': '6.1 (shard 1) / 6.7 (shard 2)',
              'publish': 'the output as a dataset whose name contains `tlcnn-out-R08c-s1` (shard 1) or `tlcnn-out-R08c-s2` (shard 2)'},
+    'R09a': {'title': 'X10a augmentation comparability: the base recipe plus one policy (AugMix with JSD loss, PixMix with fractals, photometric, scratch + AugMix) x 3 seeds, with the `aug` condition bank; shard 1 = MobileNetV3, 2 = ShuffleNetV2, 3 = MobileViT seeds 42 / 123, 4 = MobileViT seed 2026',
+             'accelerator': 'GPU T4 x1', 'internet': False, 'hours': '6.2 (shard 1) / 6.4 (shard 2) / 4.8 (shard 3) / 2.5 (shard 4), measured on a T4 with 4 loader workers', 'time_budget_h': 10.5, 'num_workers': 4,
+             'publish': 'the output as a dataset whose name contains `tlcnn-out-R09a-s1` ... `-s4` (shard number)'},
+    'R09b': {'title': 'X10b/c/e/f augmentation comparability: held-out photometric, WebP-only, brightness-only, matched-ops AugMix (shards 1-2: MobileNetV3, ShuffleNetV2), scratch + photometric and low-pass augmentation (shard 3: MobileNetV3; shard 4: ShuffleNetV2 and MobileViT), with the `aug` condition bank',
+             'accelerator': 'GPU T4 x1', 'internet': False, 'hours': '5.7 (shard 1) / 5.9 (shard 2) / 3.1 (shard 3) / 5.8 (shard 4), measured on a T4 with 4 loader workers', 'time_budget_h': 10.5, 'num_workers': 4,
+             'publish': 'the output as a dataset whose name contains `tlcnn-out-R09b-s1` ... `-s4` (shard number)'},
+    'R09chk': {'title': 'Check run for the R09 notebooks: 40 real optimiser steps per architecture and augmentation policy on the real inputs, loader-worker scaling, GPU memory, and one evaluation condition of every family of the `aug` profile',
+               'accelerator': 'GPU T4 x1', 'internet': False, 'hours': 0.7, 'time_budget_h': 1.5, 'num_workers': 3,
+               'publish': ''},
     'R03a': {'title': 'Logit bank, MobileNetV3-Small: core profile (20 models), extended profile (ext5 seeds, 10 models), MC dropout (20 passes)',
              'accelerator': 'GPU T4 x1', 'internet': False, 'hours': 3.3,
              'publish': 'the output as a dataset whose name contains `tlcnn-out-R03a`'},
@@ -193,6 +202,7 @@ source, the job manifest and the source hash below; no code is imported from any
         "os.makedirs(WORK, exist_ok=True)\n"
         "os.environ.setdefault('REVCORE_WORK', WORK)\n"
         + (f"os.environ.setdefault('TIME_BUDGET_H', '{meta['time_budget_h']}')\n" if meta.get('time_budget_h') else '')
+        + (f"os.environ.setdefault('REVCORE_NUM_WORKERS', str(max(2, min({meta['num_workers']}, os.cpu_count() or 4))))\n" if meta.get('num_workers') else '')
         + "print('writing embedded revcore sources to', SRC_ROOT)\n"))
     for fn in module_files():
         text = open(os.path.join(REV, 'revcore', fn), encoding='utf-8').read().replace('\r\n', '\n')

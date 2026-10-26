@@ -1,0 +1,10 @@
+policy,images_per_s,aug_cost_factor,workers,cpus,torch,n_batches,passes
+base,597.5,1.0,2,8,2.13.0+cpu,14,3
+augmix,179.2,3.334,2,8,2.13.0+cpu,14,3
+pixmix,335.1,1.783,2,8,2.13.0+cpu,14,3
+photo,506.4,1.18,2,8,2.13.0+cpu,14,3
+photo_heldout,479.9,1.245,2,8,2.13.0+cpu,14,3
+webp_only,333.5,1.792,2,8,2.13.0+cpu,14,3
+bright_only,649.3,0.92,2,8,2.13.0+cpu,14,3
+augmix_photo,139.3,4.289,2,8,2.13.0+cpu,14,3
+lowpass,486.8,1.227,2,8,2.13.0+cpu,14,3
