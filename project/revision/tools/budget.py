@@ -70,7 +70,10 @@ PROVISIONAL_12EP_MIN = {'mobilenetv3': 10.0, 'shufflenetv2': 8.0, 'mobilevit': 2
 
 DONE = {'R00': ['R00'], 'R01a': ['R01a'], 'R02a': ['R02a'], 'R02b': ['R02b'], 'R02c': ['R02c_s1', 'R02c_s2'],
         'R07a': ['R07a'], 'R07b': ['R07b'], 'R03a': ['R03a'], 'R03b': ['R03b'],
-        'R03c': ['R03c_s1', 'R03c_s2'], 'R07c': ['R07c']}
+        'R03c': ['R03c_s1', 'R03c_s2'], 'R07c': ['R07c'],
+        # S04 / S05 notebooks, from their ingested job wall times
+        **{nb: [nb] for nb in ('R04a', 'R04b', 'R04c', 'R04d', 'R05a', 'R05b', 'R05c', 'R06a', 'R06b', 'R06c', 'R06d')},
+        'R08a': ['R08a_s1', 'R08a_s2'], 'R08b': ['R08b_s1', 'R08b_s2'], 'R08c': ['R08c_s1', 'R08c_s2']}
 CPU_ONLY = {'R01a', 'R01b'}
 
 
@@ -226,7 +229,7 @@ def build_table(timing):
     # bank notebooks from manifests (R03a/b/c, R07c)
     prov = {'R03a': 1.5, 'R03b': 1.5, 'R03c': 3.5, 'R04a': 8.0, 'R04b': 5.5, 'R05a': 7.0, 'R05b': 4.0, 'R06a': 6.5, 'R06b': 5.0, 'R06c': 5.0}.get
     for nb in ('R03a', 'R03b', 'R03c', 'R07c', 'R04a', 'R04b', 'R04c', 'R04d', 'R05a', 'R05b', 'R05c', 'R06a', 'R06b',
-               'R06c', 'R06d', 'R08a_s1', 'R08a_s2', 'R08b_s1', 'R08b_s2', 'R08c_s1', 'R08c_s2'):
+               'R06c', 'R06d'):
         if nb in DONE:
             continue                              # finished: the `actual` row above
         p = os.path.join(REV, 'jobs', f'{nb}.jsonl')

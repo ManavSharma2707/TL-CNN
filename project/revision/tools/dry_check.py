@@ -108,7 +108,9 @@ def structural(j, fails):
             if j['what'] == 'rdelta' or j['what'] == 'band':
                 r, _var, order = probes.rdelta_layers(m, arch, x, v, dev)
             elif j['what'] == 'cka_jpeg':
-                r, _var, order = probes.cka_layers(m, arch, x, v, dev, group_bytes=1e6)
+                r, _var, order = probes.cka_layers(m, arch, x, v, dev, group_bytes=1e6)      # several layer groups
+                if set(_var) != set(order) or any(set(per) != set(order) for per in r.values()):
+                    fails.append(f"{j['job_id']}: variance / CKA missing for some layers when the layers are split in groups")
             else:
                 r, _b, order = probes.grating_response(m, arch, dev)
             expected = {'mobilenetv3': 65, 'shufflenetv2': 5, 'mobilevit': 7}[arch]
