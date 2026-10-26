@@ -405,6 +405,8 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
   lists them as information (`weak_stitches_below_20pct`). NaN CKA (squeeze-excite gates of mnv3: self-HSIC <= 0) and NaN HFI (no response above
   the grey baseline) are defined results and allowed.
 
+- **D-061** S06 augmentation (X10). (1) Policies live in `revcore/augment.py`, applied to the PIL image after Resize / RandomResizedCrop / HFlip / ColorJitter and before normalisation (on top of the base recipe); AugMix and PixMix follow the official magnitudes and mixing procedure; photometric policies call the evaluation functions (`corruptions.jpeg`, `fft_filter`, the cache's WebP encoder). (2) AugMix / augmix_photo train with one forward pass over the concatenated [clean, aug1, aug2] batch and loss CE(clean) + 12 x JSD (`train._run_epoch_train_jsd`); selection stays best validation accuracy. (3) A policy run is a `train` job with `aug` = the policy and `variant` = the policy name; model id `c10__<arch>__<pre|scr>__s<seed>__<policy>`; no trajectory logging, each notebook ends with `aug` banks over its own models. (4) X10 = 84 runs in eight notebooks (R09a 4 shards, R09b 4 shards; SESSIONS said 7). (5) Whole-pixel translations use nearest sampling (equal to bilinear for integer offsets, tested) and brightness noise comes from torch's generator (as in v1) for loader speed. (6) The R09 notebooks use 4 loader workers (measured ~20 % faster than 2-3 on the 4-vCPU Kaggle machine); the worker count changes the augmentation random stream, not the distribution (D-051), so these runs are comparable to X1 statistically. (7) Measured on a T4 (check run, 4 workers): AugMix epoch ~175 s, augmix_photo ~230 s, PixMix ~80 s, photo ~75 s, base ~60 s; peak GPU memory <= 6 GB (MobileViT AugMix). Loader cost factors measured locally are in `results/merged/aug_cost_w2.csv`.
+
 ## E. Session log (append below; newest last)
 
 <!-- template:
@@ -631,6 +633,12 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
   0.93-0.95 (mvit) and 0.96 (shuf), i.e. the 12-epoch JPEG fine-tune moves every layer only slightly (mnv3 not looked at). Stitching results need the penalty control (D-060).
 - R08c_s1b (3 jobs, own output attached) completed and was ingested into R08c_s1: 21/21, validation PASS with the declared sha mixture. All six R08 notebooks are now ingested+validated.
 - Nothing analysed here (S14 does the analysis). Budget table fixed: it now counts the finished S04/S05 notebooks (209.5 h used, 77.5 h projected remaining).
+
+### 2026-10-26 — S06 — Augmentation notebooks (R09a/b)
+- Built: `augment.py`, JSD loss, policy `train` jobs and validation, preflight for the fractal cache, `tools/make_S06.py` (8 manifests, 84 runs), `tools/make_R09chk.py`, `tools/measure_aug_cost.py`, `dry_check` support for policies, 63 tests in `tests/test_augment.py`. Decision D-061.
+- Verification (user rule: nothing extra on the local machine, no GPU time to waste): unit and SMOKE tests (every policy through the runner), a static parse of every notebook cell, then a Kaggle check run (R09chk: 40 real optimiser steps per architecture and policy on real inputs, worker scaling, one condition of every `aug` family through the bank engine on all three architectures) which passed. The eight R09 notebooks share the same embedded sources (sha 254497b64f43) as that check. `check_selfcontained` was not run locally on these notebooks (the check run replaced it, at the user's request).
+- Pushed 2026-10-26 on the user's instruction, one at a time; all eight running. Projected 40 T4-hours in total (AugMix is 3x more expensive than the plan assumed).
+- Next: when each finishes, fetch `results_bundle.zip`, ingest as `R09a_s1` .. `R09b_s4`, publish outputs, S13 analyses X10.
 
 ## F. Open questions (resolve and strike through)
 

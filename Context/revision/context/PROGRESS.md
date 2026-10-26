@@ -16,7 +16,7 @@ Always update the "Updated" column with the date and session ID.
 | S03 | Bank engine, metrics, R03, budget gate | S01, S02, R00 ingested | done | 2026-10-17 S03 | `condsets`, `evalbank`, `bankjobs`, `metrics`, bank job type, `tools/budget.py`; R03a/b/c (+ R07c) manifests and 7 notebooks built + self-contained; 83 new tests (+1 build-tool regression test), 114 earlier tests still green. **Open: the budget gate needs the quota number (section 5); R03 notebooks are built but not pushed** |
 | S04 | Generalisation R04–R06 | S02, S03, R01b ingested | done | 2026-10-21 S04 | `xfer.py` (GTSRB, Food-disjoint, Tiny-IN A/B/200 data, native-resolution codec conditions), `pretrain` job and `init:<model>` transfers, bank for 43/90/100/200 classes, 11 notebooks (8 pushed 2026-10-21, 3 waiting for a free GPU slot); 15 new tests |
 | S05 | Layer-wise R08a/b/c | S02, S03 | done | 2026-10-26 S05 | interventions, Stitched, probes, 3 job types, 6 manifests / notebooks (R08c split in two, D-055), all self-contained and dry-checked; all six pushed 2026-10-26 after the user's go (see MEMORY section E) |
-| S06 | Augmentation R09a/b | S02, S03, R01a ingested | todo | | |
+| S06 | Augmentation R09a/b | S02, S03, R01a ingested | done | 2026-10-26 S06 | `augment.py` (8 policies), AugMix JSD loss in `train_model`, policy `train` jobs, 8 manifests / notebooks (R09a and R09b in four shards each, D-061), a Kaggle check run (R09chk) passed before the push; all eight pushed 2026-10-26 on the user's instruction (MEMORY section E) |
 | S07 | Data-eff/probe/prevention R10, R11 | S02–S04 | todo | | |
 | S08 | Frequency/shape/repr R12a/b | S03, R01b ingested | todo | | |
 | S10 | A01 core stats + OOD | R03a/b/c ingested | todo | | |
@@ -66,8 +66,8 @@ Status per vocabulary above. Run logistics live only in the private notes.
 | R08a | 2 | X8a mnv3 ladders (s1), X8b single-stage (s2) | S05 | ✔ (2026-10-26) | ingested+validated | 64 / 64 | PASS both shards (33 + 26 trained models, 5 ladder banks of 11 models x 26 conditions) | 2026-10-26 INGEST | actual 17.1 h job wall time (projected 17.0); output -> `tlcnn-out-R08a-s1` / `-s2` still to be published |
 | R08b | 2 | X8a shuf (s1) + X8e plasticity (s1), X8a mvit (s2) | S05 | ✔ (2026-10-26) | ingested+validated | 54 / 54 | PASS both shards (27 + 18 trained models, 9 banks) | 2026-10-26 INGEST | actual 12.2 h (projected 13.6); output -> `tlcnn-out-R08b-s1` / `-s2` still to be published |
 | R08c | 2 | X8d probes + X8f (s1), X8c stitching (s2) | S05 | ✔ (2026-10-26) | ingested+validated | 149 / 149 | PASS both shards (s2: 120 stitched, 8 banks, 11 weak stitches < 20 % reported, D-060; s1: 18 jobs + the 3 `cka_jpeg` probes re-run as `R08c_s1b`, D-059) | 2026-10-26 INGEST | two code shas in s1, declared in `sha_note.txt`; first-run failure records in `results/raw/_superseded/`; actual 8.4 h + 0.1 h; output -> `tlcnn-out-R08c-s1` / `-s2` still to be published |
-| R09a | 4 | X10a |  |  | todo | 0 / 36 (+4 bank) |  |  |  |
-| R09b | 3 | X10b,c,e,f |  |  | todo | 0 / 48 (+3 bank) |  |  |  |
+| R09a | 4 | X10a: s1 mnv3, s2 shuf, s3 mvit seeds 42/123, s4 mvit seed 2026 | S06 | check run on Kaggle (2026-10-26, sha 254497b64f43); static parse of every cell | running | 0 / 36 (+4 bank) |  | 2026-10-26 S06 | projected 6.2 / 6.4 / 4.8 / 2.5 h on a T4 with 4 loader workers; ingest as `R09a_s1` .. `_s4`; outputs -> `tlcnn-out-R09a-s1` .. `-s4` |
+| R09b | 4 | X10b,c,e,f: s1 mnv3 b+c, s2 shuf b+c, s3 mnv3 e+f, s4 shuf + mvit e+f | S06 | as R09a | running | 0 / 48 (+4 bank) |  | 2026-10-26 S06 | projected 5.7 / 5.9 / 3.1 / 5.8 h; ingest as `R09b_s1` .. `_s4` |
 | R10 | 3 | X13a, X13b |  |  | todo |  |  |  |  |
 | R11 | 2 | X14 |  |  | todo |  |  |  |  |
 | R12a | 2 | X9a heat maps |  |  | todo |  |  |  |  |
