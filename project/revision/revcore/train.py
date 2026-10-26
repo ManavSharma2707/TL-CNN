@@ -1,8 +1,9 @@
 """Training loop with v1 `train_model` semantics (cell 7): AdamW, one-cycle, AMP on CUDA,
 best-val selection, per-epoch atomic checkpoint with RNG state, resume.
 
-New in revcore (defaults reproduce v1): `ckpt_dir`; `epoch_callback(epoch, model, row)`
-(logging only -- must never influence selection or touch the global RNG; it may return a dict
+New in revcore (defaults reproduce v1): `jsd_weight` (X10 AugMix: the loader yields (clean, aug1, aug2, label) and the
+loss is cross-entropy of the clean view plus `jsd_weight` times the Jensen-Shannon consistency of the three views);
+`ckpt_dir`; `epoch_callback(epoch, model, row)` (logging only -- must never influence selection or touch the global RNG; it may return a dict
 of extra per-epoch values that is stored in the history / checkpoint); `stop_check()` (True -> stop cleanly
 after the current epoch by raising TimeBudgetExceeded; the checkpoint written for that
 epoch makes the job resumable).
@@ -12,6 +13,7 @@ from collections import defaultdict
 
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 
 from .config import EPOCHS, PEAK_LR, WEIGHT_DECAY, WARMUP_FRAC
 from .checkpoint import ckpt_path, save_checkpoint, load_checkpoint, restore_rng_state
@@ -41,6 +43,37 @@ def _run_epoch_train(model, loader, optimizer, scheduler, scaler, criterion, dev
     return running_loss / total, correct / total
 
 
+def jsd_consistency(logits_clean, logits_aug1, logits_aug2):
+    """Jensen-Shannon divergence of the three softmax outputs (Hendrycks et al. 2020, official AugMix loss)."""
+    p_clean, p_aug1, p_aug2 = (F.softmax(l.float(), dim=1) for l in (logits_clean, logits_aug1, logits_aug2))
+    log_mix = torch.clamp((p_clean + p_aug1 + p_aug2) / 3.0, 1e-7, 1).log()
+    return (F.kl_div(log_mix, p_clean, reduction='batchmean') + F.kl_div(log_mix, p_aug1, reduction='batchmean')
+            + F.kl_div(log_mix, p_aug2, reduction='batchmean')) / 3.0
+
+
+def _run_epoch_train_jsd(model, loader, optimizer, scheduler, scaler, criterion, device, jsd_weight):
+    """AugMix epoch: one forward pass over the concatenated [clean, aug1, aug2] batch (as in the official code), loss =
+    CE(clean) + jsd_weight * JSD. The reported loss is that total loss, the accuracy that of the clean view."""
+    model.train()
+    running_loss, correct, total = 0.0, 0, 0
+    for xc, xa1, xa2, y in loader:
+        xc, xa1, xa2, y = (t.to(device, non_blocking=True) for t in (xc, xa1, xa2, y))
+        n = xc.size(0)
+        optimizer.zero_grad(set_to_none=True)
+        with torch.autocast(device_type=device.type, enabled=(device.type == 'cuda')):
+            logits = model(torch.cat([xc, xa1, xa2], dim=0))
+            lc, l1, l2 = logits[:n], logits[n:2 * n], logits[2 * n:]
+            loss = criterion(lc, y) + jsd_weight * jsd_consistency(lc, l1, l2)
+        scaler.scale(loss).backward()
+        scaler.step(optimizer)
+        scaler.update()
+        scheduler.step()
+        running_loss += loss.item() * n
+        correct += (lc.argmax(1) == y).sum().item()
+        total += n
+    return running_loss / total, correct / total
+
+
 @torch.no_grad()
 def _run_epoch_eval(model, loader, criterion, device):
     model.eval()
@@ -57,7 +90,7 @@ def _run_epoch_eval(model, loader, criterion, device):
 
 
 def train_model(model, train_loader, val_loader, run_name, epochs=EPOCHS, resume=True,
-                device=None, ckpt_dir=None, epoch_callback=None, stop_check=None, lr_groups=None):
+                device=None, ckpt_dir=None, epoch_callback=None, stop_check=None, lr_groups=None, jsd_weight=None):
     device = device or get_device()
     model = model.to(device)
     if lr_groups is None:
@@ -110,7 +143,11 @@ def train_model(model, train_loader, val_loader, run_name, epochs=EPOCHS, resume
     stopped_early = False
     for epoch in range(start_epoch, epochs):
         t0 = time.time()
-        train_loss, train_acc = _run_epoch_train(model, train_loader, optimizer, scheduler, scaler, criterion, device)
+        if jsd_weight is None:
+            train_loss, train_acc = _run_epoch_train(model, train_loader, optimizer, scheduler, scaler, criterion, device)
+        else:
+            train_loss, train_acc = _run_epoch_train_jsd(model, train_loader, optimizer, scheduler, scaler, criterion,
+                                                         device, jsd_weight)
         val_loss, val_acc = _run_epoch_eval(model, val_loader, criterion, device)
         history['epoch'].append(epoch)
         history['lr'].append(scheduler.get_last_lr()[0])

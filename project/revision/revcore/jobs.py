@@ -72,6 +72,7 @@ def validate_job(job):
     return job
 
 
+AUG_POLICIES = ('augmix', 'pixmix', 'photo', 'photo_heldout', 'webp_only', 'bright_only', 'augmix_photo', 'lowpass')  # = augment.POLICIES (tested)
 TRAIN_IMG_SIZE = {'c10': 128, 'gt': 128, 'fd': 224, 'ta': 128, 'tb': 128, 'ti': 128}     # = xfer.IMG_SIZE (tested)
 TRAIN_EPOCHS = {'c10': 12, 'gt': 12, 'fd': 12, 'ta': 30, 'tb': 12, 'ti': 30}              # = xfer.EPOCHS (tested)
 
@@ -92,8 +93,11 @@ def _validate_train(job):
         bad(f"regime {regime!r} must be 'pre', 'scr' or 'init:<model_id>'")
     if regime.startswith('init:') and ds not in ('tb',):
         bad('init:<model_id> transfer is defined for the Tiny-ImageNet B target (tb) only')
-    if job['aug'] != 'base':
-        bad(f"aug {job['aug']!r} is not implemented yet (only 'base')")
+    aug = job['aug']
+    if aug != 'base' and aug not in AUG_POLICIES:
+        bad(f"aug {aug!r} must be 'base' or one of {AUG_POLICIES}")
+    if aug != 'base' and (t != 'train' or ds != 'c10'):
+        bad('augmentation policies (X10) are defined for c10 train jobs only')
     if job['img_size'] != TRAIN_IMG_SIZE[ds]:
         bad(f'img_size must be {TRAIN_IMG_SIZE[ds]} for {ds} (frozen recipe / dataset definition)')
     want_eval = 'traj' if ds == 'c10' else 'none'
@@ -103,12 +107,20 @@ def _validate_train(job):
         bad('epochs must be a positive integer')
     variant = job.get('variant', 'base')
     iv = job.get('intervention')
-    if iv is not None or job.get('start_ckpt'):
+    if aug != 'base':
+        # X10: the frozen recipe plus exactly one named policy; the model id carries the policy as its variant
+        if iv is not None or job.get('start_ckpt'):
+            bad('a policy run is the base recipe plus the policy: no intervention / start_ckpt')
+        if variant != aug:
+            bad(f'variant must be the policy name {aug!r}')
+        if job['epochs'] != TRAIN_EPOCHS[ds]:
+            bad(f'policy runs use the frozen {TRAIN_EPOCHS[ds]} epochs')
+    elif iv is not None or job.get('start_ckpt'):
         _validate_intervention(job, bad)
     elif (job['epochs'] != TRAIN_EPOCHS[ds]) == (variant == 'base'):
         bad(f"epochs={job['epochs']} needs a named variant (e.g. 'long60'); 'base' means exactly {TRAIN_EPOCHS[ds]} epochs for {ds}")
     snaps = job.get('snapshots', [])
-    if snaps and (variant != 'base' or ds != 'c10'):
+    if snaps and (variant != 'base' or ds != 'c10' or aug != 'base'):
         bad('snapshots are only defined for the base variant of c10')
     if any((not isinstance(e, int)) or e < 1 or e > job['epochs'] for e in snaps):
         bad(f"snapshots {snaps} must be epochs within 1..{job['epochs']}")

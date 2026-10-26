@@ -9,6 +9,8 @@ Works on what the NOTEBOOK carries, not on the repository files: the manifest is
   3. EVERY distinct job shape is executed on CPU with the repository code, on the architecture it is meant for: each
      (arch, intervention) is applied to a fresh model and the model is run forward and backward, with the frozen / free
      parameters and the LR groups checked; each (arch, cut) stitch is built and run; each probe (arch, kind) runs on 8 images;
+     each (arch, augmentation policy) draws real views from an image, runs them forward and backward through the policy's loss
+     (cross-entropy, or the JSD loss on the concatenated three views) and the loss gradients must be finite;
   4. every distinct job shape is then run through the real runner in SMOKE mode (one job per (type, arch, kind), tiny
      synthetic data) so that the handlers, writers, done.json and the bank loader are exercised for every architecture.
 Exit status 1 on any failure.
@@ -27,7 +29,7 @@ sys.path.insert(0, HERE)
 import torch  # noqa: E402
 
 from bundle_sha import bundle_sha  # noqa: E402
-from revcore import jobs, models, preflight, probes  # noqa: E402
+from revcore import augment, jobs, models, preflight, probes, train as train_mod  # noqa: E402
 
 
 def embedded_manifest(nb):
@@ -51,7 +53,7 @@ def shape(j):
     """what makes two jobs behave differently: type, arch and the kind of intervention / probe / cut."""
     t = j['type']
     if t == 'train':
-        return (t, j['arch'], tuple(sorted((j.get('intervention') or {}))))
+        return (t, j['arch'], j.get('aug', 'base'), tuple(sorted((j.get('intervention') or {}))))
     if t == 'stitch':
         return (t, j['arch'], j['cut'], j['front'] == 'imagenet')
     if t == 'probe_layers':
@@ -66,7 +68,9 @@ def structural(j, fails):
     arch = j['arch']
     t = j['type']
     try:
-        if t == 'train' and j.get('intervention'):
+        if t == 'train' and j.get('aug', 'base') != 'base':
+            _policy_structural(j, fails)
+        elif t == 'train' and j.get('intervention'):
             torch.manual_seed(0)
             m = models.build_model(arch, pretrained=False)
             donor = models.build_model(arch, pretrained=False) if 'transplant_from' in j['intervention'] else None
@@ -118,6 +122,40 @@ def structural(j, fails):
                 fails.append(f"{j['job_id']}: {len(order)} probed layers, expected {expected}")
     except Exception as e:  # noqa: BLE001
         fails.append(f"{j['job_id']}: structural run failed: {type(e).__name__}: {e}")
+
+
+def _policy_structural(j, fails):
+    """One X10 policy on its architecture: real views from a PIL image, forward + backward through the policy's loss."""
+    import numpy as np
+    import torchvision.transforms as T
+    from PIL import Image
+    arch, name = j['arch'], j['aug']
+    torch.manual_seed(0)
+    np.random.seed(0)
+    mixing = augment.fractals.generate(4, seed=0) if name == 'pixmix' else None
+    pol = augment.make_policy(name, mixing)
+    rs = np.random.RandomState(0)
+    imgs = [Image.fromarray(rs.randint(0, 255, (128, 128, 3)).astype(np.uint8)) for _ in range(3)]
+    views = [pol(im) for im in imgs]
+    if any(len(v) != augment.N_VIEWS[name] for v in views):
+        fails.append(f"{j['job_id']}: wrong number of views")
+    norm = T.Normalize(augment.IMAGENET_MEAN, augment.IMAGENET_STD)
+    cols = [torch.stack([norm(v[k]) for v in views]) for k in range(augment.N_VIEWS[name])]
+    if any((not torch.isfinite(c).all()) for c in cols):
+        fails.append(f"{j['job_id']}: non-finite view")
+    m = models.build_model(arch, pretrained=False)
+    m.train()
+    y = torch.tensor([0, 1, 2])
+    if augment.N_VIEWS[name] == 3:
+        lg = m(torch.cat(cols, dim=0))
+        n = len(y)
+        loss = torch.nn.functional.cross_entropy(lg[:n], y) + augment.JSD_WEIGHT * train_mod.jsd_consistency(lg[:n], lg[n:2 * n], lg[2 * n:])
+    else:
+        loss = torch.nn.functional.cross_entropy(m(cols[0]), y)
+    loss.backward()
+    bad = [n_ for n_, p in m.named_parameters() if p.grad is not None and not torch.isfinite(p.grad).all()]
+    if not torch.isfinite(loss) or bad:
+        fails.append(f"{j['job_id']}: non-finite loss / gradients ({bad[:3]})")
 
 
 def smoke_run(reps, fails):
@@ -180,9 +218,7 @@ def check(path):
         structural(j, fails)                                            # 3
     smoke_reps = {}
     for j in reps:                                                       # 4: one per (type, arch, kind) -- cuts / interventions
-        key = (j['type'], j['arch'], j.get('what'), j.get('profile'),   # are already covered structurally above
-               bool(j.get('intervention')) and tuple(sorted(j['intervention'])) in (('freeze_first',), ('lr_mult',)) and j['arch'] != 'mobilenetv3')
-        smoke_reps.setdefault((key[:4]), j)
+        smoke_reps.setdefault((j['type'], j['arch'], j.get('what'), j.get('profile'), j.get('aug')), j)   # are covered structurally above
     smoke_run(list(smoke_reps.values()), fails)
     return fails
 

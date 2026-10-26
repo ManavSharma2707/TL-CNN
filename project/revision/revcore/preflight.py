@@ -285,6 +285,9 @@ def requirements_for_jobs(jobs):
     if types & {'gate_eval', 'gate_train', 'timing', 'import_ckpt', *LAYERWISE_TYPES} or c10_train:
         reqs.append(('cifar10 (folder name contains cifar-10 / cifar10, holds cifar-10-batches-py)',
                      _cifar10, 'public CIFAR-10 dataset'))
+    if any(j['type'] == 'train' and j.get('aug') == 'pixmix' for j in jobs) and not config.SMOKE:
+        reqs.append(('tlcnn-cache-c10 (holds the fractal images fractals_ifs128.npz for PixMix)',
+                     _cache_has('c10', ['fractals_ifs128']), 'R01a output, published as a dataset'))
     xr = _xfer_requirements(jobs)
     have = {r[0] for r in reqs}
     reqs += [r for r in xr if r[0] not in have]

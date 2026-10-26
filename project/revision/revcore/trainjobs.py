@@ -22,7 +22,7 @@ import torch
 from . import config
 from .checkpoint import best_state_of, ckpt_path, file_sha256, load_checkpoint
 from .corruptions import jpeg
-from .data import cifar10_loaders
+from .data import cifar10_loaders, cifar10_root
 from .evaluate import evaluate_clean
 from .jobs import model_id, phase0_ckpt_name
 from .models import build_model, intervene
@@ -123,6 +123,14 @@ def train(spec, ctx):
     seed_everything(seed)
     data, train_loader, val_loader, test_loader, raw_loader = cifar10_loaders(seed, num_workers=nw)
     n_test = len(data['test'])
+    policy = spec['aug']
+    jsd_weight = None
+    if policy != 'base':
+        # X10: the base recipe plus ONE augmentation policy on top (revcore.augment); the loader keeps the 45,000 training
+        # indices, batch size, shuffling generator and drop_last, and AugMix runs add the JSD consistency loss
+        from . import augment
+        train_loader = augment.policy_train_loader(policy, seed, data['train'].indices, cifar10_root(), nw)
+        jsd_weight = augment.JSD_WEIGHT if augment.N_VIEWS[policy] == 3 else None
     iv = spec.get('intervention')
     lr_groups = None
     if spec.get('start_ckpt'):
@@ -159,7 +167,7 @@ def train(spec, ctx):
     t0 = time.time()
     model, best_val, hist = train_model(model, train_loader, val_loader, run_name, epochs=epochs, resume=True,
                                         device=device, ckpt_dir=ctx.ckpt_dir, epoch_callback=on_epoch,
-                                        stop_check=ctx.should_stop, lr_groups=lr_groups)
+                                        stop_check=ctx.should_stop, lr_groups=lr_groups, jsd_weight=jsd_weight)
     train_wall = time.time() - t0
 
     clean = evaluate_clean(model, test_loader, device)
