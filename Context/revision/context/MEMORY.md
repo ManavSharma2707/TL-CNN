@@ -393,6 +393,18 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
   the X1 models in each R08 output and make `find_checkpoint` ambiguous for later consumers. It now copies only checkpoints of models
   the notebook's own jobs produce (final, `__run`, `__ep<N>`, gate files), which preserves the earlier resume behaviour.
 
+- **D-059** R08c shard 1 first run: the three `cka_jpeg` probe jobs failed after their first model. `probes.cka_layers` kept the activation variance only for
+  the first group of layers (`if gi == 0`), and the SMOKE inputs always fit one group, so no test saw it. Fixed (variance of every group; test
+  with several groups; `dry_check` asserts it). The 18 other jobs of that run do not touch this code. The three jobs are re-run as
+  manifest `R08c_s1b` (same job ids, own output attached so nothing else runs), embedded sha 2eee11628784; the other five R08 notebooks keep sha
+  da3cbdb7f4e1, whose code paths do not include `cka_layers`. Declare the mixture in `results/raw/R08c_s1/sha_note.txt` when the re-run is ingested.
+- **D-060** Stitching result (X8c, 120 models): a freshly initialised 1x1 conv + BN trained for 2 epochs does not always bridge the two
+  representations. Mean test accuracy 50-70 % against ~90 % for the full models; 11 networks fall below 20 % (all cut points and architectures, almost all with an
+  ImageNet-pretrained back half; scratch backs and raw-ImageNet fronts stitch to 47-72 %). This is the design (spec fixes the stitch layer and 2 epochs), so
+  nothing is re-run; the analysis must control for stitched clean accuracy / stitching penalty as X8c says and report the weak cells. `validate.py`
+  lists them as information (`weak_stitches_below_20pct`). NaN CKA (squeeze-excite gates of mnv3: self-HSIC <= 0) and NaN HFI (no response above
+  the grey baseline) are defined results and allowed.
+
 ## E. Session log (append below; newest last)
 
 <!-- template:
@@ -610,6 +622,14 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
   `tlcnn-out-R08a-s1` ... `-R08c-s2`, verify each dataset once (dataset check), then S14 can use them.
 - Needs: R08a/R08b attach the X1 outputs (R02a/b/c) for the starting models (and the scratch models for X8e); R08c_s1 and _s2 also
   attach tlcnn-weights (raw ImageNet) and R08c_s2 the c10 caches + CIFAR-10-C for the stitch banks.
+
+### 2026-10-26 — INGEST R08a/b/c
+- Outputs fetched from `results_bundle.zip` only (seconds; fetching the files one by one through the CLI was very slow; the user does not want
+  checkpoints downloaded). R08a s1/s2, R08b s1/s2 and R08c s2 ingested + validated (PASS); R08c s1 18/21 (D-059), re-run pushed as R08c_s1b.
+- Actual job wall time: R08a 17.1 h, R08b 12.2 h, R08c 8.4 h (projected 17.0 / 13.6 / 12.8). Banks are fast (0.1-0.3 h per seed group).
+- Numbers worth keeping: JPEG fine-tuning (X8f) final clean test accuracy 94.1-94.8 % (mvit), ~90 % (shuf); minimum per-layer CKA to the original
+  0.93-0.95 (mvit) and 0.96 (shuf), i.e. the 12-epoch JPEG fine-tune moves every layer only slightly (mnv3 not looked at). Stitching results need the penalty control (D-060).
+- Nothing analysed here (S14 does the analysis). Budget table fixed: it now counts the finished S04/S05 notebooks (209.5 h used, 77.5 h projected remaining).
 
 ## F. Open questions (resolve and strike through)
 
