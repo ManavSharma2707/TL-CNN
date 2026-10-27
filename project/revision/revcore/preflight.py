@@ -169,7 +169,7 @@ def _layerwise_inputs(jobs):
             need.add(mk_model_id('c10', j['arch'], 'pre', j['seed'], 'base'))
         elif t == 'linprobe':
             ex = j['extractor']
-            if ex == 'imnet_raw':
+            if ex in ('imnet_raw', 'imnet_raw_native'):
                 raw.add(j['arch'])
             elif ex in ('ft_pre', 'ft_scr'):
                 need.add(mk_model_id('c10', j['arch'], ex[3:], j['seed'], 'base'))

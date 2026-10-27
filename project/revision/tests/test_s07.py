@@ -51,7 +51,7 @@ def test_valid_step_matched_v1_transfer_and_pretrain_jobs():
     for aug, var in (('base', 'tinstd'), ('photo', 'tinphoto'), ('photo_heldout', 'tinphotoho')):
         jobs.validate_job({'job_id': 'p', 'type': 'pretrain', 'dataset': 'ti', 'arch': 'mobilenetv3', 'seed': 42, 'epochs': 30,
                            'img_size': 128, 'aug': aug, 'variant': var})
-    for ex, seed in (('imnet_raw', 0), ('random', 42), ('ft_pre', 2), ('ft_scr', 42), ('tin_std', 123), ('tin_photo', 42),
+    for ex, seed in (('imnet_raw', 0), ('imnet_raw_native', 0), ('random', 42), ('ft_pre', 2), ('ft_scr', 42), ('tin_std', 123), ('tin_photo', 42),
                      ('tin_photo_heldout', 42)):
         jobs.validate_job({'job_id': 'l', 'type': 'linprobe', 'arch': 'mobilevit', 'extractor': ex, 'seed': seed})
 
@@ -95,6 +95,8 @@ def test_bad_ti_pretrain_jobs_are_rejected(patch):
 @pytest.mark.parametrize('patch', [{'extractor': 'imnet'}, {'extractor': 'imnet_raw', 'seed': 42}, {'extractor': 'tin_std', 'seed': 0},
                                    {'extractor': 'random', 'seed': 7}, {'arch': 'resnet'}])
 def test_bad_linprobe_jobs_are_rejected(patch):
+    with pytest.raises(jobs.JobSpecError):          # the native-input extractor exists for MobileViT only
+        jobs.validate_job({'job_id': 'l', 'type': 'linprobe', 'arch': 'mobilenetv3', 'extractor': 'imnet_raw_native', 'seed': 0})
     p = {'job_id': 'l', 'type': 'linprobe', 'arch': 'mobilenetv3', 'extractor': 'random', 'seed': 42}
     jobs.validate_job(dict(p))
     with pytest.raises(jobs.JobSpecError):
@@ -243,6 +245,24 @@ def test_probe_features_are_the_input_of_the_last_linear_layer(arch, d):
         assert f.shape == (3, d) and torch.allclose(logits, m(x), atol=1e-4, rtol=1e-4)
 
 
+def test_native_input_changes_the_mobilevit_features_and_the_extractor_normalisation_is_the_only_difference():
+    from revcore.transforms import normalize_batch
+    torch.manual_seed(0)
+    m = models.build_model('mobilevit', pretrained=False).train()
+    with torch.no_grad():
+        for _ in range(6):                    # a fresh network collapses to a constant in eval mode: calibrate BatchNorm first
+            m(torch.rand(32, 3, 128, 128))
+    m.eval()
+    fn = linprobe.feature_fn(m, 'mobilevit')
+    x = torch.rand(4, 3, 128, 128)
+    ds = [(x[i], i) for i in range(4)]
+    a = linprobe.extract(fn, ds, torch.device('cpu'))                                    # the recipe: ImageNet-normalised
+    b = linprobe.extract(fn, ds, torch.device('cpu'), norm=lambda t: t)                  # native [0,1] input
+    with torch.no_grad():
+        assert torch.allclose(a, fn(normalize_batch(x)), atol=1e-5) and torch.allclose(b, fn(x), atol=1e-5)
+    assert not torch.allclose(a, b, atol=1e-3)
+
+
 # ------------------------------------------------------------------------------------------ manifests
 def load(name):
     p = os.path.join(REV, 'jobs', f'{name}.jsonl')
@@ -267,12 +287,13 @@ def test_r10_covers_x13_exactly(name, arch):
     assert all(j['epochs'] == jobs.step_matched_epochs(j['subset_n']) and j['steps'] == 2112 and j['arch'] == arch for j in step)
     assert all(j['subset_n'] == 2250 and j['epochs'] == 8 and j['subset_mode'] == 'first' for j in v1)
     pr = [j for j in jl if j['type'] == 'linprobe']
+    extra = [('imnet_raw_native', 0)] if arch == 'mobilevit' else []
     assert sorted((j['extractor'], j['seed']) for j in pr) == sorted(
-        [('imnet_raw', 0)] + [(e, s) for e in ('random', 'ft_pre', 'ft_scr') for s in config.SEC3])
+        [('imnet_raw', 0)] + extra + [(e, s) for e in ('random', 'ft_pre', 'ft_scr') for s in config.SEC3])
     banks = [j for j in jl if j['type'] == 'bank']
     assert len(banks) == 1 and banks[0]['profile'] == 'dataeff' and sorted(banks[0]['models']) == sorted(ident(j) for j in tr)
     assert jl[-1] is not None and jl[-1]['type'] == 'bank'                      # the bank follows every training
-    assert len({j['job_id'] for j in jl}) == len(jl) == 35
+    assert len({j['job_id'] for j in jl}) == len(jl) == 35 + len(extra)
 
 
 def test_r11_covers_x14_exactly():
@@ -353,11 +374,12 @@ def test_x14_chain_and_x13_jobs_run_in_smoke(smoke):
     v1.pop('steps')
     pr = [{'job_id': f'L{i}', 'type': 'linprobe', 'arch': 'shufflenetv2', 'extractor': ex, 'seed': s, 'after': 'P'}
           for i, (ex, s) in enumerate([('tin_photo', 42), ('random', 42), ('imnet_raw', 0), ('ft_scr', 42)])]
+    pr.append({'job_id': 'LN', 'type': 'linprobe', 'arch': 'mobilevit', 'extractor': 'imnet_raw_native', 'seed': 0, 'after': 'P'})
     bank = {'job_id': 'B', 'type': 'bank', 'arch': 'shufflenetv2', 'profile': 'dataeff', 'after': 'P',
             'models': ['c10__shuf__tinphoto__s42__dn2250ps42', 'c10__shuf__scr__s42__v1de']}
     run_manifest(base, env, work, [pre, tr, dn, dn2, v1, *pr, bank])
     out, ck = os.path.join(work, 'out'), os.path.join(work, 'ckpt')
-    for jid in ('P', 'T', 'D', 'D2', 'V', 'L0', 'L1', 'L2', 'L3', 'B'):
+    for jid in ('P', 'T', 'D', 'D2', 'V', 'L0', 'L1', 'L2', 'L3', 'LN', 'B'):
         assert os.path.exists(os.path.join(out, jid, 'done.json')), jid
     # the pre-training: a Tiny-ImageNet-200 model with the policy variant, 200 -> 24 smoke classes saved with the checkpoint
     m = pd.read_csv(os.path.join(out, 'P', 'models.csv'))
@@ -374,7 +396,7 @@ def test_x14_chain_and_x13_jobs_run_in_smoke(smoke):
     assert pd.read_csv(os.path.join(out, 'D2', 'models.csv')).subset_n[0] == 500
     assert list(pd.read_csv(os.path.join(out, 'V', 'models.csv')).model_id) == ['c10__shuf__scr__s42__v1de']
     # the probes: one row per cell, the lambda grid, finite accuracies
-    for jid in ('L0', 'L1', 'L2', 'L3'):
+    for jid in ('L0', 'L1', 'L2', 'L3', 'LN'):
         df = pd.read_csv(os.path.join(out, jid, 'linprobe.csv'))
         g = pd.read_csv(os.path.join(out, jid, 'linprobe_l2.csv'))
         assert {'clean_train', 'clean_val', 'clean_test'} <= set(df.cond_id) and df.acc.between(0, 1).all()

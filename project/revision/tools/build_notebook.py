@@ -119,7 +119,7 @@ META = {
             'accelerator': 'GPU T4 x1', 'internet': False, 'hours': '6.7 (shard 1) / 6.7 (shard 2) / 7.1 (shard 3)', 'time_budget_h': 10.5, 'num_workers': 4,
             'publish': 'the output as a dataset whose name contains `tlcnn-out-R10-s1` (MobileNetV3), `-s2` (ShuffleNetV2) or `-s3` (MobileViT)'},
     'R11': {'title': 'X14 prevention at source, MobileNetV3: pre-training on Tiny-ImageNet-200 (30 epochs; branches tinstd, tinphoto, tinphotoho = base recipe without / with the photo / held-out photo policy), a linear probe of each backbone, CIFAR-10 transfer (3 seeds) and step-matched n = 2250 runs (3 seeds), with `aug` and `dataeff` condition banks; shard 1 = pre-training seed 42 (tinstd, tinphoto), 2 = seed 123 (tinstd, tinphoto), 3 = seed 42 tinphotoho',
-            'accelerator': 'GPU T4 x1', 'internet': False, 'hours': '7.1 (shard 1) / 7.1 (shard 2) / 3.7 (shard 3)', 'time_budget_h': 10.5, 'num_workers': 4,
+            'accelerator': 'GPU T4 x1', 'internet': False, 'hours': '8.9 (shard 1) / 8.9 (shard 2) / 5.0 (shard 3); up to ~10 if the first Tiny-ImageNet epoch is as slow as in R06a', 'time_budget_h': 10.5, 'num_workers': 4,
             'publish': 'the output as a dataset whose name contains `tlcnn-out-R11-s1`, `-s2` or `-s3` (shard number)'},
     'R10chk': {'title': 'Check run for the R10 / R11 notebooks: the real job handlers (Tiny-ImageNet-200 pre-training with a policy, CIFAR-10 transfer, step-matched and v1-protocol runs, linear probes, a `dataeff` bank) with short epoch counts on the real inputs, and the projected full-job times',
                'accelerator': 'GPU T4 x1', 'internet': False, 'hours': 0.6, 'time_budget_h': 1.5, 'num_workers': 4,

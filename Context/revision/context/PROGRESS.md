@@ -17,7 +17,7 @@ Always update the "Updated" column with the date and session ID.
 | S04 | Generalisation R04–R06 | S02, S03, R01b ingested | done | 2026-10-21 S04 | `xfer.py` (GTSRB, Food-disjoint, Tiny-IN A/B/200 data, native-resolution codec conditions), `pretrain` job and `init:<model>` transfers, bank for 43/90/100/200 classes, 11 notebooks (8 pushed 2026-10-21, 3 waiting for a free GPU slot); 15 new tests |
 | S05 | Layer-wise R08a/b/c | S02, S03 | done | 2026-10-26 S05 | interventions, Stitched, probes, 3 job types, 6 manifests / notebooks (R08c split in two, D-055), all self-contained and dry-checked; all six pushed 2026-10-26 after the user's go (see MEMORY section E) |
 | S06 | Augmentation R09a/b | S02, S03, R01a ingested | done | 2026-10-26 S06 | `augment.py` (8 policies), AugMix JSD loss in `train_model`, policy `train` jobs, 8 manifests / notebooks (R09a and R09b in four shards each, D-061), a Kaggle check run (R09chk) passed before the push; all eight pushed 2026-10-26 on the user's instruction (MEMORY section E) |
-| S07 | Data-eff/probe/prevention R10, R11 | S02–S04 | todo | | |
+| S07 | Data-eff/probe/prevention R10, R11 | S02–S04 | done (not pushed) | 2026-10-27 S07 | step-matched subset training (`train_model val_every`), `linprobe` job, Tiny-ImageNet-200 pre-training with policies, CIFAR-10 transfer from it, 6 manifests / notebooks (R10 and R11 in three shards each, D-062), Kaggle check notebook; the six notebooks wait for the go (compute) |
 | S08 | Frequency/shape/repr R12a/b | S03, R01b ingested | todo | | |
 | S10 | A01 core stats + OOD | R03a/b/c ingested | todo | | |
 | S11 | A02 crossover, codecs, low-light | R03 ext ingested | todo | | |
@@ -68,8 +68,8 @@ Status per vocabulary above. Run logistics live only in the private notes.
 | R08c | 2 | X8d probes + X8f (s1), X8c stitching (s2) | S05 | ✔ (2026-10-26) | ingested+validated | 149 / 149 | PASS both shards (s2: 120 stitched, 8 banks, 11 weak stitches < 20 % reported, D-060; s1: 18 jobs + the 3 `cka_jpeg` probes re-run as `R08c_s1b`, D-059) | 2026-10-26 INGEST | two code shas in s1, declared in `sha_note.txt`; first-run failure records in `results/raw/_superseded/`; actual 8.4 h + 0.1 h; output -> `tlcnn-out-R08c-s1` / `-s2` still to be published |
 | R09a | 4 | X10a: s1 mnv3, s2 shuf, s3 mvit seeds 42/123, s4 mvit seed 2026 | S06 | check run on Kaggle (2026-10-26, sha 254497b64f43); static parse of every cell | ingested+validated | 36 / 36 (+4 bank) | PASS all four shards | 2026-10-27 INGEST | actual job wall time 6.6 / 6.3 / 5.4 / 2.5 h (projected 6.2 / 6.4 / 4.8 / 2.5); ingest as `R09a_s1` .. `_s4`; outputs -> `tlcnn-out-R09a-s1` .. `-s4` |
 | R09b | 4 | X10b,c,e,f: s1 mnv3 b+c, s2 shuf b+c, s3 mnv3 e+f, s4 shuf + mvit e+f | S06 | as R09a | running (shard 1 re-run) | 36 / 48 (+3 bank) | PASS shards 2-4 | 2026-10-27 INGEST | shards 2-4 actual 5.7 / 2.8 / 5.8 h; shard 1 ended in ERROR with no output or log (Kaggle side, cause unknown) and was pushed again as version 2; ingest as `R09b_s1` .. `_s4` |
-| R10 | 3 | X13a, X13b |  |  | todo |  |  |  |  |
-| R11 | 2 | X14 |  |  | todo |  |  |  |  |
+| R10 | 3 | X13a probes + X13b data-efficiency: s1 mnv3, s2 shuf, s3 mvit | S07 | check run on Kaggle pending; static parse of every cell | built | 0 / 35 each (10 probes, 24 trainings, 1 bank) |  | 2026-10-27 S07 | projected 6.7 / 6.7 / 7.1 h on a T4 (4 loader workers); needs the X1 outputs of its architecture; ingest as `R10_s1` .. `_s3` |
+| R11 | 3 | X14 prevention (mnv3): s1 tinstd + tinphoto seed 42, s2 the same with seed 123, s3 tinphotoho seed 42 | S07 | as R10 | built | 0 / 18, 18, 10 |  | 2026-10-27 S07 | projected 7.1 / 7.1 / 3.7 h; no ImageNet weights, no ext cache needed; ingest as `R11_s1` .. `_s3` |
 | R12a | 2 | X9a heat maps |  |  | todo |  |  |  |  |
 | R12b | 1 | X9e, X16 |  |  | todo |  |  |  | needs R02 outputs |
 

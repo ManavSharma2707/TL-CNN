@@ -1,0 +1,11 @@
+{"arch": "mobilenetv3", "aug": "photo", "dataset": "ti", "epochs": 30, "img_size": 128, "job_id": "R10chk__pretrain__mnv3__scr__s42__tinphoto", "seed": 42, "type": "pretrain", "variant": "tinphoto"}
+{"arch": "mobilenetv3", "aug": "base", "dataset": "c10", "epochs": 12, "eval_profile": "traj", "img_size": 128, "job_id": "R10chk__train__mnv3__tinphoto__s42__ps42", "log_traj": false, "regime": "init:ti__mnv3__scr__s42__tinphoto", "seed": 42, "type": "train", "variant": "ps42"}
+{"arch": "mobilenetv3", "aug": "base", "dataset": "c10", "epochs": 235, "eval_profile": "traj", "img_size": 128, "job_id": "R10chk__train__mnv3__tinphoto__s42__dn2250ps42", "log_traj": false, "regime": "init:ti__mnv3__scr__s42__tinphoto", "seed": 42, "steps": 2112, "subset_n": 2250, "type": "train", "variant": "dn2250ps42"}
+{"arch": "mobilenetv3", "aug": "base", "dataset": "c10", "epochs": 1056, "eval_profile": "traj", "img_size": 128, "job_id": "R10chk__train__mnv3__pre__s42__dn500", "log_traj": false, "regime": "pre", "seed": 42, "steps": 2112, "subset_n": 500, "type": "train", "variant": "dn500"}
+{"arch": "mobilenetv3", "aug": "base", "dataset": "c10", "epochs": 8, "eval_profile": "traj", "img_size": 128, "job_id": "R10chk__train__mnv3__scr__s42__v1de", "log_traj": false, "regime": "scr", "seed": 42, "subset_mode": "first", "subset_n": 2250, "type": "train", "variant": "v1de"}
+{"arch": "mobilenetv3", "extractor": "imnet_raw", "job_id": "R10chk__linprobe__mnv3__imnet_raw__s0", "seed": 0, "type": "linprobe"}
+{"arch": "mobilenetv3", "extractor": "ft_pre", "job_id": "R10chk__linprobe__mnv3__ft_pre__s42", "seed": 42, "type": "linprobe"}
+{"arch": "mobilenetv3", "extractor": "tin_photo", "job_id": "R10chk__linprobe__mnv3__tin_photo__s42", "seed": 42, "type": "linprobe"}
+{"arch": "mobilevit", "extractor": "imnet_raw", "job_id": "R10chk__linprobe__mvit__imnet_raw__s0", "seed": 0, "type": "linprobe"}
+{"arch": "shufflenetv2", "extractor": "random", "job_id": "R10chk__linprobe__shuf__random__s42", "seed": 42, "type": "linprobe"}
+{"arch": "mobilenetv3", "job_id": "R10chk__bank__mnv3__chk", "models": ["c10__mnv3__tinphoto__s42__dn2250ps42", "c10__mnv3__pre__s42__dn500", "c10__mnv3__scr__s42__v1de"], "profile": "dataeff", "type": "bank"}

@@ -3,6 +3,7 @@ adaptation to CIFAR-10? (Fixes v1 defect B1: the v1 probe ran on the CIFAR-fine-
 
 Job `linprobe` {arch, extractor, seed}:
   extractor  imnet_raw  the raw ImageNet backbone (seed 0)          random     a freshly initialised backbone (init seed)
+             imnet_raw_native  MobileViT only: the same weights on the un-normalised [0,1] input they were trained on
              ft_pre / ft_scr  the CIFAR-trained pretrained / scratch model of that seed (v1 setup, labelled as such)
              tin_std / tin_photo / tin_photo_heldout  the Tiny-ImageNet-200 pre-training of that seed (X14), no CIFAR training
 Features are the penultimate pooled features of the eval-mode network (BatchNorm uses its running statistics), fp32, on the
@@ -65,8 +66,9 @@ def last_linear(model, arch):
 
 
 @torch.no_grad()
-def extract(fn, dataset, device, device_op=None, batch=256, num_workers=0):
-    """Features [N, d] float32 (cpu) of a dataset that yields (raw [0,1] image tensor, index), in dataset order."""
+def extract(fn, dataset, device, device_op=None, batch=256, num_workers=0, norm=normalize_batch):
+    """Features [N, d] float32 (cpu) of a dataset that yields (raw [0,1] image tensor, index), in dataset order; the images
+    are ImageNet-normalised (the frozen recipe) unless `norm` says otherwise."""
     loader = DataLoader(dataset, batch_size=batch, shuffle=False, num_workers=num_workers,
                         pin_memory=device.type == 'cuda', worker_init_fn=seed_worker)
     out = []
@@ -74,7 +76,7 @@ def extract(fn, dataset, device, device_op=None, batch=256, num_workers=0):
         x = x.to(device, non_blocking=True)
         if device_op is not None:
             x = device_op(x)
-        out.append(fn(normalize_batch(x)).float().cpu())
+        out.append(fn(norm(x)).float().cpu())
     return torch.cat(out)
 
 
@@ -125,7 +127,7 @@ def standardise(train, *others):
 def load_extractor(spec, ctx):
     """(model, model_id-like name, description) of the extractor named by the spec."""
     arch, ex, seed = spec['arch'], spec['extractor'], spec['seed']
-    if ex == 'imnet_raw':
+    if ex in ('imnet_raw', 'imnet_raw_native'):
         return build_model(arch, pretrained=True), 'imagenet-raw'
     if ex == 'random':
         seed_everything(seed)
@@ -163,18 +165,21 @@ def linprobe(spec, ctx):
     model, source = load_extractor(spec, ctx)
     seed_everything(0)                                  # cudnn flags only: no randomness is drawn below
     fn = feature_fn(model.to(device).eval(), arch)
+    # imnet_raw_native: the MobileViT ImageNet weights were trained on [0,1] input (timm cfg mean 0, std 1), while the frozen
+    # recipe normalises every model with the ImageNet statistics; this extractor feeds the weights their native input
+    norm = (lambda x: x) if ex == 'imnet_raw_native' else normalize_batch
     x_all, y_all = src.cifar10_arrays(train=True)
     train_idx, _val_idx = data.cifar10_split_indices(len(y_all))
     train_idx = np.asarray(train_idx)
-    f_tr = extract(fn, condsets.ArrayDataset(x_all[train_idx]), device, num_workers=nw)
+    f_tr = extract(fn, condsets.ArrayDataset(x_all[train_idx]), device, num_workers=nw, norm=norm)
     y_tr = torch.as_tensor(y_all[train_idx])
     val = condsets.make_dataset('clean_val', src)
-    f_va, y_va = extract(fn, val.dataset, device, val.device_op, num_workers=nw), torch.as_tensor(val.labels)
+    f_va, y_va = extract(fn, val.dataset, device, val.device_op, num_workers=nw, norm=norm), torch.as_tensor(val.labels)
     tests = {}
     for c in conds:
         cs = condsets.make_dataset(c, src)
         try:
-            tests[c] = (extract(fn, cs.dataset, device, cs.device_op, num_workers=nw), torch.as_tensor(cs.labels))
+            tests[c] = (extract(fn, cs.dataset, device, cs.device_op, num_workers=nw, norm=norm), torch.as_tensor(cs.labels))
         finally:
             cs.close()
     t_feat = time.time() - t0

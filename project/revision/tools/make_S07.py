@@ -59,6 +59,8 @@ def bank_job(nb, arch, ids, profile, tag):
 
 def r10(nb, arch):
     out = [probe_job(nb, arch, 'imnet_raw', 0)]
+    if arch == 'mobilevit':       # the timm weights expect [0,1] input; the recipe normalises (see revcore.linprobe)
+        out.append(probe_job(nb, arch, 'imnet_raw_native', 0))
     out += [probe_job(nb, arch, ex, s) for ex in ('random', 'ft_pre', 'ft_scr') for s in SEC3]
     ids = []
     for s in SEC3:                                         # complete (pre, scr) pairs per seed, so a time-guard stop loses a seed at most

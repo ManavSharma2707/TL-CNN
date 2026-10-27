@@ -51,7 +51,8 @@ LINPROBE_S = 240.0          # one linear probe: ~110k images of features (loader
 # CIFAR; the 224 px Food images decode slower; the native-codec conditions open and re-encode each file)
 XFER_TRAIN_N = {'gt': 35288, 'fd': 36000, 'ta': 45000, 'tb': 45000, 'ti': 90000}
 XFER_TEST_N = {'gt': 12630, 'fd': 22500, 'tb': 5000, 'ti': 10000}
-XFER_TRAIN_IPS = {'gt': 600, 'fd': 300, 'ta': 600, 'tb': 600, 'ti': 600}
+XFER_TRAIN_IPS = {'gt': 600, 'fd': 300, 'ta': 600, 'tb': 600, 'ti': 450}      # ti: R06 measured 373 img/s with 2 workers (241 s per 90k-image epoch)
+COLD_TINY_EPOCH_S = 2300.0   # first epoch of a notebook that reads Tiny-ImageNet from the input mount: 2,281 s in the R10chk run (7,030 s in R06a run 2)
 XFER_ARRAY_IPS = {'gt': 3000, 'fd': 1500, 'tb': 3000, 'ti': 3000}      # conditions computed from the eval-geometry array
 XFER_NATIVE_IPS = {'gt': 500, 'fd': 200, 'tb': 500, 'ti': 500}         # jpegN / webpN conditions from the files
 XFER_MJPEG_IPS = 60                                                     # one ffmpeg process per image
@@ -145,9 +146,13 @@ def xfer_bank_seconds(j, timing):
 
 def manifest_seconds(path, timing):
     parts = {'train': 0.0, 'bank': 0.0, 'import': 0.0}
+    cold = False
     for j in jobs_mod.load_manifest(path):
         if j['type'] in ('train', 'pretrain') and j['dataset'] != 'c10':
             parts['train'] += xfer_train_seconds(j, timing)
+            if j['dataset'] in ('ta', 'tb', 'ti') and not cold:
+                cold = True                                        # the page cache is cold only for the notebook's first Tiny-IN epoch
+                parts['train'] += COLD_TINY_EPOCH_S
         elif j['type'] == 'bank' and not j['models'][0].startswith('c10__'):
             parts['bank'] += xfer_bank_seconds(j, timing)
         elif j['type'] == 'train' and j.get('subset_n'):

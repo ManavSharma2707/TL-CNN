@@ -38,7 +38,7 @@ SCHEMA = {
     'linprobe': ({'arch', 'extractor', 'seed'}, set()),
 }
 
-PROBE_EXTRACTORS = ('imnet_raw', 'random', 'ft_pre', 'ft_scr', 'tin_std', 'tin_photo', 'tin_photo_heldout')
+PROBE_EXTRACTORS = ('imnet_raw', 'imnet_raw_native', 'random', 'ft_pre', 'ft_scr', 'tin_std', 'tin_photo', 'tin_photo_heldout')
 
 ARCH_NAMES = {'mobilenetv3', 'shufflenetv2', 'mobilevit'}
 
@@ -200,8 +200,10 @@ def _validate_linprobe(job):
     ex, seed = job['extractor'], job['seed']
     if ex not in PROBE_EXTRACTORS:
         bad(f'extractor must be one of {PROBE_EXTRACTORS}')
-    if ex == 'imnet_raw' and seed != 0:
+    if ex in ('imnet_raw', 'imnet_raw_native') and seed != 0:
         bad('the raw ImageNet backbone is one deterministic extractor: seed 0')
+    if ex == 'imnet_raw_native' and job['arch'] != 'mobilevit':
+        bad('imnet_raw_native (the weights on their native un-normalised input) is defined for MobileViT only')
     if ex in ('random', 'ft_pre', 'ft_scr') and seed not in (42, 123, 2026, 0, 1, 2, 3, 4, 5, 6):
         bad('seed must be a core seed')
     if ex.startswith('tin_') and seed not in (42, 123):
