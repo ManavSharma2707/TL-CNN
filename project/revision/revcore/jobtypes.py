@@ -356,6 +356,12 @@ def _register_layerwise_handlers():
     HANDLERS.update(layerwise.HANDLERS)
 
 
+def _register_linprobe_handlers():
+    from . import linprobe
+    HANDLERS.update(linprobe.HANDLERS)
+
+
 _register_train_handlers()
 _register_bank_handlers()
 _register_layerwise_handlers()
+_register_linprobe_handlers()

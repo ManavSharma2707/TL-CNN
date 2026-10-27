@@ -90,7 +90,7 @@ def test_jobs_schema_for_transfer_datasets():
                        'img_size': 128, 'aug': 'base'})
     for bad, msg in [({'dataset': 'fd'}, 'img_size must be 224'), ({'epochs': 30}, 'named variant'),
                      ({'dataset': 'ta'}, 'not valid for a train'), ({'regime': 'init:x'}, 'defined for the Tiny-ImageNet B target')
-                     if False else ({'dataset': 'gt', 'regime': 'init:ta__mnv3__scr__s42__base'}, 'tb\\) only'),
+                     if False else ({'dataset': 'gt', 'regime': 'init:ta__mnv3__scr__s42__base'}, 'c10\\) only'),
                      ({'eval_profile': 'traj'}, 'eval_profile'), ({'log_traj': True}, 'c10 only')]:
         with pytest.raises(jobs.JobSpecError, match=msg):
             jobs.validate_job({**base, **bad})

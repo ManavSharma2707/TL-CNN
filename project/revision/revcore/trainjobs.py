@@ -22,7 +22,7 @@ import torch
 from . import config
 from .checkpoint import best_state_of, ckpt_path, file_sha256, load_checkpoint
 from .corruptions import jpeg
-from .data import cifar10_loaders, cifar10_root
+from .data import cifar10_loaders, cifar10_root, subset_train_loader
 from .evaluate import evaluate_clean
 from .jobs import model_id, phase0_ckpt_name
 from .models import build_model, intervene
@@ -114,7 +114,7 @@ def train(spec, ctx):
     arch, regime, seed = spec['arch'], spec['regime'], spec['seed']
     variant = spec.get('variant', 'base')
     epochs = effective_epochs(spec)
-    mid = model_id(spec['dataset'], arch, regime, seed, variant)
+    mid = model_id(spec['dataset'], arch, regime_code(regime), seed, variant)
     run_name = f'{mid}__run'
     device = ctx.device
     nw = 0 if config.SMOKE else config.NUM_WORKERS
@@ -131,6 +131,15 @@ def train(spec, ctx):
         from . import augment
         train_loader = augment.policy_train_loader(policy, seed, data['train'].indices, cifar10_root(), nw)
         jsd_weight = augment.JSD_WEIGHT if augment.N_VIEWS[policy] == 3 else None
+    sub_n, val_every = spec.get('subset_n'), 1
+    if sub_n:
+        # X13b: a stratified (or, for the v1 protocol, first-n) subset of the training split; the step-matched runs
+        # (`steps` in the spec) have many short epochs, so they validate every ceil(epochs / 12) epochs (about every 176 steps,
+        # the cadence of the full recipe)
+        train_loader = subset_train_loader(data, seed, sub_n, spec.get('subset_seed', 42),
+                                           spec.get('subset_mode', 'stratified'), nw)
+        if 'steps' in spec:
+            val_every = -(-epochs // 12)
     iv = spec.get('intervention')
     lr_groups = None
     if spec.get('start_ckpt'):
@@ -140,6 +149,17 @@ def train(spec, ctx):
         if iv and 'transplant_from' in iv:
             donor = load_saved_model(arch, iv['transplant_from']['model'], ctx.ckpt_dir)
         model, lr_groups = intervene(model, arch, iv, seed, transplant_model=donor)
+    elif regime.startswith('init:'):
+        # X14: the backbone of a Tiny-ImageNet-200 pre-training (best-validation weights) with a fresh 10-class head
+        from . import xfer
+        try:
+            model = build_start_model(arch, regime, 10, xfer.XferSources(), ctx.ckpt_dir)
+        except config.InputNotFound:
+            if not config.SMOKE:
+                raise
+            print(f'[SMOKE] pre-training checkpoint {regime[5:]} replaced by a random initialisation (never valid for real runs)',
+                  flush=True)
+            model = build_model(arch, pretrained=False)
     else:
         model = build_model(arch, pretrained=(regime == 'pre'))
     spe = len(train_loader)
@@ -167,7 +187,8 @@ def train(spec, ctx):
     t0 = time.time()
     model, best_val, hist = train_model(model, train_loader, val_loader, run_name, epochs=epochs, resume=True,
                                         device=device, ckpt_dir=ctx.ckpt_dir, epoch_callback=on_epoch,
-                                        stop_check=ctx.should_stop, lr_groups=lr_groups, jsd_weight=jsd_weight)
+                                        stop_check=ctx.should_stop, lr_groups=lr_groups, jsd_weight=jsd_weight,
+                                        val_every=val_every)
     train_wall = time.time() - t0
 
     clean = evaluate_clean(model, test_loader, device)
@@ -199,7 +220,8 @@ def train(spec, ctx):
     base_models = {'dataset': spec['dataset'], 'arch': arch, 'regime': regime, 'seed': seed,
                    'num_classes': 10, 'img_size': spec['img_size'], 'epochs': epochs, 'steps': epochs * spe,
                    'aug': spec['aug'], 'intervention_json': json.dumps(iv or {}, sort_keys=True),
-                   'start_ckpt': spec.get('start_ckpt', '')}
+                   'start_ckpt': spec.get('start_ckpt', '') or (regime.split(':', 1)[1] if regime.startswith('init:') else ''),
+                   'subset_n': sub_n or 0, 'val_every': val_every}
     mrows = [{**ident(), **base_models, 'variant': variant, 'source': 'trained',
               'ckpt_relpath': os.path.join('ckpt', os.path.basename(final)).replace(os.sep, '/'),
               'ckpt_sha256': sha, 'best_val_acc': best_val * 100, 'best_epoch': hist['best_epoch'] + 1,
@@ -282,14 +304,21 @@ def import_ckpt(spec, ctx):
 
 
 # ------------------------------------------------------------------ transfer datasets (S04; X6)
+TIN_CODES = ('tinstd', 'tinphoto', 'tinphotoho')           # X14 pre-training branches = the variant of the ti pre-training
+
+
 def regime_code(regime):
-    """Model-id code of a training regime: pre / scr, or `tinA` for a backbone pre-trained on the Tiny-IN A classes."""
+    """Model-id code of a training regime: pre / scr, `tinA` for a backbone pre-trained on the Tiny-IN A classes, or
+    `tinstd` / `tinphoto` / `tinphotoho` for a Tiny-ImageNet-200 pre-training of X14 (the policy it was trained with)."""
     if regime in ('pre', 'scr'):
         return regime
-    src = regime.split(':', 1)[1]
-    if src.split('__')[0] != 'ta':
-        raise ValueError(f'init regime {regime!r}: the source model must be a Tiny-ImageNet A model (ta__...)')
-    return 'tinA'
+    src = regime.split(':', 1)[1].split('__')
+    if src[0] == 'ta':
+        return 'tinA'
+    if src[0] == 'ti' and len(src) == 5 and src[4] in TIN_CODES:
+        return src[4]
+    raise ValueError(f'init regime {regime!r}: the source model must be a Tiny-ImageNet A model (ta__...) or a '
+                     f'Tiny-ImageNet-200 pre-training (ti__<arch>__scr__s<seed>__{"|".join(TIN_CODES)})')
 
 
 def build_start_model(arch, regime, nc, src_sources, ckpt_dir):
@@ -306,9 +335,10 @@ def build_start_model(arch, regime, nc, src_sources, ckpt_dir):
     path = find_checkpoint(src_id, ckpt_dir)
     if path is None:
         raise config.InputNotFound(f'pre-training checkpoint {src_id}.pt not found in {ckpt_dir} or under the inputs')
-    nc_src = xfer.num_classes('ta', src_sources)
+    ck = load_checkpoint(path, map_location='cpu')
+    nc_src = ck.get('num_classes') or xfer.num_classes(src_id.split('__')[0], src_sources)
     model = build_model(arch, pretrained=False, num_classes=nc_src)
-    model.load_state_dict(best_state_of(load_checkpoint(path, map_location='cpu')))
+    model.load_state_dict(best_state_of(ck))
     return replace_head(model, arch, nc)
 
 
@@ -329,7 +359,7 @@ def train_xfer(spec, ctx):
     if config.SMOKE:
         xfer.smoke_indices()
     seed_everything(seed)
-    d, train_loader, val_loader, test_loader = xfer.xfer_loaders(ds, seed, xs)
+    d, train_loader, val_loader, test_loader = xfer.xfer_loaders(ds, seed, xs, policy=spec['aug'])
     model = build_start_model(arch, regime, d.num_classes, xs, ctx.ckpt_dir)
     spe = len(train_loader)
     t0 = time.time()

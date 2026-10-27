@@ -20,7 +20,8 @@ SCHEMA = {
     'build_cache': ({'cache'}, {'subset'}),
     # S02: base-recipe CIFAR-10 training; later sessions widen the allowed values (see validate_job)
     'train': ({'dataset', 'arch', 'regime', 'seed', 'epochs', 'img_size', 'aug', 'eval_profile'},
-              {'variant', 'log_traj', 'snapshots', 'intervention', 'start_ckpt'}),
+              {'variant', 'log_traj', 'snapshots', 'intervention', 'start_ckpt', 'subset_n', 'subset_seed', 'subset_mode',
+               'steps'}),
     # S04: training from random init on the Tiny-ImageNet A classes (the pre-training of X6b); saves the whole model
     'pretrain': ({'dataset', 'arch', 'seed', 'epochs', 'img_size', 'aug'}, {'variant'}),
     # S02: copy a v1 phase0 checkpoint pair (pre + scr) of one arch/seed into the revision registry
@@ -33,7 +34,11 @@ SCHEMA = {
     'cka_ft': ({'arch', 'seed'}, {'epochs'}),
     # S03: K models of one architecture through a condition profile (logit bank); `amp` defaults to fp32
     'bank': ({'arch', 'models', 'profile'}, {'mcdrop_passes', 'amp'}),
+    # S07 (X13a): frozen-feature linear probe of one extractor (`seed` = the seed of the extractor's model / init)
+    'linprobe': ({'arch', 'extractor', 'seed'}, set()),
 }
+
+PROBE_EXTRACTORS = ('imnet_raw', 'random', 'ft_pre', 'ft_scr', 'tin_std', 'tin_photo', 'tin_photo_heldout')
 
 ARCH_NAMES = {'mobilenetv3', 'shufflenetv2', 'mobilevit'}
 
@@ -65,6 +70,8 @@ def validate_job(job):
         _validate_bank(job)
     if t in ('stitch', 'probe_layers', 'cka_ft'):
         _validate_layerwise(job)
+    if t == 'linprobe':
+        _validate_linprobe(job)
     if t == 'import_ckpt':
         if job['arch'] not in ARCH_NAMES or job['seed'] not in (42, 123, 2026):
             raise JobSpecError(f"job {job.get('job_id')!r}: import_ckpt needs a long arch name and a "
@@ -77,6 +84,16 @@ TRAIN_IMG_SIZE = {'c10': 128, 'gt': 128, 'fd': 224, 'ta': 128, 'tb': 128, 'ti': 
 TRAIN_EPOCHS = {'c10': 12, 'gt': 12, 'fd': 12, 'ta': 30, 'tb': 12, 'ti': 30}              # = xfer.EPOCHS (tested)
 
 
+STEP_BUDGET = 2112                                         # = data.STEP_BUDGET (tested)
+SUBSET_SIZES = (500, 1000, 2250, 5000, 10000)              # = data.SUBSET_SIZES (tested)
+TIN_PRETRAIN_VARIANT = {'base': 'tinstd', 'photo': 'tinphoto', 'photo_heldout': 'tinphotoho'}   # X14 branches (aug -> variant)
+
+
+def step_matched_epochs(n, steps=STEP_BUDGET, batch=256):
+    """epochs = ceil(steps / ceil(n / batch)) (EXPERIMENTS X13b); = data.step_matched_epochs (tested)."""
+    return -(-steps // -(-n // batch))
+
+
 def _validate_train(job):
     jid = job.get('job_id')
     t = job['type']
@@ -84,20 +101,37 @@ def _validate_train(job):
     def bad(msg):
         raise JobSpecError(f'job {jid!r} ({t}): {msg}')
     ds = job['dataset']
-    if ds not in TRAIN_IMG_SIZE or (t == 'train' and ds == 'ta') or (t == 'pretrain' and ds != 'ta'):
-        bad(f"dataset {ds!r} is not valid for a {t} job ({'ta' if t == 'pretrain' else 'c10, gt, fd, tb, ti'})")
+    if ds not in TRAIN_IMG_SIZE or (t == 'train' and ds == 'ta') or (t == 'pretrain' and ds not in ('ta', 'ti')):
+        bad(f"dataset {ds!r} is not valid for a {t} job ({'ta, ti' if t == 'pretrain' else 'c10, gt, fd, tb, ti'})")
     if job['arch'] not in ARCH_NAMES:
         bad(f"arch {job['arch']!r} must be one of {sorted(ARCH_NAMES)}")
     regime = job.get('regime', 'scr')
     if not (regime in ('pre', 'scr') or (isinstance(regime, str) and regime.startswith('init:') and len(regime) > 5)):
         bad(f"regime {regime!r} must be 'pre', 'scr' or 'init:<model_id>'")
-    if regime.startswith('init:') and ds not in ('tb',):
-        bad('init:<model_id> transfer is defined for the Tiny-ImageNet B target (tb) only')
+    if regime.startswith('init:') and ds not in ('tb', 'c10'):
+        bad('init:<model_id> transfer is defined for the Tiny-ImageNet B target (tb) and CIFAR-10 (c10) only')
     aug = job['aug']
     if aug != 'base' and aug not in AUG_POLICIES:
         bad(f"aug {aug!r} must be 'base' or one of {AUG_POLICIES}")
-    if aug != 'base' and (t != 'train' or ds != 'c10'):
-        bad('augmentation policies (X10) are defined for c10 train jobs only')
+    ti_pretrain = t == 'pretrain' and ds == 'ti'
+    if aug != 'base' and not ti_pretrain and (t != 'train' or ds != 'c10'):
+        bad('augmentation policies (X10) are defined for c10 train jobs (and X14 ti pre-training) only')
+    if ti_pretrain and aug not in TIN_PRETRAIN_VARIANT:
+        bad(f"a Tiny-ImageNet-200 pre-training uses aug in {sorted(TIN_PRETRAIN_VARIANT)}")
+    sub_n = job.get('subset_n')
+    if ('steps' in job or 'subset_mode' in job or 'subset_seed' in job or sub_n is not None) and (t != 'train' or ds != 'c10'):
+        bad('subset_n / subset_seed / subset_mode / steps are defined for c10 train jobs only')
+    if ('steps' in job or 'subset_mode' in job or 'subset_seed' in job) and sub_n is None:
+        bad('steps / subset_mode / subset_seed need subset_n')
+    init_ps = None                                          # pre-training seed of a Tiny-ImageNet-200 source (X14 transfers)
+    if regime.startswith('init:') and ds == 'c10':
+        from .config import ARCH_SHORT
+        src = regime[5:].split('__')
+        if (len(src) != 5 or src[0] != 'ti' or src[1] != ARCH_SHORT[job['arch']] or src[2] != 'scr'
+                or src[4] not in TIN_PRETRAIN_VARIANT.values() or not (src[3][:1] == 's' and src[3][1:].isdigit())):
+            bad(f"a CIFAR-10 transfer starts from a Tiny-ImageNet-200 pre-training of this architecture "
+                f"('init:ti__<arch>__scr__s<seed>__{{{'|'.join(TIN_PRETRAIN_VARIANT.values())}}}'), got {regime!r}")
+        init_ps = src[3][1:]
     if job['img_size'] != TRAIN_IMG_SIZE[ds]:
         bad(f'img_size must be {TRAIN_IMG_SIZE[ds]} for {ds} (frozen recipe / dataset definition)')
     want_eval = 'traj' if ds == 'c10' else 'none'
@@ -107,7 +141,35 @@ def _validate_train(job):
         bad('epochs must be a positive integer')
     variant = job.get('variant', 'base')
     iv = job.get('intervention')
-    if aug != 'base':
+    if ti_pretrain:
+        # X14: Tiny-ImageNet-200 (all classes), 30 epochs; the variant names the branch (tinstd / tinphoto / tinphotoho)
+        if variant != TIN_PRETRAIN_VARIANT[aug] or job['epochs'] != TRAIN_EPOCHS[ds]:
+            bad(f"a ti pre-training with aug {aug!r} has variant {TIN_PRETRAIN_VARIANT[aug]!r} and {TRAIN_EPOCHS[ds]} epochs")
+    elif sub_n is not None:
+        # X13b: step-matched stratified subset (variant dn{n}) or the v1 protocol (first 2,250 images, 8 epochs, v1de); a
+        # transfer from a Tiny-ImageNet-200 backbone adds ps{pre-training seed} to the variant
+        mode = job.get('subset_mode', 'stratified')
+        suffix = f'ps{init_ps}' if init_ps else ''
+        if aug != 'base' or iv is not None or job.get('start_ckpt'):
+            bad('a subset run is the base recipe on fewer images: no policy / intervention / start_ckpt')
+        if job.get('subset_seed', 42) != 42:
+            bad('the subset seed is pre-declared as 42 (the same subset for both regimes and every seed)')
+        if mode == 'first':
+            if sub_n != 2250 or job['epochs'] != 8 or 'steps' in job or variant != 'v1de' + suffix:
+                bad(f"the v1 protocol is subset_n 2250, 8 epochs, no `steps`, variant {'v1de' + suffix!r}")
+        elif mode == 'stratified':
+            if sub_n not in SUBSET_SIZES:
+                bad(f'subset_n must be one of {SUBSET_SIZES}')
+            if job.get('steps') != STEP_BUDGET or job['epochs'] != step_matched_epochs(sub_n):
+                bad(f"a step-matched run needs steps={STEP_BUDGET} and epochs={step_matched_epochs(sub_n)} for n={sub_n}")
+            if variant != f'dn{sub_n}{suffix}':
+                bad(f"variant must be {f'dn{sub_n}{suffix}'!r}")
+        else:
+            bad("subset_mode must be 'stratified' or 'first'")
+    elif init_ps is not None:
+        if aug != 'base' or iv is not None or job.get('start_ckpt') or job['epochs'] != TRAIN_EPOCHS[ds] or variant != f'ps{init_ps}':
+            bad(f"a transfer from a Tiny-ImageNet-200 pre-training is the base recipe, {TRAIN_EPOCHS[ds]} epochs, variant 'ps{init_ps}'")
+    elif aug != 'base':
         # X10: the frozen recipe plus exactly one named policy; the model id carries the policy as its variant
         if iv is not None or job.get('start_ckpt'):
             bad('a policy run is the base recipe plus the policy: no intervention / start_ckpt')
@@ -126,6 +188,24 @@ def _validate_train(job):
         bad(f"snapshots {snaps} must be epochs within 1..{job['epochs']}")
     if job.get('log_traj') and ds != 'c10':
         bad('log_traj (clean / JPEG-q5 trajectory) is defined for c10 only')
+
+
+def _validate_linprobe(job):
+    jid = job.get('job_id')
+
+    def bad(msg):
+        raise JobSpecError(f'job {jid!r} (linprobe): {msg}')
+    if job['arch'] not in ARCH_NAMES:
+        bad(f"arch {job['arch']!r} must be one of {sorted(ARCH_NAMES)}")
+    ex, seed = job['extractor'], job['seed']
+    if ex not in PROBE_EXTRACTORS:
+        bad(f'extractor must be one of {PROBE_EXTRACTORS}')
+    if ex == 'imnet_raw' and seed != 0:
+        bad('the raw ImageNet backbone is one deterministic extractor: seed 0')
+    if ex in ('random', 'ft_pre', 'ft_scr') and seed not in (42, 123, 2026, 0, 1, 2, 3, 4, 5, 6):
+        bad('seed must be a core seed')
+    if ex.startswith('tin_') and seed not in (42, 123):
+        bad('a Tiny-ImageNet-200 backbone exists for the pre-training seeds 42 and 123')
 
 
 INTERVENTION_KEYS = ('reinit_first', 'reinit_last', 'reinit_only', 'freeze_first', 'lr_mult', 'shrink_perturb',
@@ -236,7 +316,7 @@ def _validate_bank(job):
     for m in models:
         parts = m.split('__') if isinstance(m, str) else []
         if (len(parts) != 5 or parts[0] not in DATASET_CODES or parts[1] != ARCH_SHORT[job['arch']]
-                or parts[2] not in ('pre', 'scr', 'tinA', 'stch') or not (parts[3].startswith('s') and parts[3][1:].isdigit())):
+                or parts[2] not in ('pre', 'scr', 'tinA', 'stch', *TIN_PRETRAIN_VARIANT.values()) or not (parts[3].startswith('s') and parts[3][1:].isdigit())):
             bad(f'model id {m!r} is not a {job["arch"]} model id (ds__arch__regime__s<seed>__variant)')
     ds = {m.split('__')[0] for m in models}
     if len(ds) != 1:

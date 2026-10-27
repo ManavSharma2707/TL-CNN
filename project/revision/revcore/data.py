@@ -127,6 +127,49 @@ def cifar10_loaders(seed, root=None, num_workers=None):
     return data, train_loader, val_loader, test_loader, raw_test_loader
 
 
+# ---------------------------------------------------------------- X13b: step-matched data efficiency
+STEP_BUDGET = 2112                 # 12 epochs x 176 steps of the full recipe (EXPERIMENTS X13b)
+SUBSET_SIZES = (500, 1000, 2250, 5000, 10000)
+SUBSET_SEED = 42
+
+
+def steps_per_epoch_of(n, batch=BATCH_SIZE):
+    return -(-n // batch)
+
+
+def step_matched_epochs(n, steps=STEP_BUDGET, batch=BATCH_SIZE):
+    """epochs = ceil(steps / ceil(n / batch)): the number of passes over an n-image subset that brings the optimiser to at
+    least `steps` updates (n = 500 -> 1056 epochs of 2 steps, 2250 -> 235 x 9, 10000 -> 53 x 40)."""
+    return -(-steps // steps_per_epoch_of(n, batch))
+
+
+def subset_positions(data, n, subset_seed=SUBSET_SEED, mode='stratified'):
+    """Positions (into data['train']) of an n-image training subset. 'stratified': class counts proportional to the
+    45,000-image training split, a keyed random draw within each class (`stratified_subset`), the same for every regime and
+    seed. 'first': the first n images of the split (the v1 E8 protocol)."""
+    if mode == 'first':
+        return list(range(min(n, len(data['train']))))
+    if mode != 'stratified':
+        raise ValueError(f'unknown subset mode {mode!r}')
+    tr = data['train']
+    labels = np.asarray(tr.dataset.targets)[np.asarray(tr.indices)]
+    return stratified_subset(labels, n, subset_seed).tolist()
+
+
+def subset_train_loader(data, seed, n, subset_seed=SUBSET_SEED, mode='stratified', num_workers=None):
+    """Training loader of a subset run. Step-matched (stratified) runs keep the last partial batch (steps per epoch =
+    ceil(n/256)) and use persistent workers: a 500-image run has 1,056 two-step epochs, and restarting the workers at every
+    epoch would cost more than the training. The v1 protocol ('first') keeps the v1 loader (batch min(256, n), drop_last)."""
+    nw = NUM_WORKERS if num_workers is None else num_workers
+    sub = Subset(data['train'], subset_positions(data, n, subset_seed, mode))
+    g = torch.Generator()
+    g.manual_seed(seed)
+    v1 = mode == 'first'
+    kw = {'persistent_workers': True, 'prefetch_factor': 4} if (nw > 0 and not v1) else {}
+    return DataLoader(sub, batch_size=min(BATCH_SIZE, n) if v1 else BATCH_SIZE, shuffle=True, num_workers=nw,
+                      pin_memory=torch.cuda.is_available(), drop_last=v1, worker_init_fn=seed_worker, generator=g, **kw)
+
+
 class CIFAR10C(Dataset):
     """One corruption type at one severity level (1-5); optional seeded subsample."""
     def __init__(self, root, corruption_name, severity, transform=None, n_samples=None, seed=0):

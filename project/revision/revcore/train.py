@@ -1,7 +1,9 @@
 """Training loop with v1 `train_model` semantics (cell 7): AdamW, one-cycle, AMP on CUDA,
 best-val selection, per-epoch atomic checkpoint with RNG state, resume.
 
-New in revcore (defaults reproduce v1): `jsd_weight` (X10 AugMix: the loader yields (clean, aug1, aug2, label) and the
+New in revcore (defaults reproduce v1): `val_every` (X13b step-matched runs have up to 1,056 short epochs: validation, the
+best-state update, the per-epoch checkpoint and the time-guard check happen every `val_every` epochs and at the last one;
+skipped epochs store NaN validation values); `jsd_weight` (X10 AugMix: the loader yields (clean, aug1, aug2, label) and the
 loss is cross-entropy of the clean view plus `jsd_weight` times the Jensen-Shannon consistency of the three views);
 `ckpt_dir`; `epoch_callback(epoch, model, row)` (logging only -- must never influence selection or touch the global RNG; it may return a dict
 of extra per-epoch values that is stored in the history / checkpoint); `stop_check()` (True -> stop cleanly
@@ -90,7 +92,8 @@ def _run_epoch_eval(model, loader, criterion, device):
 
 
 def train_model(model, train_loader, val_loader, run_name, epochs=EPOCHS, resume=True,
-                device=None, ckpt_dir=None, epoch_callback=None, stop_check=None, lr_groups=None, jsd_weight=None):
+                device=None, ckpt_dir=None, epoch_callback=None, stop_check=None, lr_groups=None, jsd_weight=None,
+                val_every=1):
     device = device or get_device()
     model = model.to(device)
     if lr_groups is None:
@@ -137,7 +140,7 @@ def train_model(model, train_loader, val_loader, run_name, epochs=EPOCHS, resume
             history = defaultdict(list, ckpt['metrics_history'])
             best_state = ckpt.get('best_model', ckpt['model'])
             vals = history.get('val_acc', [])
-            best_epoch = int(max(range(len(vals)), key=lambda i: (vals[i], -i))) if vals else -1
+            best_epoch = int(max(range(len(vals)), key=lambda i: (vals[i] if vals[i] == vals[i] else -1.0, -i))) if vals else -1
             print(f'[{run_name}] resumed from epoch {start_epoch}/{epochs}', flush=True)
 
     stopped_early = False
@@ -148,20 +151,25 @@ def train_model(model, train_loader, val_loader, run_name, epochs=EPOCHS, resume
         else:
             train_loss, train_acc = _run_epoch_train_jsd(model, train_loader, optimizer, scheduler, scaler, criterion,
                                                          device, jsd_weight)
-        val_loss, val_acc = _run_epoch_eval(model, val_loader, criterion, device)
+        evaluated = (epoch + 1) % val_every == 0 or epoch + 1 == epochs
+        if evaluated:
+            val_loss, val_acc = _run_epoch_eval(model, val_loader, criterion, device)
+        else:
+            val_loss, val_acc = float('nan'), float('nan')
         history['epoch'].append(epoch)
         history['lr'].append(scheduler.get_last_lr()[0])
         history['train_loss'].append(train_loss)
         history['val_loss'].append(val_loss)
         history['train_acc'].append(train_acc)
         history['val_acc'].append(val_acc)
-        if val_acc > best_val_acc:
+        if evaluated and val_acc > best_val_acc:
             best_val_acc = val_acc
             best_epoch = epoch
             best_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
-        print(f'[{run_name}] epoch {epoch+1}/{epochs} ({time.time()-t0:.1f}s) | '
-              f'train_loss {train_loss:.4f} acc {train_acc:.4f} | val_loss {val_loss:.4f} acc {val_acc:.4f}',
-              flush=True)
+        if evaluated:
+            print(f'[{run_name}] epoch {epoch+1}/{epochs} ({time.time()-t0:.1f}s) | '
+                  f'train_loss {train_loss:.4f} acc {train_acc:.4f} | val_loss {val_loss:.4f} acc {val_acc:.4f}',
+                  flush=True)
         if epoch_callback is not None:
             # logging only. Whatever dict it returns is appended to the history (one value per
             # epoch), so it is stored in the checkpoint below and survives a resume.
@@ -170,9 +178,10 @@ def train_model(model, train_loader, val_loader, run_name, epochs=EPOCHS, resume
             for k, v in (extra or {}).items():
                 history[k].append(v)
         cfg = {'epochs': epochs, '_steps_per_epoch': steps_per_epoch}
-        save_checkpoint(path, model, optimizer, scheduler, scaler, epoch, best_val_acc,
-                        dict(history), cfg, best_model_state=best_state)
-        if stop_check is not None and epoch + 1 < epochs and stop_check():
+        if evaluated:
+            save_checkpoint(path, model, optimizer, scheduler, scaler, epoch, best_val_acc,
+                            dict(history), cfg, best_model_state=best_state)
+        if evaluated and stop_check is not None and epoch + 1 < epochs and stop_check():
             stopped_early = True
             break
 

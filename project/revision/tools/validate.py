@@ -32,7 +32,9 @@ NAN_OK = {'best_val_acc', 'max_abs_weight_diff_vs_repeat0', 'seed', 'best_epoch'
           # S05 probes: CKA is NaN where a self-HSIC is not positive (squeeze-excite gates of mnv3), HFI where nothing responds above the grey baseline
           'cka', 'hfi',
           # transfer-dataset training: the A pre-training has no test set
-          'test_clean_acc', 'test_clean_top1', 'test_clean_top5', 'test_jpeg128_q005_acc'}   # models.csv: empty for from-scratch starts / imports / snapshots   # cache_meta rows of non-codec caches
+          'test_clean_acc', 'test_clean_top1', 'test_clean_top5', 'test_jpeg128_q005_acc',
+          # step-matched runs validate every ceil(epochs / 12) epochs (trajectory.csv: NaN on the other epochs)
+          'val_acc', 'val_loss'}   # models.csv: empty for from-scratch starts / imports / snapshots   # cache_meta rows of non-codec caches
 
 
 SHARDS = {'R03c': 2}        # notebooks whose shards share one manifest (jobs are dealt round-robin, as build_notebook --shard)
@@ -411,8 +413,50 @@ def layerwise_nb(raw):
     return problems, info
 
 
+def s07_nb(raw):
+    """S07 / S06 notebooks (R09*, R10*, R11*): the bank checks of r03(), every trained model above twice its chance level
+    (the step-matched n <= 2,250 runs are the experiment: below-chance ones are counted, not flagged), and for the linear
+    probes one finite accuracy in [0, 1] per cell, the selected lambda on the grid and the expected cell count."""
+    from revcore import linprobe
+    problems, info = r03(raw)
+    low, subset_low, n = [], 0, 0
+    for mp in sorted(glob.glob(os.path.join(raw, 'out', '*', 'models.csv'))):
+        for r in pd.read_csv(mp).itertuples():
+            n += 1
+            if np.isnan(r.test_clean_acc):
+                continue
+            chance2 = 2 * 100.0 / r.num_classes
+            if r.test_clean_acc < chance2:
+                if str(r.variant).startswith(('dn', 'v1de')):
+                    subset_low += 1
+                else:
+                    low.append(f'{r.model_id}: test {r.test_clean_acc:.1f} %')
+    info['trained_models'] = n
+    if subset_low:
+        info['subset_runs_below_2x_chance'] = subset_low
+    if low:
+        problems.append(f'{len(low)} model(s) near chance: {low[:4]}')
+    n_probe = 0
+    for dj in sorted(glob.glob(os.path.join(raw, 'out', '*', 'done.json'))):
+        d = json.load(open(dj))
+        if d.get('type') != 'linprobe':
+            continue
+        n_probe += 1
+        jd = os.path.dirname(dj)
+        df, g = pd.read_csv(os.path.join(jd, 'linprobe.csv')), pd.read_csv(os.path.join(jd, 'linprobe_l2.csv'))
+        want = {'clean_train', 'clean_val', *linprobe.PROBE_TEST_CONDS}
+        if set(df.cond_id) != want or not df.acc.between(0, 1).all() or not np.isfinite(df.acc).all():
+            problems.append(f"{d['job_id']}: probe cells {sorted(set(df.cond_id) ^ want)} / accuracy outside [0, 1]")
+        if sorted(g.l2) != sorted(linprobe.L2_GRID) or g.selected.sum() != 1:
+            problems.append(f"{d['job_id']}: lambda grid / selection is wrong")
+    info['linear_probes'] = n_probe
+    return problems, info
+
+
 SPECIFIC = {'R00': r00, 'R01a': r01a, 'R01b': r01b, 'R03a': r03, 'R03b': r03, 'R03c_s1': r03, 'R03c_s2': r03, 'R07c': r03,
             **{nb: layerwise_nb for nb in ('R08a_s1', 'R08a_s2', 'R08b_s1', 'R08b_s2', 'R08c_s1', 'R08c_s1b', 'R08c_s2')},
+            **{f'{nb}_s{k}': s07_nb for nb in ('R09a', 'R09b') for k in (1, 2, 3, 4)},
+            **{f'{nb}_s{k}': s07_nb for nb in ('R10', 'R11') for k in (1, 2, 3)},
             **{nb: xfer_nb for nb in ('R04a', 'R04b', 'R04c', 'R04d', 'R05a', 'R05b', 'R05c', 'R06a', 'R06b', 'R06c', 'R06d')}}
 
 

@@ -147,7 +147,7 @@ def _produced_models(jobs):
     return out
 
 
-LAYERWISE_TYPES = ('stitch', 'probe_layers', 'cka_ft')
+LAYERWISE_TYPES = ('stitch', 'probe_layers', 'cka_ft', 'linprobe')
 
 
 def _layerwise_inputs(jobs):
@@ -167,6 +167,15 @@ def _layerwise_inputs(jobs):
                 (raw.add(j['arch']) if m == 'imagenet' else need.add(m))
         elif t == 'cka_ft':
             need.add(mk_model_id('c10', j['arch'], 'pre', j['seed'], 'base'))
+        elif t == 'linprobe':
+            ex = j['extractor']
+            if ex == 'imnet_raw':
+                raw.add(j['arch'])
+            elif ex in ('ft_pre', 'ft_scr'):
+                need.add(mk_model_id('c10', j['arch'], ex[3:], j['seed'], 'base'))
+            elif ex.startswith('tin_'):
+                from .linprobe import TIN_EXTRACTORS
+                need.add(mk_model_id('ti', j['arch'], 'scr', j['seed'], TIN_EXTRACTORS[ex]))
     return sorted(need - {''} - _produced_models(jobs)), sorted(raw)
 
 
@@ -198,9 +207,9 @@ def _xfer_requirements(jobs):
         ext_files += ['gtsrb_index.csv'] + (['cstyle/gtsrb/index.csv'] if 'gt' in banks else [])
     if 'fd' in ds:
         ext_files += ['food_disjoint_index.csv'] + (['cstyle/food/index.csv'] if 'fd' in banks else [])
-    if ds & {'ta', 'tb', 'ti'}:
+    if ds & {'ta', 'tb'}:                       # the all-class `ti` set needs no split file
         ext_files += ['tin_split.json']
-    if not config.SMOKE:
+    if not config.SMOKE and ext_files:
         reqs.append((f'tlcnn-cache-ext (holds {", ".join(ext_files)})', _ext_has(ext_files),
                      'R01b pieces (R01c-R01g) merged by the publisher, published as a dataset'))
     if 'gt' in ds:
@@ -288,6 +297,12 @@ def requirements_for_jobs(jobs):
     if any(j['type'] == 'train' and j.get('aug') == 'pixmix' for j in jobs) and not config.SMOKE:
         reqs.append(('tlcnn-cache-c10 (holds the fractal images fractals_ifs128.npz for PixMix)',
                      _cache_has('c10', ['fractals_ifs128']), 'R01a output, published as a dataset'))
+    if any(j['type'] == 'linprobe' for j in jobs) and not config.SMOKE:
+        from .conditions import get as get_cond
+        from .linprobe import PROBE_TEST_CONDS
+        reqs.append(('tlcnn-cache-c10 (holds the JPEG caches of the linear probe)',
+                     _cache_has('c10', [c for c in PROBE_TEST_CONDS if get_cond(c).cache == 'c10']),
+                     'R01a output, published as a dataset'))
     xr = _xfer_requirements(jobs)
     have = {r[0] for r in reqs}
     reqs += [r for r in xr if r[0] not in have]

@@ -204,15 +204,24 @@ class PathDataset(Dataset):
             return self.transform(im.convert('RGB')), y
 
 
-def xfer_loaders(prefix, seed, src=None):
-    """(info, train_loader, val_loader, test_loader or None) with the frozen recipe's transforms at the dataset's size."""
+def xfer_loaders(prefix, seed, src=None, policy=None):
+    """(info, train_loader, val_loader, test_loader or None) with the frozen recipe's transforms at the dataset's size.
+    `policy` (X14: photo / photo_heldout, one view) adds a revcore.augment policy on top of the base training transform."""
     src = src or XferSources()
     d = src.info(prefix)
     train_t, test_t, _raw = build_transforms(d.img_size)
     nw = 0 if config.SMOKE else config.NUM_WORKERS
     bs = SMOKE_BATCH if config.SMOKE else BATCH_SIZE            # the synthetic smoke sets have only a few dozen images
     mk = lambda ds, shuffle, drop=False: data.make_dataloader(ds, bs, shuffle, nw, seed, drop_last=drop)  # noqa: E731
-    train = mk(PathDataset(d.train, train_t), True, True)
+    if policy and policy != 'base':
+        from . import augment
+        pol = augment.make_policy(policy)
+        if pol.n_views != 1:
+            raise ValueError(f'policy {policy!r} has {pol.n_views} views; transfer-dataset training supports one-view policies')
+        train_ds = augment.PolicyDataset(PathDataset(d.train, augment.base_pil_transform(d.img_size)), pol)
+    else:
+        train_ds = PathDataset(d.train, train_t)
+    train = mk(train_ds, True, True)
     val = mk(PathDataset(d.val, test_t), False)
     test = mk(PathDataset(d.test, test_t), False) if d.test else None
     return d, train, val, test

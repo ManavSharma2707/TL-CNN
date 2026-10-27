@@ -45,6 +45,7 @@ TRAJ_EVAL_S = 11.0          # per-epoch clean + JPEG-q5 test evaluation of the t
 FINAL_EVAL_S = 20.0         # final evaluation + checkpoint writing per train job
 CONTAINER_DECODE_S = 4.0    # ffmpeg decode of 10,000 frames into the memmap, per container condition
 SERIAL_OVERHEAD = 1.10      # model loading, preflight, imports, zip: +10 % on every notebook
+LINPROBE_S = 240.0          # one linear probe: ~110k images of features (loader bound) + five L-BFGS fits
 
 # --- transfer datasets (S04): sizes and throughput assumptions (R00 measured 600 img/s for training with 2 workers on
 # CIFAR; the 224 px Food images decode slower; the native-codec conditions open and re-encode each file)
@@ -61,8 +62,6 @@ PROBE_S_PER_MODEL = {'rdelta': 60.0, 'cka_jpeg': 150.0, 'gratings': 10.0, 'band'
 PLAN = {
     'R09a': (16.0, {'mobilenetv3': 0.25, 'shufflenetv2': 0.25, 'mobilevit': 0.5}, 4, 'X10a (4 shards: mnv3 / shuf / mvit x2)'),
     'R09b': (13.0, {'mobilenetv3': 1 / 3, 'shufflenetv2': 1 / 3, 'mobilevit': 1 / 3}, 3, 'X10b,c,e,f'),
-    'R10': (12.5, {'mobilenetv3': 1 / 3, 'shufflenetv2': 1 / 3, 'mobilevit': 1 / 3}, 3, 'X13a probes + X13b data-efficiency'),
-    'R11': (10.5, {'mobilenetv3': 1 / 3, 'shufflenetv2': 1 / 3, 'mobilevit': 1 / 3}, 2, 'X14 prevention'),
     'R12a': (5.5, None, 2, 'X9a heat maps (inference only; no rescaling)'),
     'R12b': (2.0, None, 1, 'X9e cue-conflict, X16 CKA/DB (inference only; no rescaling)'),
 }
@@ -75,6 +74,7 @@ DONE = {'R00': ['R00'], 'R01a': ['R01a'], 'R02a': ['R02a'], 'R02b': ['R02b'], 'R
         **{nb: [nb] for nb in ('R04a', 'R04b', 'R04c', 'R04d', 'R05a', 'R05b', 'R05c', 'R06a', 'R06b', 'R06c', 'R06d')},
         'R08a': ['R08a_s1', 'R08a_s2'], 'R08b': ['R08b_s1', 'R08b_s2'], 'R08c': ['R08c_s1', 'R08c_s2']}
 CPU_ONLY = {'R01a', 'R01b'}
+S07_SHARDS = ('R10_s1', 'R10_s2', 'R10_s3', 'R11_s1', 'R11_s2', 'R11_s3')
 
 
 # ------------------------------------------------------------------------------ timing
@@ -150,6 +150,13 @@ def manifest_seconds(path, timing):
             parts['train'] += xfer_train_seconds(j, timing)
         elif j['type'] == 'bank' and not j['models'][0].startswith('c10__'):
             parts['bank'] += xfer_bank_seconds(j, timing)
+        elif j['type'] == 'train' and j.get('subset_n'):
+            # X13b: epochs x ceil(n / 256) optimiser steps, each costing a 175th of a full epoch (loader bound); the
+            # 1,056-epoch n = 500 runs add ~1 s per epoch of worker hand-over
+            spe = -(-j['subset_n'] // 256)
+            parts['train'] += (j['epochs'] * spe / 175.0) * timing['epoch_s'][j['arch']] + FINAL_EVAL_S + j['epochs'] * 0.3
+        elif j['type'] == 'linprobe':
+            parts['bank'] += LINPROBE_S
         elif j['type'] == 'train':
             parts['train'] += train_seconds(j, timing)
         elif j['type'] == 'bank':
@@ -239,6 +246,13 @@ def build_table(timing):
         js = jobs_mod.load_manifest(p)
         detail = f"{len(js)} jobs, train {parts['train'] / 3600:.2f} h + bank {parts['bank'] / 3600:.2f} h"             if nb[:3] in ('R04', 'R05', 'R06', 'R08') else             ', '.join(f"{j['job_id'].split('__', 1)[1]} {bank_seconds(j, timing) / 3600:.2f} h" for j in js)
         add(nb, 'model', h, 'todo', shards=shards, prov=prov(nb), note=detail)
+    for nb in S07_SHARDS:                         # manifests exist (S07): per-job model
+        p = os.path.join(REV, 'jobs', f'{nb}.jsonl')
+        if not os.path.exists(p):
+            continue
+        parts = manifest_seconds(p, timing)
+        add(nb, 'model', sum(parts.values()) * SERIAL_OVERHEAD / 3600.0, 'todo',
+            note=f"{len(jobs_mod.load_manifest(p))} jobs, train {parts['train'] / 3600:.2f} h + bank / probes {parts['bank'] / 3600:.2f} h")
     for nb, (ph, mix, shards, note) in PLAN.items():
         if mix is None:
             f = 1.0
