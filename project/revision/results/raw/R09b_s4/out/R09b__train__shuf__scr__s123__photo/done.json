@@ -1,0 +1,40 @@
+{
+  "job_id": "R09b__train__shuf__scr__s123__photo",
+  "type": "train",
+  "spec": {
+    "arch": "shufflenetv2",
+    "aug": "photo",
+    "dataset": "c10",
+    "epochs": 12,
+    "eval_profile": "traj",
+    "img_size": 128,
+    "job_id": "R09b__train__shuf__scr__s123__photo",
+    "log_traj": false,
+    "regime": "scr",
+    "seed": 123,
+    "type": "train",
+    "variant": "photo"
+  },
+  "revcore_sha": "254497b64f43cd68408bd7f61c32961ca8d775ff248515f88c2f61364bd63f14",
+  "started": "2026-10-26T17:51:10+00:00",
+  "finished": "2026-10-26T18:06:15+00:00",
+  "wall_s": 905.35,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "trajectory.csv",
+    "models.csv",
+    "metrics.csv"
+  ],
+  "summary": {
+    "model_id": "c10__shuf__scr__s123__photo",
+    "best_val_acc": 57.220000000000006,
+    "best_epoch": 11,
+    "test_clean_acc": 58.040000000000006,
+    "test_jpeg128_q005_acc": NaN,
+    "epochs": 12,
+    "ckpt_sha256": "6cb7674c65a2b7e4dbdfd083bb35b1feeb5eaada6262f4694ae33b87f3b6ee27"
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "6616fb567df6"
+}

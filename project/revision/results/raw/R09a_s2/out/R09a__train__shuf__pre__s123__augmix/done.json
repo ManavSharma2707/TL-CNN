@@ -1,0 +1,40 @@
+{
+  "job_id": "R09a__train__shuf__pre__s123__augmix",
+  "type": "train",
+  "spec": {
+    "arch": "shufflenetv2",
+    "aug": "augmix",
+    "dataset": "c10",
+    "epochs": 12,
+    "eval_profile": "traj",
+    "img_size": 128,
+    "job_id": "R09a__train__shuf__pre__s123__augmix",
+    "log_traj": false,
+    "regime": "pre",
+    "seed": 123,
+    "type": "train",
+    "variant": "augmix"
+  },
+  "revcore_sha": "254497b64f43cd68408bd7f61c32961ca8d775ff248515f88c2f61364bd63f14",
+  "started": "2026-10-26T18:47:06+00:00",
+  "finished": "2026-10-26T19:23:29+00:00",
+  "wall_s": 2182.76,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "trajectory.csv",
+    "models.csv",
+    "metrics.csv"
+  ],
+  "summary": {
+    "model_id": "c10__shuf__pre__s123__augmix",
+    "best_val_acc": 89.44,
+    "best_epoch": 11,
+    "test_clean_acc": 88.27000000000001,
+    "test_jpeg128_q005_acc": NaN,
+    "epochs": 12,
+    "ckpt_sha256": "9a23ee92db566f1c4c9bb1ece6fdc872e3d4985658f9e6a57b8dbc0b5491a9c2"
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "6616fb567df6"
+}

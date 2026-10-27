@@ -1,0 +1,40 @@
+{
+  "job_id": "R09b__train__shuf__pre__s2026__lowpass",
+  "type": "train",
+  "spec": {
+    "arch": "shufflenetv2",
+    "aug": "lowpass",
+    "dataset": "c10",
+    "epochs": 12,
+    "eval_profile": "traj",
+    "img_size": 128,
+    "job_id": "R09b__train__shuf__pre__s2026__lowpass",
+    "log_traj": false,
+    "regime": "pre",
+    "seed": 2026,
+    "type": "train",
+    "variant": "lowpass"
+  },
+  "revcore_sha": "254497b64f43cd68408bd7f61c32961ca8d775ff248515f88c2f61364bd63f14",
+  "started": "2026-10-26T18:49:12+00:00",
+  "finished": "2026-10-26T19:03:28+00:00",
+  "wall_s": 856.41,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "trajectory.csv",
+    "models.csv",
+    "metrics.csv"
+  ],
+  "summary": {
+    "model_id": "c10__shuf__pre__s2026__lowpass",
+    "best_val_acc": 89.8,
+    "best_epoch": 11,
+    "test_clean_acc": 89.27000000000001,
+    "test_jpeg128_q005_acc": NaN,
+    "epochs": 12,
+    "ckpt_sha256": "c412a5945403e8bb049324518c97e23e743c96ab59bf135cc58cc3c4628f3f7d"
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "6616fb567df6"
+}

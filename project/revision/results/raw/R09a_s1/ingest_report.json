@@ -1,0 +1,32 @@
+{
+  "notebook": "R09a_s1",
+  "source": "ingest_j83k6ll9",
+  "files_copied": 60,
+  "files_left_out": 0,
+  "jobs": {
+    "R09a__bank__mnv3__all": "done",
+    "R09a__train__mnv3__pre__s123__augmix": "done",
+    "R09a__train__mnv3__pre__s123__photo": "done",
+    "R09a__train__mnv3__pre__s123__pixmix": "done",
+    "R09a__train__mnv3__pre__s2026__augmix": "done",
+    "R09a__train__mnv3__pre__s2026__photo": "done",
+    "R09a__train__mnv3__pre__s2026__pixmix": "done",
+    "R09a__train__mnv3__pre__s42__augmix": "done",
+    "R09a__train__mnv3__pre__s42__photo": "done",
+    "R09a__train__mnv3__pre__s42__pixmix": "done",
+    "R09a__train__mnv3__scr__s123__augmix": "done",
+    "R09a__train__mnv3__scr__s2026__augmix": "done",
+    "R09a__train__mnv3__scr__s42__augmix": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "254497b64f43cd68408bd7f61c32961ca8d775ff248515f88c2f61364bd63f14"
+  ],
+  "merged": [
+    "merged/R09a_s1_bank_index.csv",
+    "merged/R09a_s1_bank_timing.csv",
+    "merged/R09a_s1_metrics.csv",
+    "merged/R09a_s1_models.csv",
+    "merged/R09a_s1_trajectory.csv"
+  ]
+}

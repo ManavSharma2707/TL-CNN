@@ -1,0 +1,2 @@
+job_id,model_id,revcore_sha,seed,n_images,dataset,arch,regime,num_classes,img_size,epochs,steps,aug,intervention_json,start_ckpt,variant,source,ckpt_relpath,ckpt_sha256,best_val_acc,best_epoch,test_clean_acc,train_wall_s
+R09b__train__mvit__pre__s123__lowpass,c10__mvit__pre__s123__lowpass,254497b64f43cd68408bd7f61c32961ca8d775ff248515f88c2f61364bd63f14,123,10000,c10,mobilevit,pre,10,128,12,2100,lowpass,{},,lowpass,trained,ckpt/c10__mvit__pre__s123__lowpass.pt,644c8d8ff2c3d6feaa81a21871c06560980f30eef00d577dcb2556c795d031ac,95.24000000000001,11,94.88,890.3

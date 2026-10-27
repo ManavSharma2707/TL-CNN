@@ -1,0 +1,28 @@
+{
+  "notebook": "R09a_s3",
+  "source": "ingest_egqornhr",
+  "files_copied": 44,
+  "files_left_out": 0,
+  "jobs": {
+    "R09a__bank__mvit__s42_123": "done",
+    "R09a__train__mvit__pre__s123__augmix": "done",
+    "R09a__train__mvit__pre__s123__photo": "done",
+    "R09a__train__mvit__pre__s123__pixmix": "done",
+    "R09a__train__mvit__pre__s42__augmix": "done",
+    "R09a__train__mvit__pre__s42__photo": "done",
+    "R09a__train__mvit__pre__s42__pixmix": "done",
+    "R09a__train__mvit__scr__s123__augmix": "done",
+    "R09a__train__mvit__scr__s42__augmix": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "254497b64f43cd68408bd7f61c32961ca8d775ff248515f88c2f61364bd63f14"
+  ],
+  "merged": [
+    "merged/R09a_s3_bank_index.csv",
+    "merged/R09a_s3_bank_timing.csv",
+    "merged/R09a_s3_metrics.csv",
+    "merged/R09a_s3_models.csv",
+    "merged/R09a_s3_trajectory.csv"
+  ]
+}

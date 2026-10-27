@@ -1,0 +1,44 @@
+{
+  "job_id": "R09a__bank__mvit__s42_123",
+  "type": "bank",
+  "spec": {
+    "arch": "mobilevit",
+    "job_id": "R09a__bank__mvit__s42_123",
+    "models": [
+      "c10__mvit__pre__s42__augmix",
+      "c10__mvit__pre__s42__pixmix",
+      "c10__mvit__pre__s42__photo",
+      "c10__mvit__scr__s42__augmix",
+      "c10__mvit__pre__s123__augmix",
+      "c10__mvit__pre__s123__pixmix",
+      "c10__mvit__pre__s123__photo",
+      "c10__mvit__scr__s123__augmix"
+    ],
+    "notes": "X10 `aug` profile over the models trained in this notebook",
+    "profile": "aug",
+    "type": "bank"
+  },
+  "revcore_sha": "254497b64f43cd68408bd7f61c32961ca8d775ff248515f88c2f61364bd63f14",
+  "started": "2026-10-26T20:32:08+00:00",
+  "finished": "2026-10-26T22:29:23+00:00",
+  "wall_s": 7035.46,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "bank_index.csv",
+    "metrics.csv",
+    "bank_timing.csv"
+  ],
+  "summary": {
+    "arch": "mobilevit",
+    "profile": "aug",
+    "models": 8,
+    "conditions": 227,
+    "computed": 227,
+    "skipped_complete": 0,
+    "compute_seconds": 7006.9,
+    "mcdrop_passes": 0
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "6616fb567df6"
+}

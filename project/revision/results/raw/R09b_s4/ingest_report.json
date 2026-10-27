@@ -1,0 +1,36 @@
+{
+  "notebook": "R09b_s4",
+  "source": "ingest_y7rl4a0p",
+  "files_copied": 76,
+  "files_left_out": 0,
+  "jobs": {
+    "R09b__bank__mvit__ef": "done",
+    "R09b__bank__shuf__ef": "done",
+    "R09b__train__mvit__pre__s123__lowpass": "done",
+    "R09b__train__mvit__pre__s2026__lowpass": "done",
+    "R09b__train__mvit__pre__s42__lowpass": "done",
+    "R09b__train__mvit__scr__s123__photo": "done",
+    "R09b__train__mvit__scr__s2026__photo": "done",
+    "R09b__train__mvit__scr__s42__photo": "done",
+    "R09b__train__shuf__pre__s123__lowpass": "done",
+    "R09b__train__shuf__pre__s2026__lowpass": "done",
+    "R09b__train__shuf__pre__s42__lowpass": "done",
+    "R09b__train__shuf__scr__s123__lowpass": "done",
+    "R09b__train__shuf__scr__s123__photo": "done",
+    "R09b__train__shuf__scr__s2026__lowpass": "done",
+    "R09b__train__shuf__scr__s2026__photo": "done",
+    "R09b__train__shuf__scr__s42__lowpass": "done",
+    "R09b__train__shuf__scr__s42__photo": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "254497b64f43cd68408bd7f61c32961ca8d775ff248515f88c2f61364bd63f14"
+  ],
+  "merged": [
+    "merged/R09b_s4_bank_index.csv",
+    "merged/R09b_s4_bank_timing.csv",
+    "merged/R09b_s4_metrics.csv",
+    "merged/R09b_s4_models.csv",
+    "merged/R09b_s4_trajectory.csv"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "notebook": "R09b_s3",
+  "source": "ingest_4_2niho_",
+  "files_copied": 48,
+  "files_left_out": 0,
+  "jobs": {
+    "R09b__bank__mnv3__ef": "done",
+    "R09b__train__mnv3__pre__s123__lowpass": "done",
+    "R09b__train__mnv3__pre__s2026__lowpass": "done",
+    "R09b__train__mnv3__pre__s42__lowpass": "done",
+    "R09b__train__mnv3__scr__s123__lowpass": "done",
+    "R09b__train__mnv3__scr__s123__photo": "done",
+    "R09b__train__mnv3__scr__s2026__lowpass": "done",
+    "R09b__train__mnv3__scr__s2026__photo": "done",
+    "R09b__train__mnv3__scr__s42__lowpass": "done",
+    "R09b__train__mnv3__scr__s42__photo": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "254497b64f43cd68408bd7f61c32961ca8d775ff248515f88c2f61364bd63f14"
+  ],
+  "merged": [
+    "merged/R09b_s3_bank_index.csv",
+    "merged/R09b_s3_bank_timing.csv",
+    "merged/R09b_s3_metrics.csv",
+    "merged/R09b_s3_models.csv",
+    "merged/R09b_s3_trajectory.csv"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "notebook": "R09a_s4",
+  "source": "ingest_n1s6_l0d",
+  "files_copied": 28,
+  "files_left_out": 0,
+  "jobs": {
+    "R09a__bank__mvit__s2026": "done",
+    "R09a__train__mvit__pre__s2026__augmix": "done",
+    "R09a__train__mvit__pre__s2026__photo": "done",
+    "R09a__train__mvit__pre__s2026__pixmix": "done",
+    "R09a__train__mvit__scr__s2026__augmix": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "254497b64f43cd68408bd7f61c32961ca8d775ff248515f88c2f61364bd63f14"
+  ],
+  "merged": [
+    "merged/R09a_s4_bank_index.csv",
+    "merged/R09a_s4_bank_timing.csv",
+    "merged/R09a_s4_metrics.csv",
+    "merged/R09a_s4_models.csv",
+    "merged/R09a_s4_trajectory.csv"
+  ]
+}

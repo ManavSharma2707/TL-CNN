@@ -1,0 +1,2 @@
+job_id,model_id,revcore_sha,seed,n_images,best_val_acc,best_epoch,test_clean_top1,test_clean_top5,test_jpeg128_q005_acc
+R09b__train__shuf__scr__s2026__lowpass,c10__shuf__scr__s2026__lowpass,254497b64f43cd68408bd7f61c32961ca8d775ff248515f88c2f61364bd63f14,2026,10000,62.980000000000004,12,62.339999999999996,96.17999999999999,

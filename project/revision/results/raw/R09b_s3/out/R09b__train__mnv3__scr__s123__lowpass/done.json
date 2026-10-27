@@ -1,0 +1,40 @@
+{
+  "job_id": "R09b__train__mnv3__scr__s123__lowpass",
+  "type": "train",
+  "spec": {
+    "arch": "mobilenetv3",
+    "aug": "lowpass",
+    "dataset": "c10",
+    "epochs": 12,
+    "eval_profile": "traj",
+    "img_size": 128,
+    "job_id": "R09b__train__mnv3__scr__s123__lowpass",
+    "log_traj": false,
+    "regime": "scr",
+    "seed": 123,
+    "type": "train",
+    "variant": "lowpass"
+  },
+  "revcore_sha": "254497b64f43cd68408bd7f61c32961ca8d775ff248515f88c2f61364bd63f14",
+  "started": "2026-10-26T18:12:06+00:00",
+  "finished": "2026-10-26T18:25:50+00:00",
+  "wall_s": 824.18,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "trajectory.csv",
+    "models.csv",
+    "metrics.csv"
+  ],
+  "summary": {
+    "model_id": "c10__mnv3__scr__s123__lowpass",
+    "best_val_acc": 81.16,
+    "best_epoch": 12,
+    "test_clean_acc": 80.62,
+    "test_jpeg128_q005_acc": NaN,
+    "epochs": 12,
+    "ckpt_sha256": "798af00769fc98f8769012e092c3560b699323c59ae1b247f22e9396e2972305"
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "6616fb567df6"
+}
