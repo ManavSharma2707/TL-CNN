@@ -18,7 +18,7 @@ Always update the "Updated" column with the date and session ID.
 | S05 | Layer-wise R08a/b/c | S02, S03 | done | 2026-10-26 S05 | interventions, Stitched, probes, 3 job types, 6 manifests / notebooks (R08c split in two, D-055), all self-contained and dry-checked; all six pushed 2026-10-26 after the user's go (see MEMORY section E) |
 | S06 | Augmentation R09a/b | S02, S03, R01a ingested | done | 2026-10-26 S06 | `augment.py` (8 policies), AugMix JSD loss in `train_model`, policy `train` jobs, 8 manifests / notebooks (R09a and R09b in four shards each, D-061), a Kaggle check run (R09chk) passed before the push; all eight pushed 2026-10-26 on the user's instruction (MEMORY section E) |
 | S07 | Data-eff/probe/prevention R10, R11 | S02–S04 | done | 2026-11-01 S07 | step-matched subset training (`train_model val_every`), `linprobe` job, Tiny-ImageNet-200 pre-training with policies, CIFAR-10 transfer from it, 6 manifests / notebooks (R10 and R11 in three shards each, D-062), Kaggle check notebook; pushed after the user's go, R10 ingested, R11 s1 ingested, s2 / s3 running |
-| S08 | Frequency/shape/repr R12a/b | S03, R01b ingested | todo | | |
+| S08 | Frequency/shape/repr R12a/b | S03, R01b ingested | done | 2026-11-01 S08 | `fourier.py` (Fourier heat maps), `shapebias.py` (AdaIN cue-conflict, Eq. 4 proxy), `probes.cka_matrix` and `reprjobs.py` (CKA of 25 pairs, Davies-Bouldin), jobs `heatmap` / `cue_conflict` / `repr`, 3 manifests / notebooks (R12a in two shards, R12b), Kaggle check passed; all three pushed 2026-11-01 on the user's go (MEMORY D-063) |
 | S10 | A01 core stats + OOD | R03a/b/c ingested | todo | | |
 | S11 | A02 crossover, codecs, low-light | R03 ext ingested | todo | | |
 | S12 | A03 calibration + effective robustness | R03, R07 ingested | todo | | |
@@ -70,8 +70,8 @@ Status per vocabulary above. Run logistics live only in the private notes.
 | R09b | 4 | X10b,c,e,f: s1 mnv3 b+c, s2 shuf b+c, s3 mnv3 e+f, s4 shuf + mvit e+f | S06 | check run on Kaggle (2026-10-26); static parse of every cell | ingested+validated | 48 / 48 (+4 bank) | PASS all four shards | 2026-11-01 INGEST | actual job wall time 6.3 (s1, re-run after a first attempt that ended with no output) / 5.7 / 2.8 / 5.8 h; ingest names `R09b_s1` .. `_s4` |
 | R10 | 3 | X13a probes + X13b data-efficiency: s1 mnv3, s2 shuf, s3 mvit | S07 | check run on Kaggle (2026-10-27, passed); static parse of every cell | ingested+validated | 35 / 35, 35 / 35, 36 / 36 | PASS all three shards (24 trainings, 10-11 probes, 1 bank each) | 2026-11-01 INGEST | actual job wall time 4.6 / 4.3 / 5.1 h (projected 6.7 / 6.7 / 7.1); outputs -> `tlcnn-out-R10-s1` .. `-s3` still to be published; shard 3 also has the `imnet_raw_native` probe (F23) |
 | R11 | 3 | X14 prevention (mnv3): s1 tinstd + tinphoto seed 42, s2 the same with seed 123, s3 tinphotoho seed 42 | S07 | as R10 | s1 ingested+validated, s2 and s3 running | s1 18 / 18 | PASS s1 | 2026-11-01 INGEST | s1 actual 6.6 h (projected 8.9). s2 first attempt ended with no output or log (suspected weekly-quota kill) and was pushed again; s3 pushed; ingest as `R11_s1` .. `_s3` |
-| R12a | 2 | X9a heat maps |  |  | todo |  |  |  |  |
-| R12b | 1 | X9e, X16 |  |  | todo |  |  |  | needs R02 outputs |
+| R12a | 2 | X9a heat maps: s1 mnv3 + shuf, s2 mvit (18 models, full + pilot grids) | S08 | check run on Kaggle (2026-11-01, passed, sha 9e748da09284); static parse of every cell | running | 0 / 4 (s1), 0 / 2 (s2) |  | 2026-11-01 S08 | projected ~0.9 / 1.1 h on a T4 (plan said 5.5 h); ingest as `R12a_s1`, `R12a_s2` |
+| R12b | 1 | X9e cue-conflict (30 models) + X16 CKA / Davies-Bouldin | S08 | as R12a | running | 0 / 7 |  | 2026-11-01 S08 | projected ~0.6 h (plan said 2 h); needs the X1 outputs and the ext cache (style pool, AdaIN weights); ingest as `R12b` |
 
 ## 3. Experiment blocks
 
@@ -98,7 +98,7 @@ Status per vocabulary above. Run logistics live only in the private notes.
 
 | Item | Value | Updated |
 |---|---|---|
-| Projected GPU-h (budget.csv) | **Still to run: ~7.5 h** (R12a ~5.5 h, R12b ~2.0 h: plan values, no manifest yet) **plus ~10 h being consumed** by R11 shards 2 and 3 (running; shard 1 took 6.6 h against 8.9 projected). Everything after S08 (S10-S15) is CPU only. SCHEDULE provisional total was 149 h | 2026-11-01 S07 |
+| Projected GPU-h (budget.csv) | **No GPU work is left to launch**: S08 (R12a, R12b) is pushed and projected at ~2.5 h on a T4 (measured by the check run; the plan had 7.5 h), and R11 shards 2 and 3 (~10 h) are still running. Everything after that (S10-S15) is CPU only. SCHEDULE provisional total was 149 h | 2026-11-01 S08 |
 | Projected S02 runtime (T4, R00 epoch times + ~11 s/epoch trajectory eval) | R02a ~4.3 h, R02b ~4.3 h, R02c ~4.5 h (2 shards), R07a ~8.6 h, R07b ~3.1 h; total ~25 h single-GPU | 2026-10-16 S02 |
 | Measured epoch times (R00) | T4, 12-epoch run ~15 min for every arch: ~75 s mnv3 / ~75 s shuf / ~80 s mvit per epoch (loader bound, 2 workers); eval 10k ~5.5 s; JPEG-q5 condition pass ~15 s | 2026-10-16 INGEST |
 | Reductions applied | none (no quota number was given to S03; `results/merged/budget_reductions.csv` lists r1-r10 with savings) | 2026-10-17 S03 |
