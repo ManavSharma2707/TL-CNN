@@ -36,7 +36,16 @@ SCHEMA = {
     'bank': ({'arch', 'models', 'profile'}, {'mcdrop_passes', 'amp'}),
     # S07 (X13a): frozen-feature linear probe of one extractor (`seed` = the seed of the extractor's model / init)
     'linprobe': ({'arch', 'extractor', 'seed'}, set()),
+    # S08 (X9a): Fourier-basis error maps of K models of one architecture (grid 'full' = 31 x 31 points, 'pilot' = 7 x 7)
+    'heatmap': ({'arch', 'models', 'eps', 'grid', 'n_images'}, set()),
+    # S08 (X9e): AdaIN cue-conflict shape bias of models of any architecture (one stimulus set for all)
+    'cue_conflict': ({'models'}, set()),
+    # S08 (X16): debiased CKA of model pairs ('cka_pair') or Davies-Bouldin indices ('db') of one architecture
+    'repr': ({'arch', 'models', 'what'}, set()),
 }
+
+HEATMAP_GRIDS = {'full': {'eps': [4, 8], 'n_images': 1000}, 'pilot': {'eps': [1, 2, 4, 8, 16], 'n_images': 200}}
+REPR_KINDS = ('cka_pair', 'db')
 
 PROBE_EXTRACTORS = ('imnet_raw', 'imnet_raw_native', 'random', 'ft_pre', 'ft_scr', 'tin_std', 'tin_photo', 'tin_photo_heldout')
 
@@ -72,6 +81,8 @@ def validate_job(job):
         _validate_layerwise(job)
     if t == 'linprobe':
         _validate_linprobe(job)
+    if t in ('heatmap', 'cue_conflict', 'repr'):
+        _validate_s08(job)
     if t == 'import_ckpt':
         if job['arch'] not in ARCH_NAMES or job['seed'] not in (42, 123, 2026):
             raise JobSpecError(f"job {job.get('job_id')!r}: import_ckpt needs a long arch name and a "
@@ -188,6 +199,43 @@ def _validate_train(job):
         bad(f"snapshots {snaps} must be epochs within 1..{job['epochs']}")
     if job.get('log_traj') and ds != 'c10':
         bad('log_traj (clean / JPEG-q5 trajectory) is defined for c10 only')
+
+
+def _validate_s08(job):
+    jid, t = job.get('job_id'), job['type']
+
+    def bad(msg):
+        raise JobSpecError(f'job {jid!r} ({t}): {msg}')
+    from .config import ARCH_SHORT
+    models = job['models']
+    if not isinstance(models, list) or not models or len(set(models)) != len(models):
+        bad('models must be a non-empty list of distinct model ids')
+    archs = set()
+    for m in models:
+        p = m.split('__') if isinstance(m, str) else []
+        if len(p) != 5 or p[0] != 'c10' or p[2] not in ('pre', 'scr') or p[4] != 'base' or p[1] not in ARCH_SHORT.values() \
+                or not (p[3][:1] == 's' and p[3][1:].isdigit()):
+            bad(f'{m!r} is not a CIFAR-10 base pre / scr model id (c10__<arch>__<pre|scr>__s<seed>__base)')
+        archs.add(p[1])
+    if t in ('heatmap', 'repr'):
+        if job['arch'] not in ARCH_NAMES:
+            bad(f"arch {job['arch']!r} must be one of {sorted(ARCH_NAMES)}")
+        if archs != {ARCH_SHORT[job['arch']]}:
+            bad(f"models must all be {job['arch']} models, got {sorted(archs)}")
+    if t == 'heatmap':
+        g = HEATMAP_GRIDS.get(job['grid'])
+        if g is None:
+            bad(f'grid must be one of {sorted(HEATMAP_GRIDS)}')
+        if list(job['eps']) != g['eps'] or job['n_images'] != g['n_images']:
+            bad(f"grid {job['grid']!r} uses eps {g['eps']} and {g['n_images']} images")
+    if t == 'repr':
+        if job['what'] not in REPR_KINDS:
+            bad(f'what must be one of {REPR_KINDS}')
+        if job['what'] == 'cka_pair':
+            regimes = {(m.split('__')[2], m.split('__')[3]) for m in models}
+            seeds = {s for _r, s in regimes}
+            if len(seeds) < 2 or any((r, s) not in regimes for s in seeds for r in ('pre', 'scr')):
+                bad('cka_pair needs the pre and the scr model of at least two seeds')
 
 
 def _validate_linprobe(job):

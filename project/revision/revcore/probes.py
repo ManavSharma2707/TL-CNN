@@ -268,6 +268,55 @@ def cka_between_models(model_a, model_b, arch, x_raw, device, batch=100, group_b
     return res, var, layer_order(model_a, arch, device)
 
 
+def cka_matrix(models, arch, x_raw, pairs, device, batch=100, group_bytes=GROUP_BYTES, max_layers=8):
+    """Debiased linear CKA of many model pairs of one architecture on the same images (X16). `models` {id: model}, `pairs`
+    [(id_a, id_b)]. Per group of layers (bounded by the feature bytes of one model and by `max_layers`, the Gram storage) the
+    features of every model are collected once, each model's float64 Gram matrix is computed once, and all pairs are scored from
+    the stored Grams -- the activations are not recomputed per pair. Same numbers as `cka_between_models` (tested).
+    Returns ({(a, b): {layer: cka}}, {model_id: {layer: clean activation variance}}, layer order)."""
+    ids = list(models)
+    for m in models.values():
+        m.eval()
+    dims = _layer_dims(models[ids[0]], arch, device)
+    n = len(x_raw)
+    groups, cur, size = [], [], 0
+    for k in sorted(dims, key=lambda k: dims[k]):
+        need = dims[k] * n * 4
+        if cur and (size + need > group_bytes or len(cur) >= max_layers):
+            groups.append(cur)
+            cur, size = [], 0
+        cur.append(k)
+        size += need
+    if cur:
+        groups.append(cur)
+    res = {p: {} for p in pairs}
+    var_stats = {m: DeltaStats() for m in ids}
+    for group in groups:
+        grams = {}
+        for mid in ids:
+            store = {k: [] for k in group}
+            with FeatureTap(models[mid], arch, layers=group) as tap:
+                for i in range(0, n, batch):
+                    feats = tap.forward(x_raw[i:i + batch].to(device))
+                    for k in group:
+                        store[k].append(feats[k].flatten(1).float().cpu())
+                    var_stats[mid].add_clean(feats)             # this group's layers only; keys differ between groups
+            for k in group:
+                grams[(mid, k)] = gram(torch.cat(store[k]), device).cpu()
+                del store[k]
+        for k in group:
+            gk = {mid: grams[(mid, k)].to(device) for mid in ids}
+            selfh = {mid: hsic_unbiased(gk[mid], gk[mid]) for mid in ids}
+            for a, b in pairs:
+                if selfh[a] <= 0 or selfh[b] <= 0:
+                    res[(a, b)][k] = float('nan')
+                else:
+                    res[(a, b)][k] = float(hsic_unbiased(gk[a], gk[b]) / torch.sqrt(selfh[a] * selfh[b]))
+            del gk
+        del grams
+    return res, {m: s.variance() for m, s in var_stats.items()}, layer_order(models[ids[0]], arch, device)
+
+
 # ------------------------------------------------------------------------------ gratings
 def grating(freq, theta, phase, size=128, contrast=GRATING_CONTRAST):
     """Sinusoidal grating on mid-grey, [1,3,size,size] in [0,1]: 0.5 + 0.5 * contrast * sin(2 pi f (x cos t + y sin t) / size

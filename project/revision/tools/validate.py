@@ -30,7 +30,7 @@ NAN_OK = {'best_val_acc', 'max_abs_weight_diff_vs_repeat0', 'seed', 'best_epoch'
           'acc', 'top5', 'ece15', 'adaece15', 'nll', 'brier', 'conf_wrong', 'conf_right', 'msp_mean', 'energy_mean',
           'acc_masked4',
           # S05 probes: CKA is NaN where a self-HSIC is not positive (squeeze-excite gates of mnv3), HFI where nothing responds above the grey baseline
-          'cka', 'hfi',
+          'cka', 'hfi', 'cka_debiased', 'shape_bias', 'ci_lo', 'ci_hi',
           # transfer-dataset training: the A pre-training has no test set
           'test_clean_acc', 'test_clean_top1', 'test_clean_top5', 'test_jpeg128_q005_acc',
           # step-matched runs validate every ceil(epochs / 12) epochs (trajectory.csv: NaN on the other epochs)
@@ -453,10 +453,71 @@ def s07_nb(raw):
     return problems, info
 
 
+def s08_nb(raw):
+    """S08 notebooks (R12a heat maps, R12b cue-conflict + representation): per job type, the expected number of rows and cells,
+    values in their ranges, and the files each row refers to."""
+    problems, info = [], {}
+    for dj in sorted(glob.glob(os.path.join(raw, 'out', '*', 'done.json'))):
+        d = json.load(open(dj))
+        jd, spec, jid = os.path.dirname(dj), d['spec'], d['job_id']
+        if d['type'] == 'heatmap':
+            df = pd.read_csv(os.path.join(jd, 'heatmap_summary.csv'))
+            rad = pd.read_csv(os.path.join(jd, 'heatmap_radial.csv'))
+            want = len(spec['models']) * len(spec['eps'])
+            if len(df) != want:
+                problems.append(f'{jid}: {len(df)} map summaries, expected {want}')
+            cols = ['mean_err', 'low_band_err', 'mid_band_err', 'high_band_err', 'clean_err']
+            if not np.isfinite(df[cols].to_numpy(dtype=float)).all() or not df[cols].to_numpy(dtype=float).min() >= 0 \
+                    or not df[cols].to_numpy(dtype=float).max() <= 1:
+                problems.append(f'{jid}: heat-map errors outside [0, 1] or not finite')
+            missing = [f for f in (f'{r.model_id}_eps{r.eps}.npz' for r in df.itertuples())
+                       if not os.path.exists(os.path.join(jd, 'heatmaps', f))]
+            if missing:
+                problems.append(f'{jid}: {len(missing)} map files missing, e.g. {missing[:2]}')
+            else:
+                z = np.load(os.path.join(jd, 'heatmaps', f'{df.model_id[0]}_eps{df.eps[0]}.npz'))
+                g = 31 if spec['grid'] == 'full' else 7
+                if z['err'].shape != (g, g):
+                    problems.append(f"{jid}: map shape {z['err'].shape}, expected {(g, g)}")
+            info[jid] = {'maps': len(df), 'mean_err_by_eps': df.groupby('eps').mean_err.mean().round(4).to_dict(),
+                         'radial_rows': len(rad)}
+        elif d['type'] == 'cue_conflict':
+            df = pd.read_csv(os.path.join(jd, 'cue_conflict.csv'))
+            if len(df) != 3 * len(spec['models']) or set(df.alpha.astype(str)) != {'0.5', '1.0', 'all'}:
+                problems.append(f'{jid}: {len(df)} cue-conflict rows for {len(spec["models"])} models')
+            a = df[df.alpha.astype(str) == 'all']
+            if not a.shape_bias.between(0, 1).all():
+                problems.append(f'{jid}: shape bias outside [0, 1] or undefined for {a[~a.shape_bias.between(0, 1)].model_id.tolist()[:3]}')
+            if (a.n_shape + a.n_texture != a.n_decisive).any() or (a.n_decisive > a.n_pairs).any():
+                problems.append(f'{jid}: inconsistent pair counts')
+            info[jid] = {'models': len(a), 'min_decisive': int(a.n_decisive.min()), 'median_decisive': float(a.n_decisive.median()),
+                         'mean_shape_bias': float(a.shape_bias.mean())}
+        elif d['type'] == 'repr' and spec['what'] == 'cka_pair':
+            df = pd.read_csv(os.path.join(jd, 'repr.csv'))
+            npairs = df.groupby(['model_a', 'model_b']).ngroups
+            want_layers = LAYERS[spec['arch']]
+            if df.layer.nunique() != want_layers or len(df) != npairs * want_layers:
+                problems.append(f'{jid}: {df.layer.nunique()} layers x {npairs} pairs, expected {want_layers} layers')
+            if npairs != 25:
+                problems.append(f'{jid}: {npairs} model pairs, expected 25')
+            if not df.cka_debiased.dropna().between(-1.05, 1.05).all():
+                problems.append(f'{jid}: CKA outside [-1, 1]')
+            info[jid] = {'pairs': npairs, 'mean_cka_by_type': df.groupby('pair_type').cka_debiased.mean().round(3).to_dict()}
+        elif d['type'] == 'repr':
+            df = pd.read_csv(os.path.join(jd, 'db.csv'))
+            if len(df) != 2 * len(spec['models']) or set(df.space) != {'raw', 'tsne'}:
+                problems.append(f'{jid}: {len(df)} Davies-Bouldin rows for {len(spec["models"])} models')
+            if not (np.isfinite(df.db_index).all() and (df.db_index > 0).all()):
+                problems.append(f'{jid}: non-positive or non-finite Davies-Bouldin index')
+            info[jid] = {'mean_db_by_space': df.groupby('space').db_index.mean().round(3).to_dict()}
+    return problems, info
+
+
 SPECIFIC = {'R00': r00, 'R01a': r01a, 'R01b': r01b, 'R03a': r03, 'R03b': r03, 'R03c_s1': r03, 'R03c_s2': r03, 'R07c': r03,
             **{nb: layerwise_nb for nb in ('R08a_s1', 'R08a_s2', 'R08b_s1', 'R08b_s2', 'R08c_s1', 'R08c_s1b', 'R08c_s2')},
             **{f'{nb}_s{k}': s07_nb for nb in ('R09a', 'R09b') for k in (1, 2, 3, 4)},
             **{f'{nb}_s{k}': s07_nb for nb in ('R10', 'R11') for k in (1, 2, 3)},
+            'R12a_s1': s08_nb, 'R12a_s2': s08_nb, 'R12b': s08_nb,
             **{nb: xfer_nb for nb in ('R04a', 'R04b', 'R04c', 'R04d', 'R05a', 'R05b', 'R05c', 'R06a', 'R06b', 'R06c', 'R06d')}}
 
 

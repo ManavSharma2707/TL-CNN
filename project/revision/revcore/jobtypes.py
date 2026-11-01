@@ -361,7 +361,14 @@ def _register_linprobe_handlers():
     HANDLERS.update(linprobe.HANDLERS)
 
 
+def _register_s08_handlers():
+    from . import fourier, reprjobs, shapebias
+    for m in (fourier, shapebias, reprjobs):
+        HANDLERS.update(m.HANDLERS)
+
+
 _register_train_handlers()
 _register_bank_handlers()
 _register_layerwise_handlers()
 _register_linprobe_handlers()
+_register_s08_handlers()

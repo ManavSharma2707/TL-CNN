@@ -147,7 +147,7 @@ def _produced_models(jobs):
     return out
 
 
-LAYERWISE_TYPES = ('stitch', 'probe_layers', 'cka_ft', 'linprobe')
+LAYERWISE_TYPES = ('stitch', 'probe_layers', 'cka_ft', 'linprobe', 'heatmap', 'cue_conflict', 'repr')
 
 
 def _layerwise_inputs(jobs):
@@ -167,6 +167,8 @@ def _layerwise_inputs(jobs):
                 (raw.add(j['arch']) if m == 'imagenet' else need.add(m))
         elif t == 'cka_ft':
             need.add(mk_model_id('c10', j['arch'], 'pre', j['seed'], 'base'))
+        elif t in ('heatmap', 'cue_conflict', 'repr'):
+            need.update(j['models'])
         elif t == 'linprobe':
             ex = j['extractor']
             if ex in ('imnet_raw', 'imnet_raw_native'):
@@ -303,6 +305,10 @@ def requirements_for_jobs(jobs):
         reqs.append(('tlcnn-cache-c10 (holds the JPEG caches of the linear probe)',
                      _cache_has('c10', [c for c in PROBE_TEST_CONDS if get_cond(c).cache == 'c10']),
                      'R01a output, published as a dataset'))
+    if any(j['type'] == 'cue_conflict' for j in jobs) and not config.SMOKE:
+        reqs.append(('tlcnn-cache-ext (holds style_pool.npz and the AdaIN weights)',
+                     _ext_has(['style_pool.npz', 'adain/vgg_normalised.pth', 'adain/decoder.pth']),
+                     'R01c output (STL-10 style pool, AdaIN weights), merged into the ext cache dataset'))
     xr = _xfer_requirements(jobs)
     have = {r[0] for r in reqs}
     reqs += [r for r in xr if r[0] not in have]
