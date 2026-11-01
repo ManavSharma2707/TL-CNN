@@ -1,0 +1,5 @@
+job_id,arch,cond_id,K,n,seconds,skipped,mcdrop_passes,amp,revcore_sha
+R10__bank__mvit__dataeff,mobilevit,clean_test,24,10000,66.96,False,0,False,c10d8f32e6f8b9ad85efaed3f12bef25b0a309e4a0f09048659d7412fe286dc8
+R10__bank__mvit__dataeff,mobilevit,clean_val,24,5000,34.03,False,0,False,c10d8f32e6f8b9ad85efaed3f12bef25b0a309e4a0f09048659d7412fe286dc8
+R10__bank__mvit__dataeff,mobilevit,jpeg128_pil420_q005,24,10000,66.32,False,0,False,c10d8f32e6f8b9ad85efaed3f12bef25b0a309e4a0f09048659d7412fe286dc8
+R10__bank__mvit__dataeff,mobilevit,jpeg128_pil420_q010,24,10000,66.51,False,0,False,c10d8f32e6f8b9ad85efaed3f12bef25b0a309e4a0f09048659d7412fe286dc8

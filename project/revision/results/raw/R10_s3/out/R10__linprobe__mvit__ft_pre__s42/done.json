@@ -1,0 +1,32 @@
+{
+  "job_id": "R10__linprobe__mvit__ft_pre__s42",
+  "type": "linprobe",
+  "spec": {
+    "arch": "mobilevit",
+    "extractor": "ft_pre",
+    "job_id": "R10__linprobe__mvit__ft_pre__s42",
+    "seed": 42,
+    "type": "linprobe"
+  },
+  "revcore_sha": "c10d8f32e6f8b9ad85efaed3f12bef25b0a309e4a0f09048659d7412fe286dc8",
+  "started": "2026-10-27T15:10:08+00:00",
+  "finished": "2026-10-27T15:11:02+00:00",
+  "wall_s": 54.44,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "linprobe.csv",
+    "linprobe_l2.csv"
+  ],
+  "summary": {
+    "model_id": "probe__mvit__ft_pre__s42",
+    "extractor": "ft_pre",
+    "l2": 0.01,
+    "feature_dim": 320,
+    "conditions": 6,
+    "clean_test_acc": 0.9509999752044678,
+    "val_acc": 0.9459999799728394
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "6616fb567df6"
+}

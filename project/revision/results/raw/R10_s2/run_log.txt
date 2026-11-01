@@ -1,0 +1,87 @@
+[2026-10-27T15:05:24+00:00] revcore_sha=c10d8f32e6f8b9ad85efaed3f12bef25b0a309e4a0f09048659d7412fe286dc8 jobs=35/35 shard=None gpus=1 budget=10.5 h smoke=False
+[2026-10-27T15:05:24+00:00] START R10__linprobe__shuf__imnet_raw__s0 (linprobe)
+[2026-10-27T15:06:33+00:00] linprobe probe__shuf__imnet_raw__s0: d=1024 l2=0.01 clean test 0.8403 (58 s features, 69 s total)
+[2026-10-27T15:06:33+00:00] DONE R10__linprobe__shuf__imnet_raw__s0 in 69.43 s: {"model_id": "probe__shuf__imnet_raw__s0", "extractor": "imnet_raw", "l2": 0.01, "feature_dim": 1024, "conditions": 6, "clean_test_acc": 0.8402999639511108, "val_acc": 0.8416000008583069}
+[2026-10-27T15:06:33+00:00] START R10__linprobe__shuf__random__s42 (linprobe)
+[2026-10-27T15:07:29+00:00] linprobe probe__shuf__random__s42: d=1024 l2=0.0001 clean test 0.3314 (42 s features, 56 s total)
+[2026-10-27T15:07:29+00:00] DONE R10__linprobe__shuf__random__s42 in 55.79 s: {"model_id": "probe__shuf__random__s42", "extractor": "random", "l2": 0.0001, "feature_dim": 1024, "conditions": 6, "clean_test_acc": 0.33139997720718384, "val_acc": 0.33239999413490295}
+[2026-10-27T15:07:29+00:00] START R10__linprobe__shuf__random__s123 (linprobe)
+[2026-10-27T15:08:25+00:00] linprobe probe__shuf__random__s123: d=1024 l2=0.0001 clean test 0.3619 (42 s features, 55 s total)
+[2026-10-27T15:08:25+00:00] DONE R10__linprobe__shuf__random__s123 in 55.46 s: {"model_id": "probe__shuf__random__s123", "extractor": "random", "l2": 0.0001, "feature_dim": 1024, "conditions": 6, "clean_test_acc": 0.3619000017642975, "val_acc": 0.3646000027656555}
+[2026-10-27T15:08:25+00:00] START R10__linprobe__shuf__random__s2026 (linprobe)
+[2026-10-27T15:09:20+00:00] linprobe probe__shuf__random__s2026: d=1024 l2=0.001 clean test 0.3606 (42 s features, 56 s total)
+[2026-10-27T15:09:20+00:00] DONE R10__linprobe__shuf__random__s2026 in 55.65 s: {"model_id": "probe__shuf__random__s2026", "extractor": "random", "l2": 0.001, "feature_dim": 1024, "conditions": 6, "clean_test_acc": 0.36059999465942383, "val_acc": 0.362199991941452}
+[2026-10-27T15:09:20+00:00] START R10__linprobe__shuf__ft_pre__s42 (linprobe)
+[2026-10-27T15:10:18+00:00] linprobe probe__shuf__ft_pre__s42: d=1024 l2=0.01 clean test 0.8957 (44 s features, 58 s total)
+[2026-10-27T15:10:18+00:00] DONE R10__linprobe__shuf__ft_pre__s42 in 57.73 s: {"model_id": "probe__shuf__ft_pre__s42", "extractor": "ft_pre", "l2": 0.01, "feature_dim": 1024, "conditions": 6, "clean_test_acc": 0.8956999778747559, "val_acc": 0.8969999551773071}
+[2026-10-27T15:10:18+00:00] START R10__linprobe__shuf__ft_pre__s123 (linprobe)
+[2026-10-27T15:11:16+00:00] linprobe probe__shuf__ft_pre__s123: d=1024 l2=0.001 clean test 0.8952 (44 s features, 58 s total)
+[2026-10-27T15:11:16+00:00] DONE R10__linprobe__shuf__ft_pre__s123 in 57.92 s: {"model_id": "probe__shuf__ft_pre__s123", "extractor": "ft_pre", "l2": 0.001, "feature_dim": 1024, "conditions": 6, "clean_test_acc": 0.8951999545097351, "val_acc": 0.9003999829292297}
+[2026-10-27T15:11:16+00:00] START R10__linprobe__shuf__ft_pre__s2026 (linprobe)
+[2026-10-27T15:12:13+00:00] linprobe probe__shuf__ft_pre__s2026: d=1024 l2=0.01 clean test 0.8948 (44 s features, 57 s total)
+[2026-10-27T15:12:13+00:00] DONE R10__linprobe__shuf__ft_pre__s2026 in 57.06 s: {"model_id": "probe__shuf__ft_pre__s2026", "extractor": "ft_pre", "l2": 0.01, "feature_dim": 1024, "conditions": 6, "clean_test_acc": 0.8947999477386475, "val_acc": 0.9013999700546265}
+[2026-10-27T15:12:13+00:00] START R10__linprobe__shuf__ft_scr__s42 (linprobe)
+[2026-10-27T15:13:10+00:00] linprobe probe__shuf__ft_scr__s42: d=1024 l2=0.01 clean test 0.6272 (44 s features, 57 s total)
+[2026-10-27T15:13:10+00:00] DONE R10__linprobe__shuf__ft_scr__s42 in 57.13 s: {"model_id": "probe__shuf__ft_scr__s42", "extractor": "ft_scr", "l2": 0.01, "feature_dim": 1024, "conditions": 6, "clean_test_acc": 0.6272000074386597, "val_acc": 0.6191999912261963}
+[2026-10-27T15:13:10+00:00] START R10__linprobe__shuf__ft_scr__s123 (linprobe)
+[2026-10-27T15:14:06+00:00] linprobe probe__shuf__ft_scr__s123: d=1024 l2=0.01 clean test 0.6388 (43 s features, 56 s total)
+[2026-10-27T15:14:06+00:00] DONE R10__linprobe__shuf__ft_scr__s123 in 56.24 s: {"model_id": "probe__shuf__ft_scr__s123", "extractor": "ft_scr", "l2": 0.01, "feature_dim": 1024, "conditions": 6, "clean_test_acc": 0.6387999653816223, "val_acc": 0.6405999660491943}
+[2026-10-27T15:14:06+00:00] START R10__linprobe__shuf__ft_scr__s2026 (linprobe)
+[2026-10-27T15:15:03+00:00] linprobe probe__shuf__ft_scr__s2026: d=1024 l2=0.01 clean test 0.6260 (43 s features, 56 s total)
+[2026-10-27T15:15:03+00:00] DONE R10__linprobe__shuf__ft_scr__s2026 in 56.51 s: {"model_id": "probe__shuf__ft_scr__s2026", "extractor": "ft_scr", "l2": 0.01, "feature_dim": 1024, "conditions": 6, "clean_test_acc": 0.6259999871253967, "val_acc": 0.6281999945640564}
+[2026-10-27T15:15:03+00:00] START R10__train__shuf__pre__s42__dn500 (train)
+[2026-10-27T15:31:27+00:00] DONE R10__train__shuf__pre__s42__dn500 in 984.18 s: {"model_id": "c10__shuf__pre__s42__dn500", "best_val_acc": 69.36, "best_epoch": 1056, "test_clean_acc": 69.11, "test_jpeg128_q005_acc": NaN, "epochs": 1056, "ckpt_sha256": "73b65cd723e7cc22b3428ce27691a51840b8ec1ccb7a7616da9af664a782db4f"}
+[2026-10-27T15:31:27+00:00] START R10__train__shuf__scr__s42__dn500 (train)
+[2026-10-27T15:48:36+00:00] DONE R10__train__shuf__scr__s42__dn500 in 1028.89 s: {"model_id": "c10__shuf__scr__s42__dn500", "best_val_acc": 37.14, "best_epoch": 616, "test_clean_acc": 37.43, "test_jpeg128_q005_acc": NaN, "epochs": 1056, "ckpt_sha256": "032a3d90fd771428afb60aeb9ffb02ee87e762ea14be2f28aa1c2602df45e050"}
+[2026-10-27T15:48:36+00:00] START R10__train__shuf__pre__s42__dn2250 (train)
+[2026-10-27T16:01:37+00:00] DONE R10__train__shuf__pre__s42__dn2250 in 781.36 s: {"model_id": "c10__shuf__pre__s42__dn2250", "best_val_acc": 80.0, "best_epoch": 180, "test_clean_acc": 79.21000000000001, "test_jpeg128_q005_acc": NaN, "epochs": 235, "ckpt_sha256": "196cb027d2f5e10c3e5a85d42458695146a75f94c403043c524031973f863629"}
+[2026-10-27T16:01:37+00:00] START R10__train__shuf__scr__s42__dn2250 (train)
+[2026-10-27T16:14:17+00:00] DONE R10__train__shuf__scr__s42__dn2250 in 759.53 s: {"model_id": "c10__shuf__scr__s42__dn2250", "best_val_acc": 50.760000000000005, "best_epoch": 235, "test_clean_acc": 49.419999999999995, "test_jpeg128_q005_acc": NaN, "epochs": 235, "ckpt_sha256": "9c2fca271489a46654ea5d13a466dd8c2f9b357c012b2125c137d8ced2661796"}
+[2026-10-27T16:14:17+00:00] START R10__train__shuf__pre__s42__dn10000 (train)
+[2026-10-27T16:25:39+00:00] DONE R10__train__shuf__pre__s42__dn10000 in 681.6 s: {"model_id": "c10__shuf__pre__s42__dn10000", "best_val_acc": 86.11999999999999, "best_epoch": 53, "test_clean_acc": 85.59, "test_jpeg128_q005_acc": NaN, "epochs": 53, "ckpt_sha256": "35c55d80c3423237f9dae0ed220aea795bed273d4154c413aafb420bf223a35b"}
+[2026-10-27T16:25:39+00:00] START R10__train__shuf__scr__s42__dn10000 (train)
+[2026-10-27T16:36:53+00:00] DONE R10__train__shuf__scr__s42__dn10000 in 674.41 s: {"model_id": "c10__shuf__scr__s42__dn10000", "best_val_acc": 58.74, "best_epoch": 53, "test_clean_acc": 57.940000000000005, "test_jpeg128_q005_acc": NaN, "epochs": 53, "ckpt_sha256": "70956174c9c3017c49eb8ce0cea2565dfffca1e0b4c17a87416b8451da532130"}
+[2026-10-27T16:36:53+00:00] START R10__train__shuf__pre__s42__v1de (train)
+[2026-10-27T16:37:42+00:00] DONE R10__train__shuf__pre__s42__v1de in 49.07 s: {"model_id": "c10__shuf__pre__s42__v1de", "best_val_acc": 62.46000000000001, "best_epoch": 7, "test_clean_acc": 62.11, "test_jpeg128_q005_acc": NaN, "epochs": 8, "ckpt_sha256": "06f4b17229d87e60b37283d455cc1cfc9ae47bdc4045574bb67e78d8a55884d6"}
+[2026-10-27T16:37:42+00:00] START R10__train__shuf__scr__s42__v1de (train)
+[2026-10-27T16:38:31+00:00] DONE R10__train__shuf__scr__s42__v1de in 48.93 s: {"model_id": "c10__shuf__scr__s42__v1de", "best_val_acc": 18.740000000000002, "best_epoch": 8, "test_clean_acc": 19.27, "test_jpeg128_q005_acc": NaN, "epochs": 8, "ckpt_sha256": "ab54c94568b24d01b67c79fd41aa4add1d56330f296fe38ad36f1c46f01f0021"}
+[2026-10-27T16:38:31+00:00] START R10__train__shuf__pre__s123__dn500 (train)
+[2026-10-27T16:54:47+00:00] DONE R10__train__shuf__pre__s123__dn500 in 976.3 s: {"model_id": "c10__shuf__pre__s123__dn500", "best_val_acc": 70.16, "best_epoch": 880, "test_clean_acc": 70.48, "test_jpeg128_q005_acc": NaN, "epochs": 1056, "ckpt_sha256": "d8648f8c0c9ddf02220be65f2a41113ddf644cee5487ae47a78d2cf01fc2d3e8"}
+[2026-10-27T16:54:47+00:00] START R10__train__shuf__scr__s123__dn500 (train)
+[2026-10-27T17:11:08+00:00] DONE R10__train__shuf__scr__s123__dn500 in 980.39 s: {"model_id": "c10__shuf__scr__s123__dn500", "best_val_acc": 37.4, "best_epoch": 1056, "test_clean_acc": 38.68, "test_jpeg128_q005_acc": NaN, "epochs": 1056, "ckpt_sha256": "138c1918d4ca76daf708f763d3ab46c704a105c9c0d37d4e2073104428046818"}
+[2026-10-27T17:11:08+00:00] START R10__train__shuf__pre__s123__dn2250 (train)
+[2026-10-27T17:23:44+00:00] DONE R10__train__shuf__pre__s123__dn2250 in 756.09 s: {"model_id": "c10__shuf__pre__s123__dn2250", "best_val_acc": 80.56, "best_epoch": 235, "test_clean_acc": 79.79, "test_jpeg128_q005_acc": NaN, "epochs": 235, "ckpt_sha256": "4115ee90838ece880d83f382f12d708da78329faf8e8bfe307b1d41e7ecf59e8"}
+[2026-10-27T17:23:44+00:00] START R10__train__shuf__scr__s123__dn2250 (train)
+[2026-10-27T17:36:20+00:00] DONE R10__train__shuf__scr__s123__dn2250 in 755.81 s: {"model_id": "c10__shuf__scr__s123__dn2250", "best_val_acc": 49.9, "best_epoch": 180, "test_clean_acc": 48.8, "test_jpeg128_q005_acc": NaN, "epochs": 235, "ckpt_sha256": "2ca565ab618c173e6b5f61c7b10c17e9e9ec2de1ff81851bcfe9c23c7b237b97"}
+[2026-10-27T17:36:20+00:00] START R10__train__shuf__pre__s123__dn10000 (train)
+[2026-10-27T17:47:49+00:00] DONE R10__train__shuf__pre__s123__dn10000 in 689.43 s: {"model_id": "c10__shuf__pre__s123__dn10000", "best_val_acc": 86.1, "best_epoch": 45, "test_clean_acc": 86.11, "test_jpeg128_q005_acc": NaN, "epochs": 53, "ckpt_sha256": "af6235a2c7f9204e712fad9bdcbc3a9db2981f9afe4f48631b89379e2398a0f5"}
+[2026-10-27T17:47:49+00:00] START R10__train__shuf__scr__s123__dn10000 (train)
+[2026-10-27T17:59:20+00:00] DONE R10__train__shuf__scr__s123__dn10000 in 691.23 s: {"model_id": "c10__shuf__scr__s123__dn10000", "best_val_acc": 58.9, "best_epoch": 50, "test_clean_acc": 59.37, "test_jpeg128_q005_acc": NaN, "epochs": 53, "ckpt_sha256": "acfe615b498feebaca97b0e7b47a4bdd0dfc51b926a06273bb4443d60aa694db"}
+[2026-10-27T17:59:20+00:00] START R10__train__shuf__pre__s123__v1de (train)
+[2026-10-27T18:00:10+00:00] DONE R10__train__shuf__pre__s123__v1de in 49.91 s: {"model_id": "c10__shuf__pre__s123__v1de", "best_val_acc": 61.96, "best_epoch": 7, "test_clean_acc": 61.47, "test_jpeg128_q005_acc": NaN, "epochs": 8, "ckpt_sha256": "f66bfbdec0b1f418a5920a65d5a1498a007e0016b06c076f528fb5d160c5995c"}
+[2026-10-27T18:00:10+00:00] START R10__train__shuf__scr__s123__v1de (train)
+[2026-10-27T18:01:00+00:00] DONE R10__train__shuf__scr__s123__v1de in 49.53 s: {"model_id": "c10__shuf__scr__s123__v1de", "best_val_acc": 22.3, "best_epoch": 8, "test_clean_acc": 23.53, "test_jpeg128_q005_acc": NaN, "epochs": 8, "ckpt_sha256": "8f2ad96b4daa8a25a2618cb7f49717393e1eb014037e544bcca72bc1353e15be"}
+[2026-10-27T18:01:00+00:00] START R10__train__shuf__pre__s2026__dn500 (train)
+[2026-10-27T18:17:23+00:00] DONE R10__train__shuf__pre__s2026__dn500 in 983.64 s: {"model_id": "c10__shuf__pre__s2026__dn500", "best_val_acc": 69.69999999999999, "best_epoch": 792, "test_clean_acc": 69.33, "test_jpeg128_q005_acc": NaN, "epochs": 1056, "ckpt_sha256": "a48c93a62e9c6209dcadee0a3d5fd32038a51174056242ffd023395550350d34"}
+[2026-10-27T18:17:23+00:00] START R10__train__shuf__scr__s2026__dn500 (train)
+[2026-10-27T18:33:38+00:00] DONE R10__train__shuf__scr__s2026__dn500 in 975.06 s: {"model_id": "c10__shuf__scr__s2026__dn500", "best_val_acc": 36.78, "best_epoch": 968, "test_clean_acc": 38.190000000000005, "test_jpeg128_q005_acc": NaN, "epochs": 1056, "ckpt_sha256": "27828bbbf7ae27d188724507d737d10423bf87c9924eaa29afb18043b9412a09"}
+[2026-10-27T18:33:38+00:00] START R10__train__shuf__pre__s2026__dn2250 (train)
+[2026-10-27T18:46:04+00:00] DONE R10__train__shuf__pre__s2026__dn2250 in 745.4 s: {"model_id": "c10__shuf__pre__s2026__dn2250", "best_val_acc": 79.7, "best_epoch": 160, "test_clean_acc": 78.79, "test_jpeg128_q005_acc": NaN, "epochs": 235, "ckpt_sha256": "31cb8c5d36c7d80472945aae0e09abc5e0f566ed00832f1f77abf61e8122beac"}
+[2026-10-27T18:46:04+00:00] START R10__train__shuf__scr__s2026__dn2250 (train)
+[2026-10-27T18:58:30+00:00] DONE R10__train__shuf__scr__s2026__dn2250 in 746.19 s: {"model_id": "c10__shuf__scr__s2026__dn2250", "best_val_acc": 49.9, "best_epoch": 235, "test_clean_acc": 49.85, "test_jpeg128_q005_acc": NaN, "epochs": 235, "ckpt_sha256": "68b0c3982f142978d403074e52c2aaf941f5eb56ab3a0761334f77e9ba6473e9"}
+[2026-10-27T18:58:30+00:00] START R10__train__shuf__pre__s2026__dn10000 (train)
+[2026-10-27T19:09:53+00:00] DONE R10__train__shuf__pre__s2026__dn10000 in 683.13 s: {"model_id": "c10__shuf__pre__s2026__dn10000", "best_val_acc": 86.76, "best_epoch": 45, "test_clean_acc": 85.65, "test_jpeg128_q005_acc": NaN, "epochs": 53, "ckpt_sha256": "36683d4a607e518c1f5fbe8bc1112b06d16c50704de574046585e4315ef9666d"}
+[2026-10-27T19:09:53+00:00] START R10__train__shuf__scr__s2026__dn10000 (train)
+[2026-10-27T19:21:16+00:00] DONE R10__train__shuf__scr__s2026__dn10000 in 683.17 s: {"model_id": "c10__shuf__scr__s2026__dn10000", "best_val_acc": 58.96, "best_epoch": 53, "test_clean_acc": 57.56, "test_jpeg128_q005_acc": NaN, "epochs": 53, "ckpt_sha256": "9269aaf289451b66070b21ed34e3d1fb642d677d4f71e1b4b278d25dc6d9c09a"}
+[2026-10-27T19:21:16+00:00] START R10__train__shuf__pre__s2026__v1de (train)
+[2026-10-27T19:22:05+00:00] DONE R10__train__shuf__pre__s2026__v1de in 48.95 s: {"model_id": "c10__shuf__pre__s2026__v1de", "best_val_acc": 61.31999999999999, "best_epoch": 8, "test_clean_acc": 60.980000000000004, "test_jpeg128_q005_acc": NaN, "epochs": 8, "ckpt_sha256": "ce8d8f04e6f18c5295bae4d44c5ac6500af24ab8268ba7efe244b56abcc67426"}
+[2026-10-27T19:22:05+00:00] START R10__train__shuf__scr__s2026__v1de (train)
+[2026-10-27T19:22:54+00:00] DONE R10__train__shuf__scr__s2026__v1de in 48.68 s: {"model_id": "c10__shuf__scr__s2026__v1de", "best_val_acc": 19.72, "best_epoch": 8, "test_clean_acc": 20.44, "test_jpeg128_q005_acc": NaN, "epochs": 8, "ckpt_sha256": "fa9c3c6f797cf8435f8b8205c356141094becaa981fd302c4268856f4373e51b"}
+[2026-10-27T19:22:54+00:00] START R10__bank__shuf__dataeff (bank)
+[2026-10-27T19:22:54+00:00] bank R10__bank__shuf__dataeff: shufflenetv2 K=24 profile=dataeff conditions=4 mcdrop_passes=0 amp=False
+[2026-10-27T19:23:13+00:00]   [1/4] clean_test: K=24 n=10000 17.3s mean acc=57.88
+[2026-10-27T19:23:23+00:00]   [2/4] clean_val: K=24 n=5000 9.3s mean acc=58.05
+[2026-10-27T19:23:40+00:00]   [3/4] jpeg128_pil420_q005: K=24 n=10000 16.9s mean acc=29.86
+[2026-10-27T19:23:56+00:00]   [4/4] jpeg128_pil420_q010: K=24 n=10000 16.9s mean acc=36.82
+[2026-10-27T19:23:56+00:00] DONE R10__bank__shuf__dataeff in 62.49 s: {"arch": "shufflenetv2", "profile": "dataeff", "models": 24, "conditions": 4, "computed": 4, "skipped_complete": 0, "compute_seconds": 59.16, "mcdrop_passes": 0}
+[2026-10-27T19:23:57+00:00] SUMMARY jobs=35 done=35 skipped=0 failed=0 stopped=0 not_started=0

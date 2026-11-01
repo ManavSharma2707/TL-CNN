@@ -1,0 +1,42 @@
+{
+  "job_id": "R10__train__mvit__pre__s2026__dn500",
+  "type": "train",
+  "spec": {
+    "arch": "mobilevit",
+    "aug": "base",
+    "dataset": "c10",
+    "epochs": 1056,
+    "eval_profile": "traj",
+    "img_size": 128,
+    "job_id": "R10__train__mvit__pre__s2026__dn500",
+    "log_traj": false,
+    "regime": "pre",
+    "seed": 2026,
+    "steps": 2112,
+    "subset_n": 500,
+    "type": "train",
+    "variant": "dn500"
+  },
+  "revcore_sha": "c10d8f32e6f8b9ad85efaed3f12bef25b0a309e4a0f09048659d7412fe286dc8",
+  "started": "2026-10-27T18:30:47+00:00",
+  "finished": "2026-10-27T18:51:42+00:00",
+  "wall_s": 1255.57,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "trajectory.csv",
+    "models.csv",
+    "metrics.csv"
+  ],
+  "summary": {
+    "model_id": "c10__mvit__pre__s2026__dn500",
+    "best_val_acc": 76.03999999999999,
+    "best_epoch": 1056,
+    "test_clean_acc": 76.31,
+    "test_jpeg128_q005_acc": NaN,
+    "epochs": 1056,
+    "ckpt_sha256": "8c4df579af48029f72e064659493d1e3fdb4ec54f3aa0ddb38e9ef3971ad15d4"
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "6616fb567df6"
+}

@@ -1,0 +1,32 @@
+{
+  "job_id": "R10__linprobe__shuf__imnet_raw__s0",
+  "type": "linprobe",
+  "spec": {
+    "arch": "shufflenetv2",
+    "extractor": "imnet_raw",
+    "job_id": "R10__linprobe__shuf__imnet_raw__s0",
+    "seed": 0,
+    "type": "linprobe"
+  },
+  "revcore_sha": "c10d8f32e6f8b9ad85efaed3f12bef25b0a309e4a0f09048659d7412fe286dc8",
+  "started": "2026-10-27T15:05:24+00:00",
+  "finished": "2026-10-27T15:06:33+00:00",
+  "wall_s": 69.43,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "linprobe.csv",
+    "linprobe_l2.csv"
+  ],
+  "summary": {
+    "model_id": "probe__shuf__imnet_raw__s0",
+    "extractor": "imnet_raw",
+    "l2": 0.01,
+    "feature_dim": 1024,
+    "conditions": 6,
+    "clean_test_acc": 0.8402999639511108,
+    "val_acc": 0.8416000008583069
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "6616fb567df6"
+}

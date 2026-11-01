@@ -1,0 +1,2 @@
+job_id,model_id,revcore_sha,seed,n_images,dataset,arch,regime,num_classes,img_size,epochs,steps,aug,intervention_json,start_ckpt,subset_n,val_every,variant,source,ckpt_relpath,ckpt_sha256,best_val_acc,best_epoch,test_clean_acc,train_wall_s
+R10__train__shuf__scr__s123__dn500,c10__shuf__scr__s123__dn500,c10d8f32e6f8b9ad85efaed3f12bef25b0a309e4a0f09048659d7412fe286dc8,123,10000,c10,shufflenetv2,scr,10,128,1056,2112,base,{},,500,88,dn500,trained,ckpt/c10__shuf__scr__s123__dn500.pt,138c1918d4ca76daf708f763d3ab46c704a105c9c0d37d4e2073104428046818,37.4,1056,38.68,973.8

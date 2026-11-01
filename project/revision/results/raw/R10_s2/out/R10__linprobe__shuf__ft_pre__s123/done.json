@@ -1,0 +1,32 @@
+{
+  "job_id": "R10__linprobe__shuf__ft_pre__s123",
+  "type": "linprobe",
+  "spec": {
+    "arch": "shufflenetv2",
+    "extractor": "ft_pre",
+    "job_id": "R10__linprobe__shuf__ft_pre__s123",
+    "seed": 123,
+    "type": "linprobe"
+  },
+  "revcore_sha": "c10d8f32e6f8b9ad85efaed3f12bef25b0a309e4a0f09048659d7412fe286dc8",
+  "started": "2026-10-27T15:10:18+00:00",
+  "finished": "2026-10-27T15:11:16+00:00",
+  "wall_s": 57.92,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "linprobe.csv",
+    "linprobe_l2.csv"
+  ],
+  "summary": {
+    "model_id": "probe__shuf__ft_pre__s123",
+    "extractor": "ft_pre",
+    "l2": 0.001,
+    "feature_dim": 1024,
+    "conditions": 6,
+    "clean_test_acc": 0.8951999545097351,
+    "val_acc": 0.9003999829292297
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "6616fb567df6"
+}

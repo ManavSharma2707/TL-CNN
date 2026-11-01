@@ -1,0 +1,59 @@
+{
+  "job_id": "R10__bank__shuf__dataeff",
+  "type": "bank",
+  "spec": {
+    "arch": "shufflenetv2",
+    "job_id": "R10__bank__shuf__dataeff",
+    "models": [
+      "c10__shuf__pre__s42__dn500",
+      "c10__shuf__scr__s42__dn500",
+      "c10__shuf__pre__s42__dn2250",
+      "c10__shuf__scr__s42__dn2250",
+      "c10__shuf__pre__s42__dn10000",
+      "c10__shuf__scr__s42__dn10000",
+      "c10__shuf__pre__s42__v1de",
+      "c10__shuf__scr__s42__v1de",
+      "c10__shuf__pre__s123__dn500",
+      "c10__shuf__scr__s123__dn500",
+      "c10__shuf__pre__s123__dn2250",
+      "c10__shuf__scr__s123__dn2250",
+      "c10__shuf__pre__s123__dn10000",
+      "c10__shuf__scr__s123__dn10000",
+      "c10__shuf__pre__s123__v1de",
+      "c10__shuf__scr__s123__v1de",
+      "c10__shuf__pre__s2026__dn500",
+      "c10__shuf__scr__s2026__dn500",
+      "c10__shuf__pre__s2026__dn2250",
+      "c10__shuf__scr__s2026__dn2250",
+      "c10__shuf__pre__s2026__dn10000",
+      "c10__shuf__scr__s2026__dn10000",
+      "c10__shuf__pre__s2026__v1de",
+      "c10__shuf__scr__s2026__v1de"
+    ],
+    "profile": "dataeff",
+    "type": "bank"
+  },
+  "revcore_sha": "c10d8f32e6f8b9ad85efaed3f12bef25b0a309e4a0f09048659d7412fe286dc8",
+  "started": "2026-10-27T19:22:54+00:00",
+  "finished": "2026-10-27T19:23:56+00:00",
+  "wall_s": 62.49,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "bank_index.csv",
+    "metrics.csv",
+    "bank_timing.csv"
+  ],
+  "summary": {
+    "arch": "shufflenetv2",
+    "profile": "dataeff",
+    "models": 24,
+    "conditions": 4,
+    "computed": 4,
+    "skipped_complete": 0,
+    "compute_seconds": 59.16,
+    "mcdrop_passes": 0
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "6616fb567df6"
+}
