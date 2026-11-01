@@ -41,7 +41,7 @@ Status per vocabulary above. Run logistics live only in the private notes.
 |---|---|---|---|---|---|---|---|---|---|
 | R00 | 1 | gate, env, timing, determinism, import check, weights export | S00 | ✔ (2026-10-16) | ingested+validated | 34 / 34 | PASS (validate.py) | 2026-10-16 INGEST | gate must pass before any other GPU run; internet ON; 34 = 1 import_check + 1 weights_export + 18 gate_eval + 3 gate_train + 11 timing |
 | R01a | 1 (CPU) | C10 caches, C̄, C10.1, fractals | S01 | ✔ (2026-10-16) | ingested+validated | 7 / 7 | PASS (validate.py) | 2026-10-17 INGEST | internet ON; output -> `tlcnn-cache-c10` (publish from the notebook Output page); F2 answered (MJPEG qscale 40/60/90/120 each >2 % lower bpp, so the optional levels were built) |
-| R01b | 1 (CPU) | ext prep | S01 | ✔ (2026-10-16) | running | 0 / 7 | | 2026-10-17 S02 | internet ON; output -> `tlcnn-cache-ext`. v1 failed in preflight (nested Tiny-IN folder), v4 ran 6/7 (STL-10 copy without labels, D-035); v5 pushed with the labelled STL-10 copy, sha 23cb156fd108, expected ~3.5 h. Its latest run must COMPLETE before a publisher can attach it. R01c (one job, the style pool) already succeeded on real data and is not needed for the merge |
+| R01b | 1 (CPU) | ext prep | S01 | ✔ (2026-10-16) | finished (output not kept) | 7 / 7 jobs ran | | 2026-11-01 S07 | Kaggle kept none of the output files (D-034 follow-up); its pieces were re-run as R01c-R01g and merged into `tlcnn-cache-ext` (checked, section 6) |
 | R01d | 1 (CPU) | ExDark index (R01b job `ext_exdark` alone) | S03 | ✔ (2026-10-18) | finished | 1 / 1 |  | 2026-10-18 S03 | R01b ran 7/7 but Kaggle kept none of its output files; R01d + R01c outputs are merged into `tlcnn-cache-ext` by the publisher |
 | R02a | 1 | X1 mnv3 | S02 | ✔ (2026-10-16) | ingested+validated | 17 / 17 | PASS; 3 imports exact vs v1; new seeds within 2 SD of phase0 | 2026-10-17 INGEST | output -> `tlcnn-out-R02a` (publish from the notebook Output page); sha 8a7cd5daf56a |
 | R02b | 1 | X1 shuf | S02 | ✔ (2026-10-16) | ingested+validated | 17 / 17 | PASS; 3 imports exact vs v1; new seeds within 2 SD of phase0 | 2026-10-17 INGEST | output -> `tlcnn-out-R02b` |
@@ -98,17 +98,20 @@ Status per vocabulary above. Run logistics live only in the private notes.
 
 | Item | Value | Updated |
 |---|---|---|
-| Projected GPU-h (budget.csv) | 77.5 h still to run (R09a/b, R10, R11, R12a/b from SCHEDULE rescaled by the R00 epoch times; R12a/b are plan values) + ~0.5 h for R08c_s1b; 209.5 h used by finished GPU notebooks (job wall time, R02-R08 included); SCHEDULE provisional total was 149 h | 2026-10-26 S05 |
+| Projected GPU-h (budget.csv) | **Still to run: ~7.5 h** (R12a ~5.5 h, R12b ~2.0 h: plan values, no manifest yet) **plus ~10 h being consumed** by R11 shards 2 and 3 (running; shard 1 took 6.6 h against 8.9 projected). Everything after S08 (S10-S15) is CPU only. SCHEDULE provisional total was 149 h | 2026-11-01 S07 |
 | Projected S02 runtime (T4, R00 epoch times + ~11 s/epoch trajectory eval) | R02a ~4.3 h, R02b ~4.3 h, R02c ~4.5 h (2 shards), R07a ~8.6 h, R07b ~3.1 h; total ~25 h single-GPU | 2026-10-16 S02 |
 | Measured epoch times (R00) | T4, 12-epoch run ~15 min for every arch: ~75 s mnv3 / ~75 s shuf / ~80 s mvit per epoch (loader bound, 2 workers); eval 10k ~5.5 s; JPEG-q5 condition pass ~15 s | 2026-10-16 INGEST |
 | Reductions applied | none (no quota number was given to S03; `results/merged/budget_reductions.csv` lists r1-r10 with savings) | 2026-10-17 S03 |
-| GPU-h consumed so far | – (see private notes) | |
+| GPU-h consumed so far | ~273 h by finished GPU notebooks (job wall time: R02-R08 209.5, R09 41.4, R10 14.0, R11 shard 1 6.6) + the two short check runs (~1.2 h); failed attempts that left no output (R09b_s1 first run, R11_s2 first run) are not in the figure. Breakdown in the private notes | 2026-11-01 S07 |
 
 ## 5. Blockers / issues
 
 | Date | Item | Description | Owner | Resolved |
 |---|---|---|---|---|
-| 2026-10-17 | Budget gate (S03 step 4) | The quota number (remaining GPU-hours) and whether two-GPU sessions cost extra quota were not given, so the projection (160 h still to run after the R03 runs; the R03 bank notebooks were pushed on the human's instruction without the gate) was NOT compared with the quota and no SCHEDULE section 4 reduction was applied. Run `python tools/budget.py --available <hours> --two-gpu yes\|no\|unknown` and apply r1.. in order until it fits; r9 and r10 no longer matter: the R03 banks are finished | human | no |
+| 2026-10-17 | Budget gate (S03 step 4) | Kaggle shows a **weekly GPU quota of 30 h** (found 2026-10-27 from a rejected push); the remaining hours cannot be read from the CLI. The projection was never compared with a pooled number and no SCHEDULE section 4 reduction was applied; with ~7.5 h still to launch the remaining work fits one week of quota, so the gate is moot unless failures force re-runs | human | moot |
+| 2026-11-01 | Silent run failures | Two runs ended in ERROR with no output and an empty log (R09b_s1 first attempt, R11_s2 first attempt). Both started late in the week and are consistent with the weekly quota running out mid-run (session killed, nothing saved); both were pushed again and the R09b_s1 re-run succeeded. Rule: start long notebooks soon after the weekly reset, and treat an ERROR with no log as a quota kill | Claude | R09b_s1 yes, R11_s2 re-run running |
+| 2026-11-01 | Output datasets not published | The outputs of R03 (partly), R04-R11 are ingested (small CSVs are in `results/`) but not published as Kaggle datasets. No notebook still to be built consumes them (R12a/b need the X1 outputs, which exist), so this only matters if an analysis wants the checkpoints or banks on Kaggle | human | no |
+| 2026-11-01 | F23 MobileViT normalisation | The MobileViT ImageNet weights expect un-normalised input; the frozen recipe normalises every model. Frozen raw-weights probes of MobileViT are hurt (probe 41.6 % clean vs 84.0 % on native input, R10_s3). Analyses must report both; the R08c raw-`imagenet` layer probes of MobileViT used the normalised input | analysis (S13/S14) | open |
 
 ## 6. Datasets (verification log)
 
