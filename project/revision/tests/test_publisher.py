@@ -62,3 +62,17 @@ def test_cache_kind_merges_several_outputs_and_their_cache_meta(tmp_path):
 def test_publisher_fails_loudly_without_an_attached_output(tmp_path):
     p, _ = _run('bank', tmp_path, {'other/readme.txt': b'x'})
     assert p.returncode != 0 and 'no attached output' in (p.stdout + p.stderr)
+
+
+def test_out_kind_copies_out_and_cue_cache_for_outputs_without_ckpt_or_bank(tmp_path):
+    layout = {'x/out/J/done.json': b'{}', 'x/out/J/heatmaps/m_eps4.npz': b'h', 'x/cue_cache/cue_set.npz': b'c',
+              'x/env.json': b'{}', 'x/run_log.txt': b'l', 'x/revcore_src/revcore/a.py': b'code', 'x/results_bundle.zip': b'z',
+              'x/weights/imagenet.pt': b'w'}
+    p, work = _run('out', tmp_path, layout)
+    assert p.returncode == 0 and 'PUBLISHER-OK' in p.stdout, p.stdout + p.stderr
+    got = sorted(os.path.relpath(os.path.join(r, f), work).replace(os.sep, '/') for r, _d, fs in os.walk(work) for f in fs)
+    assert got == ['cue_cache/cue_set.npz', 'env.json', 'out/J/done.json', 'out/J/heatmaps/m_eps4.npz', 'run_log.txt',
+                   'source_notebook.txt']
+    (tmp_path / 'b').mkdir()
+    p2, work2 = _run('out', tmp_path / 'b', {'x/out/J/done.json': b'{}'})                       # an output without cue_cache is fine
+    assert p2.returncode == 0 and not (work2 / 'cue_cache').exists()

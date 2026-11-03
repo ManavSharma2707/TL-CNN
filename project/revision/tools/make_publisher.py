@@ -11,6 +11,7 @@ usage: python tools/make_publisher.py <id> <kind> <out_dir>
           `cache`  copies cache/ and out/         (one or more attached outputs, merged)
           `bank`   copies bank/ and out/          (logit banks of a bank notebook, S03)
           `full`   copies ckpt/, bank/ and out/   (a train + bank notebook, S04)
+          `out`    copies out/ (and cue_cache/ when present)   (notebooks without checkpoints or banks, S08: heat maps, R12b)
           `meta`   copies only the small result files (csv/json/jsonl/txt/log <= 5 MB) with their relative
                    paths, skipping embedded code -- a fast-to-fetch results bundle for ingestion
 Several attached outputs are merged; the same file in two outputs is an error unless the contents are
@@ -27,7 +28,8 @@ SCRIPT = r'''import filecmp, os, shutil, sys
 KIND = {kind!r}
 NOTEBOOK_ID = {nb_id!r}
 DATA_DIRS = {{'train': ['ckpt', 'out'], 'cache': ['cache', 'out'], 'bank': ['bank', 'out'], 'full': ['ckpt', 'bank', 'out'],
-             'meta': ['out']}}[KIND]
+             'out': ['out'], 'meta': ['out']}}[KIND]
+OPTIONAL_DIRS = ['cue_cache']                         # copied when an attached output has it (R12b: the 3,600 stylised stimuli)
 KEEP_FILES = ['env.json', 'manifest.jsonl']          # run_log*.txt are added below
 SMALL_EXT = ('.csv', '.json', '.jsonl', '.txt', '.log')
 MAX_SMALL = 5_000_000
@@ -88,7 +90,7 @@ for src in sources:
                     copy_file(p, os.path.join(WORK, rel))
                     n_files += 1
     else:
-        for d in DATA_DIRS:
+        for d in DATA_DIRS + [x for x in OPTIONAL_DIRS if os.path.isdir(os.path.join(src, x))]:
             for root, _dirs, files in os.walk(os.path.join(src, d)):
                 for f in files:
                     p = os.path.join(root, f)
@@ -113,7 +115,7 @@ print('PUBLISHER-OK')
 
 
 def build(nb_id, kind, out_dir):
-    assert kind in ('train', 'cache', 'bank', 'full', 'meta')
+    assert kind in ('train', 'cache', 'bank', 'full', 'out', 'meta')
     os.makedirs(out_dir, exist_ok=True)
     md = (f'# publisher for {nb_id} ({kind})\n\nCopies only the data of the attached output(s) into this notebook\'s '
           f'working folder (no zip files, no `summary/`). CPU, internet off.\n')
