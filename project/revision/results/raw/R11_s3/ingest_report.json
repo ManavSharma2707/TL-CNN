@@ -1,0 +1,31 @@
+{
+  "notebook": "R11_s3",
+  "source": "ingest_n2cbtoyc",
+  "files_copied": 49,
+  "files_left_out": 0,
+  "jobs": {
+    "R11__bank__mnv3__aug_s3": "done",
+    "R11__bank__mnv3__dataeff_s3": "done",
+    "R11__linprobe__mnv3__tin_photo_heldout__s42": "done",
+    "R11__pretrain__mnv3__scr__s42__tinphotoho": "done",
+    "R11__train__mnv3__tinphotoho__s123__dn2250ps42": "done",
+    "R11__train__mnv3__tinphotoho__s123__ps42": "done",
+    "R11__train__mnv3__tinphotoho__s2026__dn2250ps42": "done",
+    "R11__train__mnv3__tinphotoho__s2026__ps42": "done",
+    "R11__train__mnv3__tinphotoho__s42__dn2250ps42": "done",
+    "R11__train__mnv3__tinphotoho__s42__ps42": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "c10d8f32e6f8b9ad85efaed3f12bef25b0a309e4a0f09048659d7412fe286dc8"
+  ],
+  "merged": [
+    "merged/R11_s3_bank_index.csv",
+    "merged/R11_s3_bank_timing.csv",
+    "merged/R11_s3_linprobe.csv",
+    "merged/R11_s3_linprobe_l2.csv",
+    "merged/R11_s3_metrics.csv",
+    "merged/R11_s3_models.csv",
+    "merged/R11_s3_trajectory.csv"
+  ]
+}

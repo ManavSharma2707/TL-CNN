@@ -1,0 +1,34 @@
+[2026-11-01T16:25:08+00:00] revcore_sha=9e748da0928429d3fe9fa762ff0b3f7636a2d758854703379d0476db613f8f2e jobs=4/4 shard=None gpus=1 budget=8.0 h smoke=False
+[2026-11-01T16:25:08+00:00] START R12a__heatmap__mnv3__full (heatmap)
+[2026-11-01T16:25:16+00:00] heatmap R12a__heatmap__mnv3__full: mobilenetv3 K=6 grid=full (31^2 points) eps=[4, 8] images=1000
+[2026-11-01T16:25:46+00:00]   heat map row 1/31 (28 s)
+[2026-11-01T16:28:14+00:00]   heat map row 6/31 (176 s)
+[2026-11-01T16:30:43+00:00]   heat map row 11/31 (325 s)
+[2026-11-01T16:33:12+00:00]   heat map row 16/31 (474 s)
+[2026-11-01T16:35:41+00:00]   heat map row 21/31 (624 s)
+[2026-11-01T16:38:11+00:00]   heat map row 26/31 (773 s)
+[2026-11-01T16:40:40+00:00]   heat map row 31/31 (923 s)
+[2026-11-01T16:40:40+00:00] DONE R12a__heatmap__mnv3__full in 931.94 s: {"arch": "mobilenetv3", "grid": "full", "models": 6, "eps": [4, 8], "points": 961, "images": 1000, "mean_err_max_eps": 0.621413631633715}
+[2026-11-01T16:40:40+00:00] START R12a__heatmap__mnv3__pilot (heatmap)
+[2026-11-01T16:40:41+00:00] heatmap R12a__heatmap__mnv3__pilot: mobilenetv3 K=6 grid=pilot (7^2 points) eps=[1, 2, 4, 8, 16] images=200
+[2026-11-01T16:40:45+00:00]   heat map row 1/7 (3 s)
+[2026-11-01T16:41:02+00:00]   heat map row 6/7 (20 s)
+[2026-11-01T16:41:05+00:00]   heat map row 7/7 (24 s)
+[2026-11-01T16:41:05+00:00] DONE R12a__heatmap__mnv3__pilot in 25.01 s: {"arch": "mobilenetv3", "grid": "pilot", "models": 6, "eps": [1, 2, 4, 8, 16], "points": 49, "images": 200, "mean_err_max_eps": 0.7119557823129252}
+[2026-11-01T16:41:05+00:00] START R12a__heatmap__shuf__full (heatmap)
+[2026-11-01T16:41:08+00:00] heatmap R12a__heatmap__shuf__full: shufflenetv2 K=6 grid=full (31^2 points) eps=[4, 8] images=1000
+[2026-11-01T16:41:30+00:00]   heat map row 1/31 (21 s)
+[2026-11-01T16:43:17+00:00]   heat map row 6/31 (128 s)
+[2026-11-01T16:45:04+00:00]   heat map row 11/31 (235 s)
+[2026-11-01T16:46:50+00:00]   heat map row 16/31 (341 s)
+[2026-11-01T16:48:37+00:00]   heat map row 21/31 (448 s)
+[2026-11-01T16:50:24+00:00]   heat map row 26/31 (555 s)
+[2026-11-01T16:52:11+00:00]   heat map row 31/31 (662 s)
+[2026-11-01T16:52:11+00:00] DONE R12a__heatmap__shuf__full in 665.86 s: {"arch": "shufflenetv2", "grid": "full", "models": 6, "eps": [4, 8], "points": 961, "images": 1000, "mean_err_max_eps": 0.593428893513701}
+[2026-11-01T16:52:11+00:00] START R12a__heatmap__shuf__pilot (heatmap)
+[2026-11-01T16:52:12+00:00] heatmap R12a__heatmap__shuf__pilot: shufflenetv2 K=6 grid=pilot (7^2 points) eps=[1, 2, 4, 8, 16] images=200
+[2026-11-01T16:52:15+00:00]   heat map row 1/7 (2 s)
+[2026-11-01T16:52:27+00:00]   heat map row 6/7 (14 s)
+[2026-11-01T16:52:29+00:00]   heat map row 7/7 (17 s)
+[2026-11-01T16:52:29+00:00] DONE R12a__heatmap__shuf__pilot in 18.08 s: {"arch": "shufflenetv2", "grid": "pilot", "models": 6, "eps": [1, 2, 4, 8, 16], "points": 49, "images": 200, "mean_err_max_eps": 0.7243877551020409}
+[2026-11-01T16:52:29+00:00] SUMMARY jobs=4 done=4 skipped=0 failed=0 stopped=0 not_started=0

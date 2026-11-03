@@ -1,0 +1,60 @@
+{
+  "job_id": "R12b__cue_conflict",
+  "type": "cue_conflict",
+  "spec": {
+    "job_id": "R12b__cue_conflict",
+    "models": [
+      "c10__mnv3__pre__s42__base",
+      "c10__mnv3__scr__s42__base",
+      "c10__mnv3__pre__s123__base",
+      "c10__mnv3__scr__s123__base",
+      "c10__mnv3__pre__s2026__base",
+      "c10__mnv3__scr__s2026__base",
+      "c10__mnv3__pre__s0__base",
+      "c10__mnv3__scr__s0__base",
+      "c10__mnv3__pre__s1__base",
+      "c10__mnv3__scr__s1__base",
+      "c10__shuf__pre__s42__base",
+      "c10__shuf__scr__s42__base",
+      "c10__shuf__pre__s123__base",
+      "c10__shuf__scr__s123__base",
+      "c10__shuf__pre__s2026__base",
+      "c10__shuf__scr__s2026__base",
+      "c10__shuf__pre__s0__base",
+      "c10__shuf__scr__s0__base",
+      "c10__shuf__pre__s1__base",
+      "c10__shuf__scr__s1__base",
+      "c10__mvit__pre__s42__base",
+      "c10__mvit__scr__s42__base",
+      "c10__mvit__pre__s123__base",
+      "c10__mvit__scr__s123__base",
+      "c10__mvit__pre__s2026__base",
+      "c10__mvit__scr__s2026__base",
+      "c10__mvit__pre__s0__base",
+      "c10__mvit__scr__s0__base",
+      "c10__mvit__pre__s1__base",
+      "c10__mvit__scr__s1__base"
+    ],
+    "type": "cue_conflict"
+  },
+  "revcore_sha": "9e748da0928429d3fe9fa762ff0b3f7636a2d758854703379d0476db613f8f2e",
+  "started": "2026-11-01T16:26:27+00:00",
+  "finished": "2026-11-01T16:31:32+00:00",
+  "wall_s": 305.24,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "cue_conflict.csv",
+    "cue_pairs.csv",
+    "cue_predictions.npz",
+    "cue_grid.png"
+  ],
+  "summary": {
+    "models": 30,
+    "pairs": 3600,
+    "mean_shape_bias": 0.8540788502542981,
+    "min_decisive": 1232
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "6616fb567df6"
+}

@@ -1,0 +1,38 @@
+{
+  "job_id": "R11__bank__mnv3__dataeff_s3",
+  "type": "bank",
+  "spec": {
+    "arch": "mobilenetv3",
+    "job_id": "R11__bank__mnv3__dataeff_s3",
+    "models": [
+      "c10__mnv3__tinphotoho__s42__dn2250ps42",
+      "c10__mnv3__tinphotoho__s123__dn2250ps42",
+      "c10__mnv3__tinphotoho__s2026__dn2250ps42"
+    ],
+    "profile": "dataeff",
+    "type": "bank"
+  },
+  "revcore_sha": "c10d8f32e6f8b9ad85efaed3f12bef25b0a309e4a0f09048659d7412fe286dc8",
+  "started": "2026-11-01T20:40:38+00:00",
+  "finished": "2026-11-01T20:40:54+00:00",
+  "wall_s": 16.07,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "bank_index.csv",
+    "metrics.csv",
+    "bank_timing.csv"
+  ],
+  "summary": {
+    "arch": "mobilenetv3",
+    "profile": "dataeff",
+    "models": 3,
+    "conditions": 4,
+    "computed": 4,
+    "skipped_complete": 0,
+    "compute_seconds": 15.150000000000002,
+    "mcdrop_passes": 0
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "6616fb567df6"
+}

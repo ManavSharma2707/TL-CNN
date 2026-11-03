@@ -95,7 +95,9 @@ def generic(nb_id, raw, mans):
             need = {'bank_index.csv': ('model_id', 'revcore_sha'),          # one row per (arch, cond, model); file sits in the job dir
                     'bank_timing.csv': ('job_id', 'revcore_sha')}.get(os.path.basename(f), ('job_id', 'model_id', 'revcore_sha'))
             for c in need:
-                if os.path.basename(f) not in ('import_check.csv',) and c not in df.columns:
+                # import_check.csv: a library list; cue_pairs.csv: the 3,600-row stimulus design of X9e (content / style
+                # indices, no model) -- neither is a per-model result table
+                if os.path.basename(f) not in ('import_check.csv', 'cue_pairs.csv') and c not in df.columns:
                     problems.append(f'{jid}/{os.path.basename(f)}: missing identity column {c}')
     return problems, info
 

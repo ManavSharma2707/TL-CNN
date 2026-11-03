@@ -1,0 +1,47 @@
+{
+  "job_id": "R12a__heatmap__mnv3__full",
+  "type": "heatmap",
+  "spec": {
+    "arch": "mobilenetv3",
+    "eps": [
+      4,
+      8
+    ],
+    "grid": "full",
+    "job_id": "R12a__heatmap__mnv3__full",
+    "models": [
+      "c10__mnv3__pre__s42__base",
+      "c10__mnv3__scr__s42__base",
+      "c10__mnv3__pre__s123__base",
+      "c10__mnv3__scr__s123__base",
+      "c10__mnv3__pre__s2026__base",
+      "c10__mnv3__scr__s2026__base"
+    ],
+    "n_images": 1000,
+    "type": "heatmap"
+  },
+  "revcore_sha": "9e748da0928429d3fe9fa762ff0b3f7636a2d758854703379d0476db613f8f2e",
+  "started": "2026-11-01T16:25:08+00:00",
+  "finished": "2026-11-01T16:40:40+00:00",
+  "wall_s": 931.94,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "heatmap_summary.csv",
+    "heatmap_radial.csv"
+  ],
+  "summary": {
+    "arch": "mobilenetv3",
+    "grid": "full",
+    "models": 6,
+    "eps": [
+      4,
+      8
+    ],
+    "points": 961,
+    "images": 1000,
+    "mean_err_max_eps": 0.621413631633715
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "6616fb567df6"
+}

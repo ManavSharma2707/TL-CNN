@@ -1,0 +1,18 @@
+{
+  "notebook": "R12a_s2",
+  "source": "R12a_s2",
+  "files_copied": 42,
+  "files_left_out": 1,
+  "jobs": {
+    "R12a__heatmap__mvit__full": "done",
+    "R12a__heatmap__mvit__pilot": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "9e748da0928429d3fe9fa762ff0b3f7636a2d758854703379d0476db613f8f2e"
+  ],
+  "merged": [
+    "merged/R12a_s2_heatmap_radial.csv",
+    "merged/R12a_s2_heatmap_summary.csv"
+  ]
+}

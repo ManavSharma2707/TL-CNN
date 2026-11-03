@@ -1,0 +1,26 @@
+{
+  "notebook": "R12b",
+  "source": "R12b",
+  "files_copied": 2,
+  "files_left_out": 1,
+  "jobs": {
+    "R12b__cue_conflict": "done",
+    "R12b__repr__mnv3__cka_pair": "done",
+    "R12b__repr__mnv3__db": "done",
+    "R12b__repr__mvit__cka_pair": "done",
+    "R12b__repr__mvit__db": "done",
+    "R12b__repr__shuf__cka_pair": "done",
+    "R12b__repr__shuf__db": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "9e748da0928429d3fe9fa762ff0b3f7636a2d758854703379d0476db613f8f2e"
+  ],
+  "merged": [
+    "merged/R12b_cue_conflict.csv",
+    "merged/R12b_cue_pairs.csv",
+    "merged/R12b_db.csv",
+    "merged/R12b_repr.csv",
+    "merged/R12b_repr_variance.csv"
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "job_id": "R11__pretrain__mnv3__scr__s42__tinphotoho",
+  "type": "pretrain",
+  "spec": {
+    "arch": "mobilenetv3",
+    "aug": "photo_heldout",
+    "dataset": "ti",
+    "epochs": 30,
+    "img_size": 128,
+    "job_id": "R11__pretrain__mnv3__scr__s42__tinphotoho",
+    "seed": 42,
+    "type": "pretrain",
+    "variant": "tinphotoho"
+  },
+  "revcore_sha": "c10d8f32e6f8b9ad85efaed3f12bef25b0a309e4a0f09048659d7412fe286dc8",
+  "started": "2026-11-01T15:39:37+00:00",
+  "finished": "2026-11-01T17:54:47+00:00",
+  "wall_s": 8109.99,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "trajectory.csv",
+    "models.csv",
+    "metrics.csv"
+  ],
+  "summary": {
+    "model_id": "ti__mnv3__scr__s42__tinphotoho",
+    "best_val_acc": 39.800000000000004,
+    "best_epoch": 27,
+    "test_clean_acc": 39.24,
+    "epochs": 30,
+    "ckpt_sha256": "fc6f18ac9d612ce7d3c27a27b16cf561aa993e914d9e94a18d88032129a28fdd",
+    "num_classes": 200
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "6616fb567df6"
+}

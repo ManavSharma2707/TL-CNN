@@ -1,0 +1,32 @@
+{
+  "job_id": "R11__linprobe__mnv3__tin_std__s123",
+  "type": "linprobe",
+  "spec": {
+    "arch": "mobilenetv3",
+    "extractor": "tin_std",
+    "job_id": "R11__linprobe__mnv3__tin_std__s123",
+    "seed": 123,
+    "type": "linprobe"
+  },
+  "revcore_sha": "c10d8f32e6f8b9ad85efaed3f12bef25b0a309e4a0f09048659d7412fe286dc8",
+  "started": "2026-11-01T17:41:52+00:00",
+  "finished": "2026-11-01T17:42:57+00:00",
+  "wall_s": 65.45,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "linprobe.csv",
+    "linprobe_l2.csv"
+  ],
+  "summary": {
+    "model_id": "probe__mnv3__tin_std__s123",
+    "extractor": "tin_std",
+    "l2": 0.001,
+    "feature_dim": 576,
+    "conditions": 6,
+    "clean_test_acc": 0.7232999801635742,
+    "val_acc": 0.7315999865531921
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "6616fb567df6"
+}

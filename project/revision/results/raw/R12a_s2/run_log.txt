@@ -1,0 +1,18 @@
+[2026-11-01T16:25:43+00:00] revcore_sha=9e748da0928429d3fe9fa762ff0b3f7636a2d758854703379d0476db613f8f2e jobs=2/2 shard=None gpus=1 budget=8.0 h smoke=False
+[2026-11-01T16:25:43+00:00] START R12a__heatmap__mvit__full (heatmap)
+[2026-11-01T16:25:53+00:00] heatmap R12a__heatmap__mvit__full: mobilevit K=6 grid=full (31^2 points) eps=[4, 8] images=1000
+[2026-11-01T16:27:28+00:00]   heat map row 1/31 (93 s)
+[2026-11-01T16:35:23+00:00]   heat map row 6/31 (567 s)
+[2026-11-01T16:43:18+00:00]   heat map row 11/31 (1043 s)
+[2026-11-01T16:51:13+00:00]   heat map row 16/31 (1518 s)
+[2026-11-01T16:59:08+00:00]   heat map row 21/31 (1993 s)
+[2026-11-01T17:07:04+00:00]   heat map row 26/31 (2468 s)
+[2026-11-01T17:14:59+00:00]   heat map row 31/31 (2943 s)
+[2026-11-01T17:14:59+00:00] DONE R12a__heatmap__mvit__full in 2955.31 s: {"arch": "mobilevit", "grid": "full", "models": 6, "eps": [4, 8], "points": 961, "images": 1000, "mean_err_max_eps": 0.5398286507110649}
+[2026-11-01T17:14:59+00:00] START R12a__heatmap__mvit__pilot (heatmap)
+[2026-11-01T17:15:00+00:00] heatmap R12a__heatmap__mvit__pilot: mobilevit K=6 grid=pilot (7^2 points) eps=[1, 2, 4, 8, 16] images=200
+[2026-11-01T17:15:11+00:00]   heat map row 1/7 (11 s)
+[2026-11-01T17:16:04+00:00]   heat map row 6/7 (64 s)
+[2026-11-01T17:16:15+00:00]   heat map row 7/7 (75 s)
+[2026-11-01T17:16:15+00:00] DONE R12a__heatmap__mvit__pilot in 76.49 s: {"arch": "mobilevit", "grid": "pilot", "models": 6, "eps": [1, 2, 4, 8, 16], "points": 49, "images": 200, "mean_err_max_eps": 0.7411224489795919}
+[2026-11-01T17:16:15+00:00] SUMMARY jobs=2 done=2 skipped=0 failed=0 stopped=0 not_started=0

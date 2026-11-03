@@ -1,0 +1,39 @@
+{
+  "notebook": "R11_s2",
+  "source": "ingest_apmgwbpa",
+  "files_copied": 80,
+  "files_left_out": 0,
+  "jobs": {
+    "R11__bank__mnv3__aug_s2": "done",
+    "R11__bank__mnv3__dataeff_s2": "done",
+    "R11__linprobe__mnv3__tin_photo__s123": "done",
+    "R11__linprobe__mnv3__tin_std__s123": "done",
+    "R11__pretrain__mnv3__scr__s123__tinphoto": "done",
+    "R11__pretrain__mnv3__scr__s123__tinstd": "done",
+    "R11__train__mnv3__tinphoto__s123__dn2250ps123": "done",
+    "R11__train__mnv3__tinphoto__s123__ps123": "done",
+    "R11__train__mnv3__tinphoto__s2026__dn2250ps123": "done",
+    "R11__train__mnv3__tinphoto__s2026__ps123": "done",
+    "R11__train__mnv3__tinphoto__s42__dn2250ps123": "done",
+    "R11__train__mnv3__tinphoto__s42__ps123": "done",
+    "R11__train__mnv3__tinstd__s123__dn2250ps123": "done",
+    "R11__train__mnv3__tinstd__s123__ps123": "done",
+    "R11__train__mnv3__tinstd__s2026__dn2250ps123": "done",
+    "R11__train__mnv3__tinstd__s2026__ps123": "done",
+    "R11__train__mnv3__tinstd__s42__dn2250ps123": "done",
+    "R11__train__mnv3__tinstd__s42__ps123": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "c10d8f32e6f8b9ad85efaed3f12bef25b0a309e4a0f09048659d7412fe286dc8"
+  ],
+  "merged": [
+    "merged/R11_s2_bank_index.csv",
+    "merged/R11_s2_bank_timing.csv",
+    "merged/R11_s2_linprobe.csv",
+    "merged/R11_s2_linprobe_l2.csv",
+    "merged/R11_s2_metrics.csv",
+    "merged/R11_s2_models.csv",
+    "merged/R11_s2_trajectory.csv"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "job_id": "R11__train__mnv3__tinphotoho__s123__dn2250ps42",
+  "type": "train",
+  "spec": {
+    "arch": "mobilenetv3",
+    "aug": "base",
+    "dataset": "c10",
+    "epochs": 235,
+    "eval_profile": "traj",
+    "img_size": 128,
+    "job_id": "R11__train__mnv3__tinphotoho__s123__dn2250ps42",
+    "log_traj": false,
+    "regime": "init:ti__mnv3__scr__s42__tinphotoho",
+    "seed": 123,
+    "steps": 2112,
+    "subset_n": 2250,
+    "type": "train",
+    "variant": "dn2250ps42"
+  },
+  "revcore_sha": "c10d8f32e6f8b9ad85efaed3f12bef25b0a309e4a0f09048659d7412fe286dc8",
+  "started": "2026-11-01T18:47:07+00:00",
+  "finished": "2026-11-01T19:00:56+00:00",
+  "wall_s": 829.38,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "trajectory.csv",
+    "models.csv",
+    "metrics.csv"
+  ],
+  "summary": {
+    "model_id": "c10__mnv3__tinphotoho__s123__dn2250ps42",
+    "best_val_acc": 75.72,
+    "best_epoch": 220,
+    "test_clean_acc": 75.66000000000001,
+    "test_jpeg128_q005_acc": NaN,
+    "epochs": 235,
+    "ckpt_sha256": "cf5a6972ce48dd5cb0ed9c401f4114c16ff5d9d02ad575ef8f0a38c4bfcbe9b9"
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "6616fb567df6"
+}

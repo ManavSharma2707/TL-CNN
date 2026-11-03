@@ -1,0 +1,5 @@
+job_id,arch,cond_id,K,n,seconds,skipped,mcdrop_passes,amp,revcore_sha
+R11__bank__mnv3__dataeff_s3,mobilenetv3,clean_test,3,10000,4.61,False,0,False,c10d8f32e6f8b9ad85efaed3f12bef25b0a309e4a0f09048659d7412fe286dc8
+R11__bank__mnv3__dataeff_s3,mobilenetv3,clean_val,3,5000,3.12,False,0,False,c10d8f32e6f8b9ad85efaed3f12bef25b0a309e4a0f09048659d7412fe286dc8
+R11__bank__mnv3__dataeff_s3,mobilenetv3,jpeg128_pil420_q005,3,10000,3.72,False,0,False,c10d8f32e6f8b9ad85efaed3f12bef25b0a309e4a0f09048659d7412fe286dc8
+R11__bank__mnv3__dataeff_s3,mobilenetv3,jpeg128_pil420_q010,3,10000,3.7,False,0,False,c10d8f32e6f8b9ad85efaed3f12bef25b0a309e4a0f09048659d7412fe286dc8
