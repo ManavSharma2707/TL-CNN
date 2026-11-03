@@ -134,7 +134,8 @@ def smoke_subset(job_list):
     subset) plus the jobs that depend on them."""
     first = {}
     for j in job_list:
-        key = (j['type'], j.get('cache'), j.get('subset')) if j['type'] == 'build_cache' else j['type']
+        key = ((j['type'], j.get('cache'), j.get('subset')) if j['type'] == 'build_cache'
+               else (j['type'], j['what']) if j['type'] == 'a01' else j['type'])
         first.setdefault(key, j['job_id'])
     keep = set(first.values())
     keep |= {j['job_id'] for j in job_list if j.get('after') in keep}

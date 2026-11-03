@@ -60,6 +60,8 @@ def shape(j):
         return (t, j['arch'], j['what'])
     if t == 'bank':
         return (t, j['arch'], j['profile'])
+    if t == 'a01':
+        return (t, j['arch'], j['what'])
     return (t, j['arch'])
 
 

@@ -367,8 +367,14 @@ def _register_s08_handlers():
         HANDLERS.update(m.HANDLERS)
 
 
+def _register_a01_handlers():
+    from . import a01jobs
+    HANDLERS.update(a01jobs.HANDLERS)
+
+
 _register_train_handlers()
 _register_bank_handlers()
+_register_a01_handlers()
 _register_layerwise_handlers()
 _register_linprobe_handlers()
 _register_s08_handlers()

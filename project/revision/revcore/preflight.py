@@ -265,6 +265,35 @@ def _bank_requirements(jobs):
     return reqs
 
 
+def _a01_bank(arch, conds):
+    """The logit-bank files `<...>/bank/<arch>/<cond>.npz` of every condition the a01 jobs of this architecture read."""
+    def resolve():
+        from .evalbank import input_bank_files, _model_list_of
+        found = input_bank_files()
+        miss = [c for c in conds if (arch, c) not in found]
+        if miss:
+            raise config.InputNotFound(f'the bank of {arch} lacks {len(miss)} of {len(conds)} condition files, e.g. {miss[:4]}')
+        models = _model_list_of(found[(arch, 'clean_test')])
+        if not models or len(models) != 20:
+            raise config.InputNotFound(f'the bank of {arch} holds {len(models or [])} models, expected the 20 core models')
+        return f'{arch}: {len(conds)} condition files, {len(models)} models'
+    return resolve
+
+
+def _a01_requirements(jobs):
+    from . import a01jobs
+    need = {}
+    for j in jobs:
+        if j['type'] != 'a01':
+            continue
+        conds = {'cells': a01jobs.cells_conditions, 'hboot': a01jobs.unit_conditions,
+                 'ood': lambda: ['clean_test'] + a01jobs.OOD_SOURCES}[j['what']]()
+        need.setdefault(j['arch'], set()).update(conds)
+    return [(f'logit bank of {arch} (bank/{arch}/<cond_id>.npz, 20 core models)', _a01_bank(arch, sorted(conds)),
+             'the R03 bank notebook of this architecture (R03a / R03b / R03c shard 1), published as a dataset')
+            for arch, conds in sorted(need.items())]
+
+
 def _cache_requirements(jobs):
     """Data inputs of build_cache jobs (R01a / R01b)."""
     reqs = []
@@ -326,6 +355,8 @@ def requirements_for_jobs(jobs):
         have = {r[0] for r in reqs}
         reqs += [r for r in bank_reqs if r[0] not in have]
     reqs += _cache_requirements(jobs)
+    if 'a01' in types and not config.SMOKE:
+        reqs += _a01_requirements(jobs)
     pre_archs = sorted({j['arch'] for j in jobs if j['type'] == 'train' and j['regime'] == 'pre' and not j.get('start_ckpt')}
                        | set(lw_raw))
     if pre_archs:

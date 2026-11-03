@@ -1,0 +1,3 @@
+{"arch": "shufflenetv2", "job_id": "A01b__a01__shuf__cells", "type": "a01", "what": "cells"}
+{"arch": "shufflenetv2", "job_id": "A01b__a01__shuf__ood", "type": "a01", "what": "ood"}
+{"arch": "shufflenetv2", "job_id": "A01b__a01__shuf__hboot", "type": "a01", "what": "hboot"}

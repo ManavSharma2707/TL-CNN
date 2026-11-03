@@ -42,7 +42,11 @@ SCHEMA = {
     'cue_conflict': ({'models'}, set()),
     # S08 (X16): debiased CKA of model pairs ('cka_pair') or Davies-Bouldin indices ('db') of one architecture
     'repr': ({'arch', 'models', 'what'}, set()),
+    # S10 (X1-X3): image-level analysis A01 of one architecture's core logit bank (CPU only); `B` = bootstrap replicates
+    'a01': ({'arch', 'what'}, {'B'}),
 }
+
+A01_KINDS = ('cells', 'ood', 'hboot')
 
 HEATMAP_GRIDS = {'full': {'eps': [4, 8], 'n_images': 1000}, 'pilot': {'eps': [1, 2, 4, 8, 16], 'n_images': 200}}
 REPR_KINDS = ('cka_pair', 'db')
@@ -83,6 +87,12 @@ def validate_job(job):
         _validate_linprobe(job)
     if t in ('heatmap', 'cue_conflict', 'repr'):
         _validate_s08(job)
+    if t == 'a01':
+        if job['arch'] not in ARCH_NAMES or job['what'] not in A01_KINDS:
+            raise JobSpecError(f"job {job.get('job_id')!r} (a01): arch must be one of {sorted(ARCH_NAMES)} and what one of "
+                               f"{A01_KINDS}, got {job['arch']!r}/{job['what']!r}")
+        if 'B' in job and (not isinstance(job['B'], int) or isinstance(job['B'], bool) or job['B'] < 1):
+            raise JobSpecError(f"job {job.get('job_id')!r} (a01): B must be a positive integer")
     if t == 'import_ckpt':
         if job['arch'] not in ARCH_NAMES or job['seed'] not in (42, 123, 2026):
             raise JobSpecError(f"job {job.get('job_id')!r}: import_ckpt needs a long arch name and a "

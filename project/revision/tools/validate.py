@@ -37,7 +37,7 @@ NAN_OK = {'best_val_acc', 'max_abs_weight_diff_vs_repeat0', 'seed', 'best_epoch'
           'val_acc', 'val_loss'}   # models.csv: empty for from-scratch starts / imports / snapshots   # cache_meta rows of non-codec caches
 
 
-SHARDS = {'R03c': 2}        # notebooks whose shards share one manifest (jobs are dealt round-robin, as build_notebook --shard)
+SHARDS = {'R03c': 2, 'A01a': 3, 'A01b': 3, 'A01c': 3}        # notebooks whose shards share one manifest (jobs are dealt round-robin, as build_notebook --shard)
 
 
 def manifests_for(nb_id, explicit):
@@ -515,10 +515,53 @@ def s08_nb(raw):
     return problems, info
 
 
+def a01_nb(raw):
+    """S10 sanity: the cells table covers 20 models x 182 core conditions without gaps, the OOD table 20 models x 3 sources x 3
+    scores with AUROCs in [0, 1], the bootstrap intervals contain their point estimates, the McNemar table has 10 seeds per
+    condition plus one Fisher row, and the point estimates agree with the bank notebook's own metrics.csv."""
+    problems, info = [], {}
+    out = os.path.join(raw, 'out')
+    for f in glob.glob(os.path.join(out, '*', 'a01_cells.csv')):
+        df = pd.read_csv(f)
+        info['cells_rows'] = len(df)
+        if df.model_id.nunique() != 20 or df.cond_id.nunique() != 182 or len(df) != 20 * 182:
+            problems.append(f'cells: {df.model_id.nunique()} models x {df.cond_id.nunique()} conditions, {len(df)} rows (expected 20 x 182)')
+        arch = df.arch.iloc[0]
+        nb = {'mobilenetv3': 'R03a', 'shufflenetv2': 'R03b', 'mobilevit': 'R03c_s1'}[arch]
+        ref = os.path.join(RES, 'merged', f'{nb}_metrics.csv')
+        if os.path.exists(ref):
+            m = pd.read_csv(ref).merge(df, on=['model_id', 'cond_id'], suffixes=('_bank', '_a01'))
+            for c in ('acc', 'ece15', 'nll', 'top5'):
+                d = (m[f'{c}_bank'] - m[f'{c}_a01']).abs().max()
+                tol = 1e-6 if c != 'acc' else 1e-6
+                if d > tol * (100 if c in ('acc', 'top5') else 1):
+                    problems.append(f'cells: {c} differs from {nb} metrics.csv by up to {d:.2e}')
+            info['cells_vs_bank_rows'] = len(m)
+    for f in glob.glob(os.path.join(out, '*', 'a01_ood.csv')):
+        df = pd.read_csv(f)
+        if len(df) != 20 * 3 * 3 or not df.auroc.between(0, 1).all():
+            problems.append(f'ood: {len(df)} rows or AUROC outside [0, 1]')
+        info['ood_mean_auroc_msp'] = df[df.score == 'msp'].groupby('regime').auroc.mean().round(4).to_dict()
+    for f in glob.glob(os.path.join(out, '*', 'a01_ood_hboot.csv')) + glob.glob(os.path.join(out, '*', 'a01_hboot.csv')):
+        df = pd.read_csv(f)
+        est = df['estimate'] if 'estimate' in df else df['mean_diff']
+        bad = df[(est < df.hboot_lo - 1e-9) | (est > df.hboot_hi + 1e-9)]
+        if len(bad) > 0.1 * len(df):
+            problems.append(f'{os.path.basename(f)}: {len(bad)} of {len(df)} point estimates outside their own bootstrap interval')
+        info[os.path.basename(f)] = len(df)
+    for f in glob.glob(os.path.join(out, '*', 'a01_mcnemar.csv')):
+        df = pd.read_csv(f)
+        if (df.level == 'seed').sum() != 10 * (df.level == 'fisher').sum():
+            problems.append('mcnemar: expected 10 seed rows per condition')
+        info['mcnemar_rows'] = len(df)
+    return problems, info
+
+
 SPECIFIC = {'R00': r00, 'R01a': r01a, 'R01b': r01b, 'R03a': r03, 'R03b': r03, 'R03c_s1': r03, 'R03c_s2': r03, 'R07c': r03,
             **{nb: layerwise_nb for nb in ('R08a_s1', 'R08a_s2', 'R08b_s1', 'R08b_s2', 'R08c_s1', 'R08c_s1b', 'R08c_s2')},
             **{f'{nb}_s{k}': s07_nb for nb in ('R09a', 'R09b') for k in (1, 2, 3, 4)},
             **{f'{nb}_s{k}': s07_nb for nb in ('R10', 'R11') for k in (1, 2, 3)},
+            **{f'{nb}_s{k}': a01_nb for nb in ('A01a', 'A01b', 'A01c') for k in (1, 2, 3)},
             'R12a_s1': s08_nb, 'R12a_s2': s08_nb, 'R12b': s08_nb,
             **{nb: xfer_nb for nb in ('R04a', 'R04b', 'R04c', 'R04d', 'R05a', 'R05b', 'R05c', 'R06a', 'R06b', 'R06c', 'R06d')}}
 
