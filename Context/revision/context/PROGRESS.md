@@ -19,7 +19,7 @@ Always update the "Updated" column with the date and session ID.
 | S06 | Augmentation R09a/b | S02, S03, R01a ingested | done | 2026-10-26 S06 | `augment.py` (8 policies), AugMix JSD loss in `train_model`, policy `train` jobs, 8 manifests / notebooks (R09a and R09b in four shards each, D-061), a Kaggle check run (R09chk) passed before the push; all eight pushed 2026-10-26 on the user's instruction (MEMORY section E) |
 | S07 | Data-eff/probe/prevention R10, R11 | S02–S04 | done | 2026-11-03 S07 | step-matched subset training (`train_model val_every`), `linprobe` job, Tiny-ImageNet-200 pre-training with policies, CIFAR-10 transfer from it, 6 manifests / notebooks (R10 and R11 in three shards each, D-062), Kaggle check notebook; all six pushed and ingested+validated |
 | S08 | Frequency/shape/repr R12a/b | S03, R01b ingested | done | 2026-11-03 S08 | `fourier.py`, `shapebias.py`, `probes.cka_matrix`, `reprjobs.py`, jobs `heatmap` / `cue_conflict` / `repr`, 3 manifests / notebooks (R12a in two shards, R12b), Kaggle check passed; pushed 2026-11-01 on the user's go, all three ingested+validated (D-063) |
-| S10 | A01 core stats + OOD | R03a/b/c ingested | todo | | |
+| S10 | A01 core stats + OOD | R03a/b/c ingested | done | 2026-11-07 S10 | `analysis/A01_core.py`; 9 CPU notebooks ingested+validated; `stats_A01.csv`, `A01_core_metrics.csv`, `A01_mce.csv`, claim coverage, 5 figures; REVIEWER_MAP R1.1 / R2.2 / R2.6 ✅, R2.1 🟦 (seed-count table of every block pending) |
 | S11 | A02 crossover, codecs, low-light | R03 ext ingested | todo | | |
 | S12 | A03 calibration + effective robustness | R03, R07 ingested | todo | | |
 | S13 | A04 generalisation, aug, prevention, data-eff | R04–R06, R09–R11 ingested | todo | | |

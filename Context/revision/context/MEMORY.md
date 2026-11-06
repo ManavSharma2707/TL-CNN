@@ -84,8 +84,8 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
 
 | Claim (v1) | v1 evidence | Revision evidence file | New status | Note |
 |---|---|---|---|---|
-| Pretraining lowers mCE by ~⅓ (all archs) | E5, 2 archs, n=3 | A01 | pending | |
-| JPEG q5 deficit −17.85/−37.51/−31.32 | phase0 n=3 | A01/A02 | pending | |
+| Pretraining lowers mCE by ~⅓ (all archs) | E5, 2 archs, n=3 | A01 (`stats_A01.csv`, `A01_claim_coverage.csv`) | **supported, all 3 archs, 10 seeds** | mCE pre / scr: mnv3 0.216 / 0.336 (Δ −0.120, hier. CI −0.125 … −0.115), shuf 0.291 / 0.449 (−0.158, −0.165 … −0.152), mvit 0.245 / 0.342 (−0.097, −0.104 … −0.090); Holm p < 1e-9, Wilcoxon exact p = 0.002 (n = 10). Relative mCE (scratch = 1, mean of ratios) 0.62 / 0.65 / 0.67 (about −⅓): the 'about a third' wording holds. Per-corruption (15, Holm): mnv3 13 better / 0 worse, shuf 13 / 2, mvit 10 / 3 (reversals: shuf gaussian noise, glass blur; mvit gaussian noise, shot noise, pixelate). |
+| JPEG q5 deficit −17.85/−37.51/−31.32 | phase0 n=3 | A01/A02 | **supported at q5 (A01); q* and codecs pending A02** | JPEG-q5@128 pre − scr, 10 seeds: mnv3 −18.7 (hier. CI −20.8 … −16.7), shuf −38.0 (−39.4 … −36.7), mvit −34.4 (−37.4 … −31.1); Holm p < 1e-7; McNemar-Fisher per seed also significant. |
 | q* = 8.25/16.62/12.16 | E2c seed 42 | A02 | pending | |
 | Deficit under real codecs | E9 (invalid, B7) | A02 | pending | |
 | Low-light advantage reverses with noise | E10 MNv3 n=500 | A02 (X12) | pending | |
@@ -101,7 +101,7 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
 | Pretrained features linearly separable before adaptation | E10 (B1) | A04 | pending | |
 | Scratch can't learn at 2,250 images | E8 (B10) | A04 | pending | |
 | Deficit persists at Tiny-IN scale (smaller) | E1 | A04 | pending | |
-| OOD: pretrained better (MNv3, ShuffleNet) | E5 | A01 | pending | |
+| OOD: pretrained better (MNv3, ShuffleNet) | E5 | A01 | **supported, all 3 archs incl. MobileViT** | 3-source mean AUROC pre − scr (MSP): mnv3 +0.174 (0.165 … 0.183), shuf +0.263 (0.239 … 0.289), mvit +0.177 (0.166 … 0.188); energy +0.193 / +0.290 / +0.215; Holm p < 1e-8 (all). Not claimed: that pretraining lowers ECE under corruption — it RAISES it in all 3 archs (mean ECE over the 75 cells pre − scr = +0.038 / +0.079 / +0.059, CIs exclude 0). |
 
 ## D. Decisions (append-only; D-### numbering)
 
@@ -655,6 +655,11 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
 - Verification (no local notebook runs): unit tests (basis orthonormality, sweep vs a direct computation, normalisation path, CKA matrix vs pairwise, bootstrap), the five new job types through the runner in SMOKE mode, 170 existing tests of the touched modules, a static parse of every cell, then the Kaggle check run (real handlers on real data: preflight found the AdaIN weights, style pool and 18 X1 checkpoints; all jobs ran; all checks passed).
 - Pushed 2026-11-01 on the user's go: R12a_s1, R12b, R12a_s2, all RUNNING. Projected ~2.5 h on a T4 in total (plan: 7.5 h).
 - Next: ingest the three outputs (`tools/ingest.py R12a_s1 <dir>` ...), then the analysis sessions S10-S15 (CPU only).
+
+### 2026-11-07 — S10 — Analysis A01 (X1, X2, X3)
+- Done: `revcore/stats.py` + 27 tests, the `a01` job (cells / ood / hboot) and nine CPU notebooks (A01a/b/c x 3 shards, one per Kaggle account) pushed 2026-11-03, all `COMPLETE` with failed=0 and ingested; `validate.py` PASS x 9 (one sha 749d290cb501). `analysis/A01_core.py` writes `A01_core_metrics.csv` (10,920 rows), `A01_mce.csv`, `stats_A01.csv` (303 rows, X2 template with Holm per family, hier. CI, McNemar-Fisher, TOST, min detectable d_z), `A01_claim_coverage.csv` and five figures (PNG + PDF + data CSV in `results/figures/`).
+- Surprises: (1) the cells check initially failed for mnv3 only because R03a's `metrics.csv` also holds the MC-dropout job (same model x condition keys); against the core job all 3,640 keys agree to 0.0 (validator fixed). (2) Pretraining RAISES mean ECE under corruption in every arch (see section C). (3) Pixelate: no equivalence claim is possible: mvit pretrained is significantly worse (+0.09 CE), mnv3 / shuf differences are not within the TOST margin.
+- Blockers: none. Max-logit OOD scores are in the per-model table only (the hierarchical bootstrap covers MSP and energy).
 
 ### 2026-11-03 — INGEST R11_s2, R11_s3, R12a, R12b + S09 sanity checks (S06-S08)
 - R11 shards 2 / 3 (6.6 h, 3.8 h), R12a shards 1 / 2 and R12b ingested, `validate.py` PASS for all five. New `tools/sanity_s09.py` runs the template's step-3 checks (accuracy above chance, no all-identical logits, plus the S08 checks) over every R09-R12 notebook: PASS. Findings of the sanity run: (1) the only repeated logits in any `aug` bank are `clean_test` = `ll_add_b1.00_n0.00` (brightness 1.0 without noise IS the clean image), by design. (2) **Under the v1 data-efficiency protocol (first 2,250 images, 8 epochs = 64 steps) the three MobileNetV3 scratch models are collapsed input-independent predictors** (identical logits for clean, JPEG-q5 and JPEG-q10 images, 10.00 % accuracy), although their training accuracy was ~33 %: the "scratch at chance" result of v1 is an eval-mode collapse after too few steps (B10), not an inability to learn; the step-matched scratch runs reach 45.5 % at n = 500 and 61.8 % at n = 2,250 (MobileNetV3).
