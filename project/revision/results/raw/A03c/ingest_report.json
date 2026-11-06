@@ -1,0 +1,18 @@
+{
+  "notebook": "A03c",
+  "source": "A03c",
+  "files_copied": 10,
+  "files_left_out": 1,
+  "jobs": {
+    "A03c__a01__mvit__calibration": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "4d81f389e5ecff46eb55b1baa01039ae23c14f09f58a83292074b3d7ba9de0fe"
+  ],
+  "merged": [
+    "merged/A03c_a03_cells.csv",
+    "merged/A03c_a03_gaps.csv",
+    "merged/A03c_a03_reliability.csv"
+  ]
+}

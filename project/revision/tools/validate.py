@@ -29,6 +29,8 @@ NAN_OK = {'best_val_acc', 'max_abs_weight_diff_vs_repeat0', 'seed', 'best_epoch'
           # bank metrics.csv: label-based columns are empty for the OOD cells and msp/energy/masked4 for the others (r03() checks where)
           'acc', 'top5', 'ece15', 'adaece15', 'nll', 'brier', 'conf_wrong', 'conf_right', 'msp_mean', 'energy_mean',
           'acc_masked4',
+          # A03: T is empty for uncalibrated / ensemble rows; empty reliability bins have no mean confidence or interval
+          'T', 'mean_conf', 'acc_lo', 'acc_hi',
           # S05 probes: CKA is NaN where a self-HSIC is not positive (squeeze-excite gates of mnv3), HFI where nothing responds above the grey baseline
           'cka', 'hfi', 'cka_debiased', 'shape_bias', 'ci_lo', 'ci_hi',
           # transfer-dataset training: the A pre-training has no test set
@@ -646,7 +648,7 @@ def a03_nb(raw):
                 mc = mc[mc.job_id.str.contains('mcdrop')]
                 m = df[df.method == 'mcdrop'].merge(mc, on=['model_id', 'cond_id'], suffixes=('', '_bank'))
                 d = (m.ece15 - m.ece15_bank).abs().max()
-                if len(m) != 20 * 35 or not d <= 1e-6:
+                if len(m) != 20 * 35 or not d <= 1e-3:                       # the bank stores the MC-dropout probabilities as float16
                     problems.append(f'mcdrop: {len(m)} rows matched, ECE differs by up to {d:.2e}')
                 info['mcdrop_rows_checked'] = len(m)
     for f in glob.glob(os.path.join(out, '*', 'a03_gaps.csv')):

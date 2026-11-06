@@ -1,0 +1,26 @@
+[2026-11-06T19:42:55+00:00] revcore_sha=4d81f389e5ecff46eb55b1baa01039ae23c14f09f58a83292074b3d7ba9de0fe jobs=1/1 shard=None gpus=1 budget=6.0 h smoke=False
+[2026-11-06T19:42:55+00:00] START A03c__a01__mvit__calibration (a01)
+[2026-11-06T19:42:55+00:00] a03 A03c__a01__mvit__calibration: mobilevit what=calibration
+[2026-11-06T19:42:56+00:00]   ts_clean temperatures: pre mean 1.283, scr mean 0.991
+[2026-11-06T19:43:04+00:00]   loaded 84 cells x 20 models x 10000 images
+[2026-11-06T19:51:46+00:00]   ts_loco temperatures done
+[2026-11-06T19:52:15+00:00]   cells [10/84] c10c_shot_noise_s5
+[2026-11-06T19:52:40+00:00]   cells [20/84] c10c_defocus_blur_s5
+[2026-11-06T19:53:06+00:00]   cells [30/84] c10c_motion_blur_s5
+[2026-11-06T19:53:30+00:00]   cells [40/84] c10c_snow_s5
+[2026-11-06T19:53:53+00:00]   cells [50/84] c10c_fog_s5
+[2026-11-06T19:54:17+00:00]   cells [60/84] c10c_contrast_s5
+[2026-11-06T19:54:41+00:00]   cells [70/84] c10c_pixelate_s5
+[2026-11-06T19:55:02+00:00]   cells [80/84] ll_add_b0.25_n0.00
+[2026-11-06T19:55:10+00:00]   cells [84/84] clean_test
+[2026-11-06T19:55:22+00:00]   gaps uncal
+[2026-11-06T19:55:33+00:00]   gaps ts_clean
+[2026-11-06T19:55:45+00:00]   gaps ts_oracle
+[2026-11-06T19:55:56+00:00]   gaps ts_loco
+[2026-11-06T19:55:57+00:00]   gaps ens5a
+[2026-11-06T19:55:58+00:00]   gaps ens5b
+[2026-11-06T19:55:59+00:00]   gaps ens10
+[2026-11-06T19:56:00+00:00]   gaps ens5a_ts
+[2026-11-06T19:56:02+00:00]   gaps ens5b_ts
+[2026-11-06T19:56:02+00:00] DONE A03c__a01__mvit__calibration in 787.03 s: {"arch": "mobilevit", "cells": 84, "rows": 7380, "B": 2000}
+[2026-11-06T19:56:03+00:00] SUMMARY jobs=1 done=1 skipped=0 failed=0 stopped=0 not_started=0

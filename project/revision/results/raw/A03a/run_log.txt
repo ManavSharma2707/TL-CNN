@@ -1,0 +1,61 @@
+[2026-11-06T19:42:45+00:00] revcore_sha=4d81f389e5ecff46eb55b1baa01039ae23c14f09f58a83292074b3d7ba9de0fe jobs=1/1 shard=None gpus=1 budget=6.0 h smoke=False
+[2026-11-06T19:42:45+00:00] START A03a__a01__mnv3__calibration (a01)
+[2026-11-06T19:42:45+00:00] a03 A03a__a01__mnv3__calibration: mobilenetv3 what=calibration
+[2026-11-06T19:42:45+00:00]   ts_clean temperatures: pre mean 1.620, scr mean 1.061
+[2026-11-06T19:42:53+00:00]   loaded 84 cells x 20 models x 10000 images
+[2026-11-06T19:55:53+00:00]   ts_loco temperatures done
+[2026-11-06T19:56:39+00:00]   cells [10/84] c10c_shot_noise_s5
+[2026-11-06T19:57:16+00:00]   cells [20/84] c10c_defocus_blur_s5
+[2026-11-06T19:57:54+00:00]   cells [30/84] c10c_motion_blur_s5
+[2026-11-06T19:58:30+00:00]   cells [40/84] c10c_snow_s5
+[2026-11-06T19:59:05+00:00]   cells [50/84] c10c_fog_s5
+[2026-11-06T19:59:42+00:00]   cells [60/84] c10c_contrast_s5
+[2026-11-06T20:00:18+00:00]   cells [70/84] c10c_pixelate_s5
+[2026-11-06T20:00:51+00:00]   cells [80/84] ll_add_b0.25_n0.00
+[2026-11-06T20:01:05+00:00]   cells [84/84] clean_test
+[2026-11-06T20:01:05+00:00]   mcdrop clean_test
+[2026-11-06T20:01:05+00:00]   mcdrop clean_val
+[2026-11-06T20:01:06+00:00]   mcdrop c10c_gaussian_noise_s2
+[2026-11-06T20:01:06+00:00]   mcdrop c10c_shot_noise_s2
+[2026-11-06T20:01:06+00:00]   mcdrop c10c_impulse_noise_s2
+[2026-11-06T20:01:07+00:00]   mcdrop c10c_defocus_blur_s2
+[2026-11-06T20:01:07+00:00]   mcdrop c10c_glass_blur_s2
+[2026-11-06T20:01:08+00:00]   mcdrop c10c_motion_blur_s2
+[2026-11-06T20:01:08+00:00]   mcdrop c10c_zoom_blur_s2
+[2026-11-06T20:01:08+00:00]   mcdrop c10c_snow_s2
+[2026-11-06T20:01:09+00:00]   mcdrop c10c_frost_s2
+[2026-11-06T20:01:09+00:00]   mcdrop c10c_fog_s2
+[2026-11-06T20:01:09+00:00]   mcdrop c10c_brightness_s2
+[2026-11-06T20:01:10+00:00]   mcdrop c10c_contrast_s2
+[2026-11-06T20:01:10+00:00]   mcdrop c10c_elastic_transform_s2
+[2026-11-06T20:01:11+00:00]   mcdrop c10c_pixelate_s2
+[2026-11-06T20:01:11+00:00]   mcdrop c10c_jpeg_compression_s2
+[2026-11-06T20:01:11+00:00]   mcdrop c10c_gaussian_noise_s4
+[2026-11-06T20:01:12+00:00]   mcdrop c10c_shot_noise_s4
+[2026-11-06T20:01:12+00:00]   mcdrop c10c_impulse_noise_s4
+[2026-11-06T20:01:13+00:00]   mcdrop c10c_defocus_blur_s4
+[2026-11-06T20:01:13+00:00]   mcdrop c10c_glass_blur_s4
+[2026-11-06T20:01:13+00:00]   mcdrop c10c_motion_blur_s4
+[2026-11-06T20:01:14+00:00]   mcdrop c10c_zoom_blur_s4
+[2026-11-06T20:01:14+00:00]   mcdrop c10c_snow_s4
+[2026-11-06T20:01:15+00:00]   mcdrop c10c_frost_s4
+[2026-11-06T20:01:15+00:00]   mcdrop c10c_fog_s4
+[2026-11-06T20:01:15+00:00]   mcdrop c10c_brightness_s4
+[2026-11-06T20:01:16+00:00]   mcdrop c10c_contrast_s4
+[2026-11-06T20:01:16+00:00]   mcdrop c10c_elastic_transform_s4
+[2026-11-06T20:01:17+00:00]   mcdrop c10c_pixelate_s4
+[2026-11-06T20:01:17+00:00]   mcdrop c10c_jpeg_compression_s4
+[2026-11-06T20:01:17+00:00]   mcdrop jpeg128_pil420_q005
+[2026-11-06T20:01:18+00:00]   mcdrop ll_add_b0.25_n0.06
+[2026-11-06T20:01:18+00:00]   mcdrop ll_add_b0.08_n0.00
+[2026-11-06T20:01:34+00:00]   gaps uncal
+[2026-11-06T20:01:49+00:00]   gaps ts_clean
+[2026-11-06T20:02:04+00:00]   gaps ts_oracle
+[2026-11-06T20:02:18+00:00]   gaps ts_loco
+[2026-11-06T20:02:20+00:00]   gaps ens5a
+[2026-11-06T20:02:22+00:00]   gaps ens5b
+[2026-11-06T20:02:23+00:00]   gaps ens10
+[2026-11-06T20:02:24+00:00]   gaps ens5a_ts
+[2026-11-06T20:02:26+00:00]   gaps ens5b_ts
+[2026-11-06T20:02:27+00:00] DONE A03a__a01__mnv3__calibration in 1182.42 s: {"arch": "mobilenetv3", "cells": 84, "rows": 8080, "B": 2000}
+[2026-11-06T20:02:27+00:00] SUMMARY jobs=1 done=1 skipped=0 failed=0 stopped=0 not_started=0

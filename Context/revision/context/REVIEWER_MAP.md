@@ -20,7 +20,7 @@ S15 fills the "Evidence file" column; analysis sessions update status.
 |---|---|---|---|---|---|---|
 | R2.0a | Summary: statistical power | X1, X2 | A01 | `evidence/R2.0.md` | as R2.1 | ⬜ |
 | R2.0b | Summary: q* uncertainty & derivation | X4 | A02 | `evidence/R2.0.md` | as R2.3 | ⬜ |
-| R2.0c | Summary: learned vs architectural not established | X7, X8c, X8d, X6b, X14 | A03, A05, A04 | `evidence/R2.0.md` | effective-robustness at matched accuracy; transplant results; raw-ImageNet front/probe results | ⬜ |
+| R2.0c | Summary: learned vs architectural not established | X7, X8c, X8d, X6b, X14 | A03, A05, A04 | `evidence/R2.0.md` | effective-robustness at matched accuracy; transplant results; raw-ImageNet front/probe results | 🟦 |
 | R2.0d | Summary: frequency sensitivity vs texture | X9 | A05 | `evidence/R2.0.md` | as R2.5 | ⬜ |
 | R2.0e | Summary: reproducibility | X15 | S15 | `evidence/R2.0.md` | as R2.8/2.9 | ⬜ |
 | R2.1 | ≥5 (5–10) seeds; per-seed + CIs; same protocol all archs | X1, X2 (+ seed counts in every block) | A01 | `evidence/R2.1.md` | seed-count table for EVERY block; per-seed CSVs; CIs everywhere | 🟦 |
@@ -42,7 +42,7 @@ S15 fills the "Evidence file" column; analysis sessions update status.
 | B1 | X13a | A04 | ⬜ |
 | B2 | X8f | A05 | ⬜ |
 | B3 | X9a | A05 | ⬜ |
-| B4 | X11 | A03 | ⬜ |
+| B4 | X11 | A03 | ✅ |
 | B5 | X14 | A04 | ⬜ |
 | B6 | X10a | A04 | ⬜ |
 | B7 | X5 | A02 | ✅ |

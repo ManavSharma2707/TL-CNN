@@ -1,0 +1,29 @@
+{
+  "job_id": "A03c__a01__mvit__calibration",
+  "type": "a01",
+  "spec": {
+    "arch": "mobilevit",
+    "job_id": "A03c__a01__mvit__calibration",
+    "type": "a01",
+    "what": "calibration"
+  },
+  "revcore_sha": "4d81f389e5ecff46eb55b1baa01039ae23c14f09f58a83292074b3d7ba9de0fe",
+  "started": "2026-11-06T19:42:55+00:00",
+  "finished": "2026-11-06T19:56:02+00:00",
+  "wall_s": 787.03,
+  "gpu": "cpu",
+  "outputs": [
+    "a03_cells.csv",
+    "a03_gaps.csv",
+    "a03_reliability.csv"
+  ],
+  "summary": {
+    "arch": "mobilevit",
+    "cells": 84,
+    "rows": 7380,
+    "B": 2000
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "19fd9d87a7bd"
+}
