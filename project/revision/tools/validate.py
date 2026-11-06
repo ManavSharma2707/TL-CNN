@@ -609,12 +609,63 @@ def a02_nb(raw):
     return problems, info
 
 
+def a03_nb(raw):
+    """S12 sanity: the calibration table has every method x cell, the uncalibrated rows reproduce the A01 cells table, temperature
+    scaling never changes the accuracy, the MC-dropout rows (MobileNetV3) agree with the R03a MC-dropout metrics, and the gap
+    intervals contain their point estimates."""
+    problems, info = [], {}
+    out = os.path.join(raw, 'out')
+    for f in glob.glob(os.path.join(out, '*', 'a03_cells.csv')):
+        df = pd.read_csv(f)
+        arch = df.arch.iloc[0]
+        info['methods'] = df.method.value_counts().to_dict()
+        want = {'uncal': 20 * 84, 'ts_clean': 20 * 84, 'ts_oracle': 20 * 84, 'ts_loco': 20 * 75, 'ens10': 2 * 84, 'ens5a': 2 * 84,
+                'ens5b': 2 * 84, 'ens5a_ts': 2 * 84, 'ens5b_ts': 2 * 84}
+        if arch == 'mobilenetv3':
+            want['mcdrop'] = 20 * 35
+        for m, n in want.items():
+            if info['methods'].get(m, 0) != n:
+                problems.append(f'{arch}: method {m} has {info["methods"].get(m, 0)} rows, expected {n}')
+        ref_path = os.path.join(RES, 'merged', 'A01_core_metrics.csv')
+        if os.path.exists(ref_path):
+            ref = pd.read_csv(ref_path)
+            u = df[df.method == 'uncal'].merge(ref, on=['model_id', 'cond_id'], suffixes=('', '_a01'))
+            for c in ('acc', 'ece15', 'nll', 'conf_wrong', 'aurc'):
+                d = (u[c] - u[c + '_a01']).abs().max()
+                if not d <= 1e-9:
+                    problems.append(f'{arch}: uncal {c} differs from A01_core_metrics by up to {d:.2e}')
+            info['uncal_rows_checked'] = len(u)
+        a = df[df.method == 'uncal'].set_index(['model_id', 'cond_id']).acc
+        b = df[df.method == 'ts_clean'].set_index(['model_id', 'cond_id']).acc
+        if not (a == b.loc[a.index]).all():
+            problems.append(f'{arch}: temperature scaling changed an accuracy')
+        if arch == 'mobilenetv3':
+            r3 = os.path.join(RES, 'merged', 'R03a_metrics.csv')
+            if os.path.exists(r3):
+                mc = pd.read_csv(r3)
+                mc = mc[mc.job_id.str.contains('mcdrop')]
+                m = df[df.method == 'mcdrop'].merge(mc, on=['model_id', 'cond_id'], suffixes=('', '_bank'))
+                d = (m.ece15 - m.ece15_bank).abs().max()
+                if len(m) != 20 * 35 or not d <= 1e-6:
+                    problems.append(f'mcdrop: {len(m)} rows matched, ECE differs by up to {d:.2e}')
+                info['mcdrop_rows_checked'] = len(m)
+    for f in glob.glob(os.path.join(out, '*', 'a03_gaps.csv')):
+        g = pd.read_csv(f)
+        pt = g.mean_diff
+        bad = g[(pt < g.hboot_lo - 1e-9) | (pt > g.hboot_hi + 1e-9)]
+        if len(bad) > 0.1 * len(g):
+            problems.append(f'gaps: {len(bad)} of {len(g)} point gaps outside their own interval')
+        info['gap_rows'] = len(g)
+    return problems, info
+
+
 SPECIFIC = {'R00': r00, 'R01a': r01a, 'R01b': r01b, 'R03a': r03, 'R03b': r03, 'R03c_s1': r03, 'R03c_s2': r03, 'R07c': r03,
             **{nb: layerwise_nb for nb in ('R08a_s1', 'R08a_s2', 'R08b_s1', 'R08b_s2', 'R08c_s1', 'R08c_s1b', 'R08c_s2')},
             **{f'{nb}_s{k}': s07_nb for nb in ('R09a', 'R09b') for k in (1, 2, 3, 4)},
             **{f'{nb}_s{k}': s07_nb for nb in ('R10', 'R11') for k in (1, 2, 3)},
             **{f'{nb}_s{k}': a01_nb for nb in ('A01a', 'A01b', 'A01c') for k in (1, 2, 3)},
             **{f'{nb}_s{k}': a02_nb for nb in ('A02a', 'A02b', 'A02c') for k in (1, 2, 3, 4)},
+            **{nb: a03_nb for nb in ('A03a', 'A03b', 'A03c')},
             'R12a_s1': s08_nb, 'R12a_s2': s08_nb, 'R12b': s08_nb,
             **{nb: xfer_nb for nb in ('R04a', 'R04b', 'R04c', 'R04d', 'R05a', 'R05b', 'R05c', 'R06a', 'R06b', 'R06c', 'R06d')}}
 

@@ -286,10 +286,15 @@ def _a01_bank(arch, conds, ext_conds=()):
 
 
 def _a01_requirements(jobs):
-    from . import a01jobs, a02jobs
+    from . import a01jobs, a02jobs, a03jobs
     need, need_ext, exdark = {}, {}, False
     for j in jobs:
         if j['type'] != 'a01':
+            continue
+        if j['what'] in a03jobs.WHATS:
+            need.setdefault(j['arch'], set()).update(a03jobs.conditions() + ['clean_val'])
+            if j['arch'] == 'mobilenetv3':
+                need[j['arch']].update(a01jobs.evalbank.MCDROP_PREFIX + c for c in a03jobs.mcdrop_conditions())
             continue
         if j['what'] in a02jobs.WHATS:
             if j['what'] == 'lowlight':

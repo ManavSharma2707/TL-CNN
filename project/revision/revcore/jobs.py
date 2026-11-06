@@ -46,7 +46,7 @@ SCHEMA = {
     'a01': ({'arch', 'what'}, {'B'}),
 }
 
-A01_KINDS = ('cells', 'ood', 'hboot', 'curves_core', 'curves_ext', 'curves_codec', 'lowlight')   # the last four: S11 (A02)
+A01_KINDS = ('cells', 'ood', 'hboot', 'curves_core', 'curves_ext', 'curves_codec', 'lowlight', 'calibration')   # curves_* / lowlight: S11 (A02); calibration: S12 (A03)
 
 HEATMAP_GRIDS = {'full': {'eps': [4, 8], 'n_images': 1000}, 'pilot': {'eps': [1, 2, 4, 8, 16], 'n_images': 200}}
 REPR_KINDS = ('cka_pair', 'db')
