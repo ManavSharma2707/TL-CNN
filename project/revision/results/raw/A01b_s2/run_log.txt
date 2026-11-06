@@ -1,0 +1,8 @@
+[2026-11-03T14:55:36+00:00] revcore_sha=749d290cb5016755fd41ed5696577b648df814de8e4d469f72b5ac35ddcf1c35 jobs=1/1 shard=None gpus=1 budget=6.0 h smoke=False
+[2026-11-03T14:55:36+00:00] START A01b__a01__shuf__ood (a01)
+[2026-11-03T14:55:36+00:00] a01 A01b__a01__shuf__ood: shufflenetv2 what=ood models=20 seeds=[0, 1, 2, 3, 4, 5, 6, 42, 123, 2026]
+[2026-11-03T14:58:01+00:00]   ood ood_c100: 20 models x 3 scores, bootstrap B=10000
+[2026-11-03T15:02:27+00:00]   ood ood_svhn: 20 models x 3 scores, bootstrap B=10000
+[2026-11-03T15:04:21+00:00]   ood ood_dtd: 20 models x 3 scores, bootstrap B=10000
+[2026-11-03T15:04:21+00:00] DONE A01b__a01__shuf__ood in 525.1 s: {"arch": "shufflenetv2", "models": 20, "rows": 180, "B": 10000}
+[2026-11-03T15:04:21+00:00] SUMMARY jobs=1 done=1 skipped=0 failed=0 stopped=0 not_started=0

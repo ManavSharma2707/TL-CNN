@@ -1,0 +1,17 @@
+{
+  "notebook": "A01a_s3",
+  "source": "A01A_s3",
+  "files_copied": 8,
+  "files_left_out": 1,
+  "jobs": {
+    "A01a__a01__mnv3__hboot": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "749d290cb5016755fd41ed5696577b648df814de8e4d469f72b5ac35ddcf1c35"
+  ],
+  "merged": [
+    "merged/A01a_s3_a01_hboot.csv",
+    "merged/A01a_s3_a01_mcnemar.csv"
+  ]
+}

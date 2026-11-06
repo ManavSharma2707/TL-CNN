@@ -530,7 +530,9 @@ def a01_nb(raw):
         nb = {'mobilenetv3': 'R03a', 'shufflenetv2': 'R03b', 'mobilevit': 'R03c_s1'}[arch]
         ref = os.path.join(RES, 'merged', f'{nb}_metrics.csv')
         if os.path.exists(ref):
-            m = pd.read_csv(ref).merge(df, on=['model_id', 'cond_id'], suffixes=('_bank', '_a01'))
+            bank = pd.read_csv(ref)
+            bank = bank[~bank.job_id.str.contains('mcdrop')]   # the MC-dropout job repeats model x condition keys with stochastic passes
+            m = bank.merge(df, on=['model_id', 'cond_id'], suffixes=('_bank', '_a01'))
             for c in ('acc', 'ece15', 'nll', 'top5'):
                 d = (m[f'{c}_bank'] - m[f'{c}_a01']).abs().max()
                 tol = 1e-6 if c != 'acc' else 1e-6

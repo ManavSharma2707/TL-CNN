@@ -1,0 +1,29 @@
+{
+  "job_id": "A01b__a01__shuf__hboot",
+  "type": "a01",
+  "spec": {
+    "arch": "shufflenetv2",
+    "job_id": "A01b__a01__shuf__hboot",
+    "type": "a01",
+    "what": "hboot"
+  },
+  "revcore_sha": "749d290cb5016755fd41ed5696577b648df814de8e4d469f72b5ac35ddcf1c35",
+  "started": "2026-11-03T14:55:58+00:00",
+  "finished": "2026-11-03T14:59:29+00:00",
+  "wall_s": 210.1,
+  "gpu": "cpu",
+  "outputs": [
+    "a01_hboot.csv",
+    "a01_mcnemar.csv"
+  ],
+  "summary": {
+    "arch": "shufflenetv2",
+    "models": 20,
+    "units": 77,
+    "B": 10000,
+    "rows": 98
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "19fd9d87a7bd"
+}

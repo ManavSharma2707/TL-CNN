@@ -1,0 +1,27 @@
+{
+  "job_id": "A01c__a01__mvit__cells",
+  "type": "a01",
+  "spec": {
+    "arch": "mobilevit",
+    "job_id": "A01c__a01__mvit__cells",
+    "type": "a01",
+    "what": "cells"
+  },
+  "revcore_sha": "749d290cb5016755fd41ed5696577b648df814de8e4d469f72b5ac35ddcf1c35",
+  "started": "2026-11-03T14:56:10+00:00",
+  "finished": "2026-11-03T15:01:22+00:00",
+  "wall_s": 311.75,
+  "gpu": "cpu",
+  "outputs": [
+    "a01_cells.csv"
+  ],
+  "summary": {
+    "arch": "mobilevit",
+    "conditions": 182,
+    "models": 20,
+    "rows": 3640
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "19fd9d87a7bd"
+}
