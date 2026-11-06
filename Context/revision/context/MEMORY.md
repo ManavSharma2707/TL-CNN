@@ -93,7 +93,7 @@ Sessions APPEND to E, add to D/F, update C. Never rewrite history in E.
 | Calibration gap survives TS 12/27 | E7 | A03 | pending | |
 | Only ensembles close the gap | E7 (invalid, B4) | A03 | pending | |
 | Deficit localised to early layers | E6a/b/c | A05 | pending | |
-| Failure is learned, not architectural | E6 | A05 + A03(X7) | pending | |
+| Failure is learned, not architectural | E6 | A05 + A03(X7) | **X7 part: supported (not explained by accuracy level); A05 part pending** | Effective robustness (JPEG q5 on probit axes, scratch trend fitted on all scratch checkpoints incl. 60-epoch runs, R² 0.94 / 0.99 / 0.86): at MATCHED clean accuracy (pretrained checkpoints inside the scratch clean range) ER = −11.6 / −47.7 / −36.9 accuracy points (mnv3 / shuf / mvit), seed-cluster CIs exclude 0 (e.g. −16.3 … −9.2 mnv3); final pretrained checkpoints extrapolate beyond the scratch range (ER −31.7 / −64.4 / −46.1, flagged). On mCE the accuracy-matched ER is small: −1.3 / −6.5 / −5.5 points of (1−mCE), no CI yet. |
 | Photometric pretraining prevents it (−8.92 clean, −22.63 data-eff) | E8 (B5) | A04 | pending | |
 | AugMix/PixMix don't fix; photometric does | E4 (B6) | A04 | pending | |
 | Pretrained relies more on high frequencies | E2 (B12, B3) | A05 | pending | |
