@@ -1,0 +1,30 @@
+{
+  "job_id": "A02c__a01__mvit__lowlight",
+  "type": "a01",
+  "spec": {
+    "arch": "mobilevit",
+    "job_id": "A02c__a01__mvit__lowlight",
+    "type": "a01",
+    "what": "lowlight"
+  },
+  "revcore_sha": "0b408efb56030d07820efc23f38d8d1fa048a183e794f565f6259beb7cec2257",
+  "started": "2026-11-06T19:22:07+00:00",
+  "finished": "2026-11-06T19:22:28+00:00",
+  "wall_s": 21.3,
+  "gpu": "cpu",
+  "outputs": [
+    "a02_lowlight.csv",
+    "a02_lowlight_mcnemar.csv",
+    "a02_exdark.csv",
+    "a02_exdark_models.csv"
+  ],
+  "summary": {
+    "arch": "mobilevit",
+    "cells": 54,
+    "exdark_strata": 15,
+    "B": 2000
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "19fd9d87a7bd"
+}

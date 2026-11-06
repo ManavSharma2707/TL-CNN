@@ -280,3 +280,26 @@ def crossover(x, d, require='neg_to_pos'):
     i = crossings[0]
     t = (0 - d[i]) / (d[i + 1] - d[i])
     return float(x[i] + t * (x[i + 1] - x[i])), len(flips) > 1, ''
+
+
+def crossover_many(x, D):
+    """`crossover` for many curves at once: `x` [U] ascending, `D` [U, R] (one difference curve per column) -> arrays
+    (x_star [R] with NaN where there is none, multi_cross [R] bool, censored [R] in {0: crossing, 1: '<min', 2: '>max'}).
+    Row-for-row identical to `crossover(x, D[:, r])`."""
+    x, D = np.asarray(x, dtype=np.float64), np.asarray(D, dtype=np.float64)
+    u, r = D.shape
+    neg = D < 0
+    cross = neg[:-1] & ~neg[1:]                                          # d[i] < 0 <= d[i+1]
+    has = cross.any(0)
+    first = cross.argmax(0)
+    cols = np.arange(r)
+    d0, d1 = D[first, cols], D[first + 1, cols]
+    with np.errstate(divide='ignore', invalid='ignore'):
+        t = (0 - d0) / (d1 - d0)
+    star = x[first] + t * (x[first + 1] - x[first])
+    sign = np.sign(D)
+    flips = ((sign[:-1] != sign[1:]) & (sign[:-1] != 0) & (sign[1:] != 0)).sum(0)
+    below_at_start = D[0] < 0
+    censored = np.where(~below_at_start, 1, np.where(has, 0, 2))
+    star = np.where(censored == 0, star, np.nan)
+    return star, (flips > 1) & (censored == 0), censored

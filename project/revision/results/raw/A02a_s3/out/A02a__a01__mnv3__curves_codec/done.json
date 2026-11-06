@@ -1,0 +1,45 @@
+{
+  "job_id": "A02a__a01__mnv3__curves_codec",
+  "type": "a01",
+  "spec": {
+    "arch": "mobilenetv3",
+    "job_id": "A02a__a01__mnv3__curves_codec",
+    "type": "a01",
+    "what": "curves_codec"
+  },
+  "revcore_sha": "0b408efb56030d07820efc23f38d8d1fa048a183e794f565f6259beb7cec2257",
+  "started": "2026-11-06T19:21:48+00:00",
+  "finished": "2026-11-06T19:22:08+00:00",
+  "wall_s": 20.6,
+  "gpu": "cpu",
+  "outputs": [
+    "a02_dreps_mjpeg128.npz",
+    "a02_dreps_mjpeg32.npz",
+    "a02_dreps_webp128.npz",
+    "a02_dreps_webp32.npz",
+    "a02_dreps_x264128.npz",
+    "a02_dreps_x26432.npz",
+    "a02_dreps_x265128.npz",
+    "a02_dreps_x26532.npz",
+    "a02_curves.csv"
+  ],
+  "summary": {
+    "arch": "mobilenetv3",
+    "what": "curves_codec",
+    "variants": [
+      "mjpeg128",
+      "mjpeg32",
+      "webp128",
+      "webp32",
+      "x264128",
+      "x26432",
+      "x265128",
+      "x26532"
+    ],
+    "rows": 60,
+    "B": 10000
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "19fd9d87a7bd"
+}

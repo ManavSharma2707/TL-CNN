@@ -20,7 +20,7 @@ Always update the "Updated" column with the date and session ID.
 | S07 | Data-eff/probe/prevention R10, R11 | S02–S04 | done | 2026-11-03 S07 | step-matched subset training (`train_model val_every`), `linprobe` job, Tiny-ImageNet-200 pre-training with policies, CIFAR-10 transfer from it, 6 manifests / notebooks (R10 and R11 in three shards each, D-062), Kaggle check notebook; all six pushed and ingested+validated |
 | S08 | Frequency/shape/repr R12a/b | S03, R01b ingested | done | 2026-11-03 S08 | `fourier.py`, `shapebias.py`, `probes.cka_matrix`, `reprjobs.py`, jobs `heatmap` / `cue_conflict` / `repr`, 3 manifests / notebooks (R12a in two shards, R12b), Kaggle check passed; pushed 2026-11-01 on the user's go, all three ingested+validated (D-063) |
 | S10 | A01 core stats + OOD | R03a/b/c ingested | done | 2026-11-07 S10 | `analysis/A01_core.py`; 9 CPU notebooks ingested+validated; `stats_A01.csv`, `A01_core_metrics.csv`, `A01_mce.csv`, claim coverage, 5 figures; REVIEWER_MAP R1.1 / R2.2 / R2.6 ✅, R2.1 🟦 (seed-count table of every block pending) |
-| S11 | A02 crossover, codecs, low-light | R03 ext ingested | todo | | |
+| S11 | A02 crossover, codecs, low-light | R03 ext ingested | done | 2026-11-07 S11 | `a02jobs.py`, 12 CPU notebooks ingested+validated, `analysis/A02_photometric.py`, crossover / codec / matched-bpp / low-light / ExDark tables + 4 figures; REVIEWER_MAP R1.3, R2.3, B7, B9, B13, B18 ✅ |
 | S12 | A03 calibration + effective robustness | R03, R07 ingested | todo | | |
 | S13 | A04 generalisation, aug, prevention, data-eff | R04–R06, R09–R11 ingested | todo | | |
 | S14 | A05 layer-wise, frequency, shape, repr | R08, R12, R09b ingested | todo | | |

@@ -1,0 +1,16 @@
+{
+  "notebook": "A02c_s2",
+  "source": "A02c_s2",
+  "files_copied": 9,
+  "files_left_out": 1,
+  "jobs": {
+    "A02c__a01__mvit__curves_ext": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "0b408efb56030d07820efc23f38d8d1fa048a183e794f565f6259beb7cec2257"
+  ],
+  "merged": [
+    "merged/A02c_s2_a02_curves.csv"
+  ]
+}

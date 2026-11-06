@@ -1,0 +1,19 @@
+{
+  "notebook": "A02a_s4",
+  "source": "A02a_s4",
+  "files_copied": 12,
+  "files_left_out": 1,
+  "jobs": {
+    "A02a__a01__mnv3__lowlight": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "0b408efb56030d07820efc23f38d8d1fa048a183e794f565f6259beb7cec2257"
+  ],
+  "merged": [
+    "merged/A02a_s4_a02_exdark.csv",
+    "merged/A02a_s4_a02_exdark_models.csv",
+    "merged/A02a_s4_a02_lowlight.csv",
+    "merged/A02a_s4_a02_lowlight_mcnemar.csv"
+  ]
+}

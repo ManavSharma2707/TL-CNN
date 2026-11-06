@@ -1,0 +1,31 @@
+{
+  "job_id": "A02b__a01__shuf__curves_core",
+  "type": "a01",
+  "spec": {
+    "arch": "shufflenetv2",
+    "job_id": "A02b__a01__shuf__curves_core",
+    "type": "a01",
+    "what": "curves_core"
+  },
+  "revcore_sha": "0b408efb56030d07820efc23f38d8d1fa048a183e794f565f6259beb7cec2257",
+  "started": "2026-11-06T19:21:16+00:00",
+  "finished": "2026-11-06T19:21:26+00:00",
+  "wall_s": 10.12,
+  "gpu": "cpu",
+  "outputs": [
+    "a02_dreps_jpeg128_pil420.npz",
+    "a02_curves.csv"
+  ],
+  "summary": {
+    "arch": "shufflenetv2",
+    "what": "curves_core",
+    "variants": [
+      "jpeg128_pil420"
+    ],
+    "rows": 44,
+    "B": 10000
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "19fd9d87a7bd"
+}

@@ -236,3 +236,18 @@ def test_crossover_recovers_a_known_crossing_from_noisy_seeds():
         d = 0.8 * np.log(grid / q_true) * 10 + rng.normal(0, 1.0, len(grid))
         est.append(stats.crossover(grid, d)[0])
     assert np.nanmedian(est) == pytest.approx(q_true, abs=1.5)
+
+
+def test_crossover_many_equals_the_loop_version():
+    rng = np.random.default_rng(3)
+    x = np.sort(rng.uniform(0, 10, 12))
+    D = np.cumsum(rng.normal(0, 1, (12, 400)), axis=0) - 1.0
+    D[3, :20] = 0.0                                       # exact zeros: sign 0 is not a flip
+    D[0, 20:40] = np.abs(D[0, 20:40])                     # starts non-negative -> censored '<min'
+    D[:, 40:60] = -np.abs(D[:, 40:60]) - 0.1              # never crosses -> censored '>max'
+    star, multi, cens = stats.crossover_many(x, D)
+    for r in range(D.shape[1]):
+        s, m, c = stats.crossover(x, D[:, r])
+        code = {'': 0, '<min': 1, '>max': 2}[c]
+        assert cens[r] == code and bool(multi[r]) == m
+        assert (np.isnan(star[r]) and np.isnan(s)) or star[r] == pytest.approx(s)

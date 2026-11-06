@@ -1,0 +1,11 @@
+[2026-11-06T19:22:08+00:00] revcore_sha=0b408efb56030d07820efc23f38d8d1fa048a183e794f565f6259beb7cec2257 jobs=1/1 shard=None gpus=1 budget=6.0 h smoke=False
+[2026-11-06T19:22:08+00:00] START A02b__a01__shuf__lowlight (a01)
+[2026-11-06T19:22:08+00:00] a02 A02b__a01__shuf__lowlight: shufflenetv2 what=lowlight
+[2026-11-06T19:22:13+00:00]   loaded 20 models x 30 conditions x 10000 images
+[2026-11-06T19:22:14+00:00]   lowlight core: 30 cells
+[2026-11-06T19:22:16+00:00]   loaded 10 models x 24 conditions x 10000 images
+[2026-11-06T19:22:17+00:00]   lowlight ext: 24 cells
+[2026-11-06T19:22:17+00:00]   loaded 20 models x 1 conditions x 2853 images
+[2026-11-06T19:22:18+00:00]   exdark: 15 strata
+[2026-11-06T19:22:18+00:00] DONE A02b__a01__shuf__lowlight in 9.72 s: {"arch": "shufflenetv2", "cells": 54, "exdark_strata": 15, "B": 2000}
+[2026-11-06T19:22:18+00:00] SUMMARY jobs=1 done=1 skipped=0 failed=0 stopped=0 not_started=0

@@ -1,0 +1,21 @@
+[2026-11-06T19:21:57+00:00] revcore_sha=0b408efb56030d07820efc23f38d8d1fa048a183e794f565f6259beb7cec2257 jobs=1/1 shard=None gpus=1 budget=6.0 h smoke=False
+[2026-11-06T19:21:57+00:00] START A02b__a01__shuf__curves_codec (a01)
+[2026-11-06T19:21:57+00:00] a02 A02b__a01__shuf__curves_codec: shufflenetv2 what=curves_codec
+[2026-11-06T19:21:58+00:00]   loaded 10 models x 8 conditions x 10000 images
+[2026-11-06T19:22:00+00:00]   curves mjpeg128: 8 levels, 10 models, B=10000
+[2026-11-06T19:22:00+00:00]   loaded 10 models x 8 conditions x 10000 images
+[2026-11-06T19:22:02+00:00]   curves mjpeg32: 8 levels, 10 models, B=10000
+[2026-11-06T19:22:02+00:00]   loaded 10 models x 8 conditions x 10000 images
+[2026-11-06T19:22:04+00:00]   curves webp128: 8 levels, 10 models, B=10000
+[2026-11-06T19:22:05+00:00]   loaded 10 models x 8 conditions x 10000 images
+[2026-11-06T19:22:06+00:00]   curves webp32: 8 levels, 10 models, B=10000
+[2026-11-06T19:22:07+00:00]   loaded 10 models x 7 conditions x 10000 images
+[2026-11-06T19:22:08+00:00]   curves x264128: 7 levels, 10 models, B=10000
+[2026-11-06T19:22:09+00:00]   loaded 10 models x 7 conditions x 10000 images
+[2026-11-06T19:22:10+00:00]   curves x26432: 7 levels, 10 models, B=10000
+[2026-11-06T19:22:11+00:00]   loaded 10 models x 7 conditions x 10000 images
+[2026-11-06T19:22:12+00:00]   curves x265128: 7 levels, 10 models, B=10000
+[2026-11-06T19:22:13+00:00]   loaded 10 models x 7 conditions x 10000 images
+[2026-11-06T19:22:14+00:00]   curves x26532: 7 levels, 10 models, B=10000
+[2026-11-06T19:22:14+00:00] DONE A02b__a01__shuf__curves_codec in 16.75 s: {"arch": "shufflenetv2", "what": "curves_codec", "variants": ["mjpeg128", "mjpeg32", "webp128", "webp32", "x264128", "x26432", "x265128", "x26532"], "rows": 60, "B": 10000}
+[2026-11-06T19:22:14+00:00] SUMMARY jobs=1 done=1 skipped=0 failed=0 stopped=0 not_started=0

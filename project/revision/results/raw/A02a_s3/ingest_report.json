@@ -1,0 +1,16 @@
+{
+  "notebook": "A02a_s3",
+  "source": "A02a_s3",
+  "files_copied": 14,
+  "files_left_out": 1,
+  "jobs": {
+    "A02a__a01__mnv3__curves_codec": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "0b408efb56030d07820efc23f38d8d1fa048a183e794f565f6259beb7cec2257"
+  ],
+  "merged": [
+    "merged/A02a_s3_a02_curves.csv"
+  ]
+}

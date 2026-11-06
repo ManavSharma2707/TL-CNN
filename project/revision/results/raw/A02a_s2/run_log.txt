@@ -1,0 +1,11 @@
+[2026-11-06T19:21:26+00:00] revcore_sha=0b408efb56030d07820efc23f38d8d1fa048a183e794f565f6259beb7cec2257 jobs=1/1 shard=None gpus=1 budget=6.0 h smoke=False
+[2026-11-06T19:21:26+00:00] START A02a__a01__mnv3__curves_ext (a01)
+[2026-11-06T19:21:26+00:00] a02 A02a__a01__mnv3__curves_ext: mobilenetv3 what=curves_ext
+[2026-11-06T19:21:29+00:00]   loaded 10 models x 44 conditions x 10000 images
+[2026-11-06T19:21:32+00:00]   curves jpeg32_pil420: 44 levels, 10 models, B=10000
+[2026-11-06T19:21:33+00:00]   loaded 10 models x 11 conditions x 10000 images
+[2026-11-06T19:21:35+00:00]   curves jpeg128_pil444: 11 levels, 10 models, B=10000
+[2026-11-06T19:21:36+00:00]   loaded 10 models x 11 conditions x 10000 images
+[2026-11-06T19:21:37+00:00]   curves jpeg128_cv2: 11 levels, 10 models, B=10000
+[2026-11-06T19:21:37+00:00] DONE A02a__a01__mnv3__curves_ext in 11.49 s: {"arch": "mobilenetv3", "what": "curves_ext", "variants": ["jpeg32_pil420", "jpeg128_pil444", "jpeg128_cv2"], "rows": 66, "B": 10000}
+[2026-11-06T19:21:37+00:00] SUMMARY jobs=1 done=1 skipped=0 failed=0 stopped=0 not_started=0

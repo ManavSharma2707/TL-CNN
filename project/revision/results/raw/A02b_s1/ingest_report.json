@@ -1,0 +1,16 @@
+{
+  "notebook": "A02b_s1",
+  "source": "A02b_s1",
+  "files_copied": 7,
+  "files_left_out": 1,
+  "jobs": {
+    "A02b__a01__shuf__curves_core": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "0b408efb56030d07820efc23f38d8d1fa048a183e794f565f6259beb7cec2257"
+  ],
+  "merged": [
+    "merged/A02b_s1_a02_curves.csv"
+  ]
+}
