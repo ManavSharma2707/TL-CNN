@@ -1,0 +1,4 @@
+{"arch": "mobilenetv3", "job_id": "A02a__a01__mnv3__curves_core", "type": "a01", "what": "curves_core"}
+{"arch": "mobilenetv3", "job_id": "A02a__a01__mnv3__curves_ext", "type": "a01", "what": "curves_ext"}
+{"arch": "mobilenetv3", "job_id": "A02a__a01__mnv3__curves_codec", "type": "a01", "what": "curves_codec"}
+{"arch": "mobilenetv3", "job_id": "A02a__a01__mnv3__lowlight", "type": "a01", "what": "lowlight"}

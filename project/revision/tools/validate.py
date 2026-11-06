@@ -37,7 +37,7 @@ NAN_OK = {'best_val_acc', 'max_abs_weight_diff_vs_repeat0', 'seed', 'best_epoch'
           'val_acc', 'val_loss'}   # models.csv: empty for from-scratch starts / imports / snapshots   # cache_meta rows of non-codec caches
 
 
-SHARDS = {'R03c': 2, 'A01a': 3, 'A01b': 3, 'A01c': 3}        # notebooks whose shards share one manifest (jobs are dealt round-robin, as build_notebook --shard)
+SHARDS = {'R03c': 2, 'A01a': 3, 'A01b': 3, 'A01c': 3, 'A02a': 4, 'A02b': 4, 'A02c': 4}        # notebooks whose shards share one manifest (jobs are dealt round-robin, as build_notebook --shard)
 
 
 def manifests_for(nb_id, explicit):
@@ -559,11 +559,62 @@ def a01_nb(raw):
     return problems, info
 
 
+def a02_nb(raw):
+    """S11 sanity: every curve has its replicate matrix, the arm intervals contain the arm means, the point accuracies equal the
+    R03 metrics.csv of the bank notebook (core job / extended job), the low-light tables cover 30 + 24 cells and the ExDark set
+    has 2,853 images."""
+    problems, info = [], {}
+    out = os.path.join(raw, 'out')
+    for f in glob.glob(os.path.join(out, '*', 'a02_curves.csv')):
+        df = pd.read_csv(f)
+        job = os.path.dirname(f)
+        arch = df.arch.iloc[0]
+        nb = {'mobilenetv3': ['R03a'], 'shufflenetv2': ['R03b'], 'mobilevit': ['R03c_s1', 'R03c_s2']}[arch]
+        ref = pd.concat([pd.read_csv(os.path.join(RES, 'merged', f'{n}_metrics.csv')) for n in nb if os.path.exists(os.path.join(RES, 'merged', f'{n}_metrics.csv'))])
+        ref = ref[~ref.job_id.str.contains('mcdrop')]
+        acc = ref.groupby(['regime', 'cond_id']).acc.mean().unstack(0)
+        for v, g in df.groupby('variant'):
+            npz = os.path.join(job, f'a02_dreps_{v}.npz')
+            if not os.path.exists(npz):
+                problems.append(f'{v}: no replicate matrix')
+                continue
+            z = np.load(npz)
+            if z['d_reps'].shape != (len(g), int(g.B.iloc[0])):
+                problems.append(f'{v}: d_reps shape {z["d_reps"].shape} for {len(g)} levels, B={g.B.iloc[0]}')
+            bad = g[(g.mean_pre < g.pre_lo - 1e-6) | (g.mean_pre > g.pre_hi + 1e-6) | (g.mean_scr < g.scr_lo - 1e-6) | (g.mean_scr > g.scr_hi + 1e-6)]
+            if len(bad) > 0.1 * len(g):
+                problems.append(f'{v}: {len(bad)} of {len(g)} arm means outside their own interval')
+            have = g.set_index('cond_id')
+            common = [c for c in have.index if c in acc.index]
+            if len(common) < len(have):
+                problems.append(f'{v}: {len(have) - len(common)} conditions missing from the R03 metrics.csv')
+            for reg, col in (('pre', 'mean_pre'), ('scr', 'mean_scr')):
+                d = (have.loc[common, col] - acc.loc[common, reg]).abs().max()
+                if d > 1e-3:
+                    problems.append(f'{v}: {reg} accuracy differs from the R03 metrics.csv by up to {d:.4f}')
+            info[v] = {'levels': len(g), 'B': int(g.B.iloc[0]), 'n_seeds': int(g.n_seeds.iloc[0])}
+    for f in glob.glob(os.path.join(out, '*', 'a02_lowlight.csv')):
+        df = pd.read_csv(f)
+        fam = df.family.value_counts().to_dict()
+        if fam != {'ll_add': 30, 'll_pg': 24}:
+            problems.append(f'lowlight: cells per family {fam}, expected 30 ll_add + 24 ll_pg')
+        ex = pd.read_csv(os.path.join(os.path.dirname(f), 'a02_exdark.csv'))
+        if ex[ex.group_type == 'all'].n.iloc[0] != 2853:
+            problems.append('exdark: the 4-class set does not have 2,853 images')
+        mc = pd.read_csv(os.path.join(os.path.dirname(f), 'a02_lowlight_mcnemar.csv'))
+        if (mc.level == 'fisher').sum() != 54:
+            problems.append('lowlight: McNemar-Fisher rows != 54')
+        info['lowlight'] = fam
+        info['exdark_strata'] = len(ex)
+    return problems, info
+
+
 SPECIFIC = {'R00': r00, 'R01a': r01a, 'R01b': r01b, 'R03a': r03, 'R03b': r03, 'R03c_s1': r03, 'R03c_s2': r03, 'R07c': r03,
             **{nb: layerwise_nb for nb in ('R08a_s1', 'R08a_s2', 'R08b_s1', 'R08b_s2', 'R08c_s1', 'R08c_s1b', 'R08c_s2')},
             **{f'{nb}_s{k}': s07_nb for nb in ('R09a', 'R09b') for k in (1, 2, 3, 4)},
             **{f'{nb}_s{k}': s07_nb for nb in ('R10', 'R11') for k in (1, 2, 3)},
             **{f'{nb}_s{k}': a01_nb for nb in ('A01a', 'A01b', 'A01c') for k in (1, 2, 3)},
+            **{f'{nb}_s{k}': a02_nb for nb in ('A02a', 'A02b', 'A02c') for k in (1, 2, 3, 4)},
             'R12a_s1': s08_nb, 'R12a_s2': s08_nb, 'R12b': s08_nb,
             **{nb: xfer_nb for nb in ('R04a', 'R04b', 'R04c', 'R04d', 'R05a', 'R05b', 'R05c', 'R06a', 'R06b', 'R06c', 'R06d')}}
 

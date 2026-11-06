@@ -265,33 +265,53 @@ def _bank_requirements(jobs):
     return reqs
 
 
-def _a01_bank(arch, conds):
-    """The logit-bank files `<...>/bank/<arch>/<cond>.npz` of every condition the a01 jobs of this architecture read."""
+def _a01_bank(arch, conds, ext_conds=()):
+    """The logit-bank files `<...>/bank/<arch>/<cond>.npz` of every condition the a01 jobs of this architecture read
+    (`ext_conds`: the conditions that only the 10 ext5 models of the extended bank have)."""
     def resolve():
         from .evalbank import input_bank_files, _model_list_of
         found = input_bank_files()
-        miss = [c for c in conds if (arch, c) not in found]
+        miss = [c for c in list(conds) + list(ext_conds) if (arch, c) not in found]
         if miss:
-            raise config.InputNotFound(f'the bank of {arch} lacks {len(miss)} of {len(conds)} condition files, e.g. {miss[:4]}')
-        models = _model_list_of(found[(arch, 'clean_test')])
-        if not models or len(models) != 20:
-            raise config.InputNotFound(f'the bank of {arch} holds {len(models or [])} models, expected the 20 core models')
-        return f'{arch}: {len(conds)} condition files, {len(models)} models'
+            raise config.InputNotFound(f'the bank of {arch} lacks {len(miss)} of {len(conds) + len(ext_conds)} condition files, e.g. {miss[:4]}')
+        out = []
+        for group, want in ((conds, 20), (ext_conds, 10)):
+            if group:
+                models = _model_list_of(found[(arch, sorted(group)[0])])
+                if not models or len(models) != want:
+                    raise config.InputNotFound(f'the bank of {arch} holds {len(models or [])} models in {sorted(group)[0]}, expected {want}')
+                out.append(f'{len(group)} files x {len(models)} models')
+        return f'{arch}: ' + ', '.join(out)
     return resolve
 
 
 def _a01_requirements(jobs):
-    from . import a01jobs
-    need = {}
+    from . import a01jobs, a02jobs
+    need, need_ext, exdark = {}, {}, False
     for j in jobs:
         if j['type'] != 'a01':
+            continue
+        if j['what'] in a02jobs.WHATS:
+            if j['what'] == 'lowlight':
+                core_c, ext_c = a02jobs.lowlight_conditions()
+                need.setdefault(j['arch'], set()).update(core_c + [a02jobs.exdark_condition()])
+                need_ext.setdefault(j['arch'], set()).update(ext_c)
+                exdark = True
+            else:
+                kind, conds = a02jobs.all_conditions(j['what'])
+                (need if kind == 'core' else need_ext).setdefault(j['arch'], set()).update(conds)
             continue
         conds = {'cells': a01jobs.cells_conditions, 'hboot': a01jobs.unit_conditions,
                  'ood': lambda: ['clean_test'] + a01jobs.OOD_SOURCES}[j['what']]()
         need.setdefault(j['arch'], set()).update(conds)
-    return [(f'logit bank of {arch} (bank/{arch}/<cond_id>.npz, 20 core models)', _a01_bank(arch, sorted(conds)),
-             'the R03 bank notebook of this architecture (R03a / R03b / R03c shard 1), published as a dataset')
-            for arch, conds in sorted(need.items())]
+    reqs = [(f'logit bank of {arch} (bank/{arch}/<cond_id>.npz, core 20 models' + (', ext5 10 models' if need_ext.get(arch) else '') + ')',
+             _a01_bank(arch, sorted(need.get(arch, ())), sorted(need_ext.get(arch, ()))),
+             'the R03 bank notebooks of this architecture (core: R03a / R03b / R03c shard 1; ext: R03a / R03b / R03c shard 2), '
+             'published as datasets')
+            for arch in sorted(set(need) | set(need_ext))]
+    if exdark:
+        reqs.append(('tlcnn-cache-ext (holds exdark4_index.csv)', _ext_index, 'R01b output, published as a dataset'))
+    return reqs
 
 
 def _cache_requirements(jobs):

@@ -85,9 +85,10 @@ def _bank_path(arch, name):
 class Bank:
     """The 20 models of one architecture with the model axis ordered pre seed 1..S, then scr seed 1..S."""
 
-    def __init__(self, arch):
+    def __init__(self, arch, ref='clean_test', seeds=None):
         self.arch = arch
-        first = evalbank.read_bank_file(_bank_path(arch, 'clean_test'))
+        expected = sorted(config.CORE10 if seeds is None else seeds)
+        first = evalbank.read_bank_file(_bank_path(arch, ref))
         parsed = [evalbank.parse_model_id(m) for m in first['model_ids']]
         if any(p['variant'] != 'base' or p['regime'] not in ('pre', 'scr') for p in parsed):
             raise evalbank.BankError(f'{arch}: the bank holds models other than the base pre / scr models: {first["model_ids"]}')
@@ -96,8 +97,8 @@ class Bank:
         missing = [(r, s) for r in ('pre', 'scr') for s in self.seeds if (r, s) not in key]
         if missing or len(parsed) != 2 * len(self.seeds):
             raise evalbank.BankError(f'{arch}: seeds are not paired pre / scr, missing {missing}')
-        if not config.SMOKE and self.seeds != sorted(config.CORE10):
-            raise evalbank.BankError(f'{arch}: expected the core seeds {sorted(config.CORE10)}, bank has {self.seeds}')
+        if not config.SMOKE and self.seeds != expected:
+            raise evalbank.BankError(f'{arch}: expected the seeds {expected}, bank has {self.seeds}')
         self.src_ids = list(first['model_ids'])
         self.order = np.array([key[(r, s)] for r in ('pre', 'scr') for s in self.seeds])
         self.model_ids = [self.src_ids[k] for k in self.order]
@@ -109,7 +110,7 @@ class Bank:
     def load(self, name):
         d = evalbank.read_bank_file(_bank_path(self.arch, name))
         if d['model_ids'] != self.src_ids:
-            raise evalbank.BankError(f'{self.arch}/{name}: model list differs from clean_test')
+            raise evalbank.BankError(f'{self.arch}/{name}: model list differs from the reference file')
         if 'logits' not in d:
             raise evalbank.BankError(f'{self.arch}/{name}: no logits (an MC-dropout file?)')
         out = {'logits': d['logits'][self.order].astype(np.float32), 'pred': d['pred'][self.order].astype(np.int64),
@@ -374,6 +375,9 @@ WHATS = {'cells': job_cells, 'ood': job_ood, 'hboot': job_hboot}
 
 def a01(spec, ctx):
     arch = spec['arch']
+    from . import a02jobs
+    if spec['what'] in a02jobs.WHATS:                      # S11 parts (X4, X5, X12) build their own banks (core and ext5)
+        return a02jobs.run(spec, ctx)
     if config.SMOKE:
         smoke_bank(arch)
     bank = Bank(arch)
