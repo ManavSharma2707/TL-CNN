@@ -22,7 +22,7 @@ Always update the "Updated" column with the date and session ID.
 | S10 | A01 core stats + OOD | R03a/b/c ingested | done | 2026-11-07 S10 | `analysis/A01_core.py`; 9 CPU notebooks ingested+validated; `stats_A01.csv`, `A01_core_metrics.csv`, `A01_mce.csv`, claim coverage, 5 figures; REVIEWER_MAP R1.1 / R2.2 / R2.6 ✅, R2.1 🟦 (seed-count table of every block pending) |
 | S11 | A02 crossover, codecs, low-light | R03 ext ingested | done | 2026-11-07 S11 | `a02jobs.py`, 12 CPU notebooks ingested+validated, `analysis/A02_photometric.py`, crossover / codec / matched-bpp / low-light / ExDark tables + 4 figures; REVIEWER_MAP R1.3, R2.3, B7, B9, B13, B18 ✅ |
 | S12 | A03 calibration + effective robustness | R03, R07 ingested | done | 2026-11-07 S12 | `a03jobs.py`, 3 CPU notebooks ingested+validated, `A03_calibration.py`, `A03_effective_robustness.py`; tables + 3 figures; REVIEWER_MAP B4 ✅, R2.0c 🟦 (A05 part pending) |
-| S13 | A04 generalisation, aug, prevention, data-eff | R04–R06, R09–R11 ingested | todo | | |
+| S13 | A04 generalisation, aug, prevention, data-eff | R04–R06, R09–R11 ingested | done | 2026-11-07 S13 | four analysis scripts + shared helper; stats / means tables and 5 figures; per-seed paired tests (n = 3, no image-level bootstrap); REVIEWER_MAP R1.2, R1.6, R2.4, B1, B5, B6, B10, B17 ✅ |
 | S14 | A05 layer-wise, frequency, shape, repr | R08, R12, R09b ingested | todo | | |
 | S15 | Audit + reproducibility + evidence | S10–S14 | todo | | |
 | S-AWS-DOC | AWS compute policy, read-only discovery | – | done | 2026-10-21 | CLAUDE.md section 7, ARCHITECTURE section 8, SCHEDULE section 6, SESSIONS S-AWS*, MEMORY D-048..D-053; facts private |
