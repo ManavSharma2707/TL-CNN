@@ -1,0 +1,309 @@
+dataset,arch,regime,variant,n_models,n_seeds,seeds,notebooks,by_design
+c10,mnv3,pre,augmix,3,3,"42,123,2026",R09a_s1,
+c10,mnv3,pre,augmix_photo,3,3,"42,123,2026",R09b_s1,
+c10,mnv3,pre,base,10,10,"0,1,2,3,4,5,6,42,123,2026",R02a,
+c10,mnv3,pre,bright_only,3,3,"42,123,2026",R09b_s1,
+c10,mnv3,pre,dn10000,3,3,"42,123,2026",R10_s1,
+c10,mnv3,pre,dn2250,3,3,"42,123,2026",R10_s1,
+c10,mnv3,pre,dn500,3,3,"42,123,2026",R10_s1,
+c10,mnv3,pre,ep1,7,7,"0,1,2,3,4,5,6",R02a,
+c10,mnv3,pre,ep12,7,7,"0,1,2,3,4,5,6",R02a,
+c10,mnv3,pre,ep2,7,7,"0,1,2,3,4,5,6",R02a,
+c10,mnv3,pre,ep3,7,7,"0,1,2,3,4,5,6",R02a,
+c10,mnv3,pre,ep4,7,7,"0,1,2,3,4,5,6",R02a,
+c10,mnv3,pre,ep6,7,7,"0,1,2,3,4,5,6",R02a,
+c10,mnv3,pre,ep8,7,7,"0,1,2,3,4,5,6",R02a,
+c10,mnv3,pre,freezeF3,3,3,"42,123,2026",R08a_s1,
+c10,mnv3,pre,freezeF5,3,3,"42,123,2026",R08a_s1,
+c10,mnv3,pre,jpegft,3,3,"42,123,2026",R08c_s1,
+c10,mnv3,pre,lowpass,3,3,"42,123,2026",R09b_s3,
+c10,mnv3,pre,lrx10,3,3,"42,123,2026",R08b_s1,
+c10,mnv3,pre,photo,3,3,"42,123,2026",R09a_s1,
+c10,mnv3,pre,photo_heldout,3,3,"42,123,2026",R09b_s1,
+c10,mnv3,pre,pixmix,3,3,"42,123,2026",R09a_s1,
+c10,mnv3,pre,reinitF0,3,3,"42,123,2026",R08a_s1,
+c10,mnv3,pre,reinitF1,3,3,"42,123,2026",R08a_s1,
+c10,mnv3,pre,reinitF12,3,3,"42,123,2026",R08a_s1,
+c10,mnv3,pre,reinitF2,3,3,"42,123,2026",R08a_s1,
+c10,mnv3,pre,reinitF3,3,3,"42,123,2026",R08a_s1,
+c10,mnv3,pre,reinitF5,3,3,"42,123,2026",R08a_s1,
+c10,mnv3,pre,reinitF8,3,3,"42,123,2026",R08a_s1,
+c10,mnv3,pre,reinitL3,3,3,"42,123,2026",R08a_s1,
+c10,mnv3,pre,reinitL8,3,3,"42,123,2026",R08a_s1,
+c10,mnv3,pre,reinitO0,2,2,"42,123",R08a_s2,X8b single-stage map: seeds 42 and 123 (reduction r8)
+c10,mnv3,pre,reinitO1,2,2,"42,123",R08a_s2,X8b single-stage map: seeds 42 and 123 (reduction r8)
+c10,mnv3,pre,reinitO10,2,2,"42,123",R08a_s2,X8b single-stage map: seeds 42 and 123 (reduction r8)
+c10,mnv3,pre,reinitO11,2,2,"42,123",R08a_s2,X8b single-stage map: seeds 42 and 123 (reduction r8)
+c10,mnv3,pre,reinitO12,2,2,"42,123",R08a_s2,X8b single-stage map: seeds 42 and 123 (reduction r8)
+c10,mnv3,pre,reinitO2,2,2,"42,123",R08a_s2,X8b single-stage map: seeds 42 and 123 (reduction r8)
+c10,mnv3,pre,reinitO3,2,2,"42,123",R08a_s2,X8b single-stage map: seeds 42 and 123 (reduction r8)
+c10,mnv3,pre,reinitO4,2,2,"42,123",R08a_s2,X8b single-stage map: seeds 42 and 123 (reduction r8)
+c10,mnv3,pre,reinitO5,2,2,"42,123",R08a_s2,X8b single-stage map: seeds 42 and 123 (reduction r8)
+c10,mnv3,pre,reinitO6,2,2,"42,123",R08a_s2,X8b single-stage map: seeds 42 and 123 (reduction r8)
+c10,mnv3,pre,reinitO7,2,2,"42,123",R08a_s2,X8b single-stage map: seeds 42 and 123 (reduction r8)
+c10,mnv3,pre,reinitO8,2,2,"42,123",R08a_s2,X8b single-stage map: seeds 42 and 123 (reduction r8)
+c10,mnv3,pre,reinitO9,2,2,"42,123",R08a_s2,X8b single-stage map: seeds 42 and 123 (reduction r8)
+c10,mnv3,pre,shrink,3,3,"42,123,2026",R08b_s1,
+c10,mnv3,pre,transplant,3,3,"42,123,2026",R08b_s1,
+c10,mnv3,pre,v1de,3,3,"42,123,2026",R10_s1,
+c10,mnv3,pre,webp_only,3,3,"42,123,2026",R09b_s1,
+c10,mnv3,scr,augmix,3,3,"42,123,2026",R09a_s1,
+c10,mnv3,scr,base,10,10,"0,1,2,3,4,5,6,42,123,2026",R02a,
+c10,mnv3,scr,dn10000,3,3,"42,123,2026",R10_s1,
+c10,mnv3,scr,dn2250,3,3,"42,123,2026",R10_s1,
+c10,mnv3,scr,dn500,3,3,"42,123,2026",R10_s1,
+c10,mnv3,scr,ep1,7,7,"0,1,2,3,4,5,6",R02a,
+c10,mnv3,scr,ep12,7,7,"0,1,2,3,4,5,6",R02a,
+c10,mnv3,scr,ep2,7,7,"0,1,2,3,4,5,6",R02a,
+c10,mnv3,scr,ep3,7,7,"0,1,2,3,4,5,6",R02a,
+c10,mnv3,scr,ep4,7,7,"0,1,2,3,4,5,6",R02a,
+c10,mnv3,scr,ep6,7,7,"0,1,2,3,4,5,6",R02a,
+c10,mnv3,scr,ep8,7,7,"0,1,2,3,4,5,6",R02a,
+c10,mnv3,scr,long60,3,3,"42,123,2026",R07a,"X7 long scratch runs: MobileViT seeds {42, 123} (reduction r5)"
+c10,mnv3,scr,lowpass,3,3,"42,123,2026",R09b_s3,
+c10,mnv3,scr,photo,3,3,"42,123,2026",R09b_s3,
+c10,mnv3,scr,v1de,3,3,"42,123,2026",R10_s1,
+c10,mnv3,stch,Fpre123Bpre2026c2,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fpre123Bpre2026c3,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fpre123Bpre2026c5,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fpre123Bpre2026c8,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fpre123Bscr123c2,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fpre123Bscr123c3,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fpre123Bscr123c5,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fpre123Bscr123c8,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fpre2026Bpre42c2,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fpre2026Bpre42c3,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fpre2026Bpre42c5,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fpre2026Bpre42c8,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fpre2026Bscr2026c2,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fpre2026Bscr2026c3,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fpre2026Bscr2026c5,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fpre2026Bscr2026c8,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fpre42Bpre123c2,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fpre42Bpre123c3,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fpre42Bpre123c5,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fpre42Bpre123c8,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fpre42Bscr42c2,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fpre42Bscr42c3,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fpre42Bscr42c5,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fpre42Bscr42c8,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,FrawBscr123c2,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,FrawBscr123c3,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,FrawBscr123c5,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,FrawBscr123c8,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,FrawBscr2026c2,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,FrawBscr2026c3,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,FrawBscr2026c5,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,FrawBscr2026c8,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,FrawBscr42c2,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,FrawBscr42c3,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,FrawBscr42c5,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,FrawBscr42c8,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fscr123Bpre123c2,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fscr123Bpre123c3,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fscr123Bpre123c5,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fscr123Bpre123c8,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fscr123Bscr2026c2,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fscr123Bscr2026c3,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fscr123Bscr2026c5,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fscr123Bscr2026c8,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fscr2026Bpre2026c2,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fscr2026Bpre2026c3,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fscr2026Bpre2026c5,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fscr2026Bpre2026c8,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fscr2026Bscr42c2,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fscr2026Bscr42c3,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fscr2026Bscr42c5,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fscr2026Bscr42c8,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fscr42Bpre42c2,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fscr42Bpre42c3,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fscr42Bpre42c5,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fscr42Bpre42c8,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fscr42Bscr123c2,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fscr42Bscr123c3,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fscr42Bscr123c5,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,stch,Fscr42Bscr123c8,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mnv3,tinphoto,dn2250ps123,3,3,"42,123,2026",R11_s2,
+c10,mnv3,tinphoto,dn2250ps42,3,3,"42,123,2026",R11_s1,
+c10,mnv3,tinphoto,ps123,3,3,"42,123,2026",R11_s2,
+c10,mnv3,tinphoto,ps42,3,3,"42,123,2026",R11_s1,
+c10,mnv3,tinphotoho,dn2250ps42,3,3,"42,123,2026",R11_s3,
+c10,mnv3,tinphotoho,ps42,3,3,"42,123,2026",R11_s3,
+c10,mnv3,tinstd,dn2250ps123,3,3,"42,123,2026",R11_s2,
+c10,mnv3,tinstd,dn2250ps42,3,3,"42,123,2026",R11_s1,
+c10,mnv3,tinstd,ps123,3,3,"42,123,2026",R11_s2,
+c10,mnv3,tinstd,ps42,3,3,"42,123,2026",R11_s1,
+c10,mvit,pre,augmix,3,3,"42,123,2026","R09a_s3,R09a_s4",
+c10,mvit,pre,base,10,10,"0,1,2,3,4,5,6,42,123,2026","R02c_s1,R02c_s2",
+c10,mvit,pre,dn10000,3,3,"42,123,2026",R10_s3,
+c10,mvit,pre,dn2250,3,3,"42,123,2026",R10_s3,
+c10,mvit,pre,dn500,3,3,"42,123,2026",R10_s3,
+c10,mvit,pre,ep1,7,7,"0,1,2,3,4,5,6","R02c_s1,R02c_s2",
+c10,mvit,pre,ep12,7,7,"0,1,2,3,4,5,6","R02c_s1,R02c_s2",
+c10,mvit,pre,ep2,7,7,"0,1,2,3,4,5,6","R02c_s1,R02c_s2",
+c10,mvit,pre,ep3,7,7,"0,1,2,3,4,5,6","R02c_s1,R02c_s2",
+c10,mvit,pre,ep4,7,7,"0,1,2,3,4,5,6","R02c_s1,R02c_s2",
+c10,mvit,pre,ep6,7,7,"0,1,2,3,4,5,6","R02c_s1,R02c_s2",
+c10,mvit,pre,ep8,7,7,"0,1,2,3,4,5,6","R02c_s1,R02c_s2",
+c10,mvit,pre,freezeF2,3,3,"42,123,2026",R08b_s2,
+c10,mvit,pre,jpegft,3,3,"42,123,2026",R08c_s1,
+c10,mvit,pre,lowpass,3,3,"42,123,2026",R09b_s4,
+c10,mvit,pre,photo,3,3,"42,123,2026","R09a_s3,R09a_s4",
+c10,mvit,pre,pixmix,3,3,"42,123,2026","R09a_s3,R09a_s4",
+c10,mvit,pre,reinitF0,3,3,"42,123,2026",R08b_s2,
+c10,mvit,pre,reinitF1,3,3,"42,123,2026",R08b_s2,
+c10,mvit,pre,reinitF2,3,3,"42,123,2026",R08b_s2,
+c10,mvit,pre,reinitF3,3,3,"42,123,2026",R08b_s2,
+c10,mvit,pre,reinitF4,3,3,"42,123,2026",R08b_s2,
+c10,mvit,pre,v1de,3,3,"42,123,2026",R10_s3,
+c10,mvit,scr,augmix,3,3,"42,123,2026","R09a_s3,R09a_s4",
+c10,mvit,scr,base,10,10,"0,1,2,3,4,5,6,42,123,2026","R02c_s1,R02c_s2",
+c10,mvit,scr,dn10000,3,3,"42,123,2026",R10_s3,
+c10,mvit,scr,dn2250,3,3,"42,123,2026",R10_s3,
+c10,mvit,scr,dn500,3,3,"42,123,2026",R10_s3,
+c10,mvit,scr,ep1,7,7,"0,1,2,3,4,5,6","R02c_s1,R02c_s2",
+c10,mvit,scr,ep12,7,7,"0,1,2,3,4,5,6","R02c_s1,R02c_s2",
+c10,mvit,scr,ep2,7,7,"0,1,2,3,4,5,6","R02c_s1,R02c_s2",
+c10,mvit,scr,ep3,7,7,"0,1,2,3,4,5,6","R02c_s1,R02c_s2",
+c10,mvit,scr,ep4,7,7,"0,1,2,3,4,5,6","R02c_s1,R02c_s2",
+c10,mvit,scr,ep6,7,7,"0,1,2,3,4,5,6","R02c_s1,R02c_s2",
+c10,mvit,scr,ep8,7,7,"0,1,2,3,4,5,6","R02c_s1,R02c_s2",
+c10,mvit,scr,long60,2,2,"42,123",R07b,"X7 long scratch runs: MobileViT seeds {42, 123} (reduction r5)"
+c10,mvit,scr,photo,3,3,"42,123,2026",R09b_s4,
+c10,mvit,scr,v1de,3,3,"42,123,2026",R10_s3,
+c10,mvit,stch,Fpre123Bpre2026c2,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mvit,stch,Fpre123Bpre2026c3,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mvit,stch,Fpre123Bscr123c2,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mvit,stch,Fpre123Bscr123c3,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mvit,stch,Fpre2026Bpre42c2,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mvit,stch,Fpre2026Bpre42c3,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mvit,stch,Fpre2026Bscr2026c2,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mvit,stch,Fpre2026Bscr2026c3,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mvit,stch,Fpre42Bpre123c2,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mvit,stch,Fpre42Bpre123c3,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mvit,stch,Fpre42Bscr42c2,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mvit,stch,Fpre42Bscr42c3,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mvit,stch,FrawBscr123c2,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mvit,stch,FrawBscr123c3,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mvit,stch,FrawBscr2026c2,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mvit,stch,FrawBscr2026c3,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mvit,stch,FrawBscr42c2,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mvit,stch,FrawBscr42c3,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mvit,stch,Fscr123Bpre123c2,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mvit,stch,Fscr123Bpre123c3,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mvit,stch,Fscr123Bscr2026c2,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mvit,stch,Fscr123Bscr2026c3,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mvit,stch,Fscr2026Bpre2026c2,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mvit,stch,Fscr2026Bpre2026c3,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mvit,stch,Fscr2026Bscr42c2,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mvit,stch,Fscr2026Bscr42c3,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mvit,stch,Fscr42Bpre42c2,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mvit,stch,Fscr42Bpre42c3,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mvit,stch,Fscr42Bscr123c2,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mvit,stch,Fscr42Bscr123c3,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,shuf,pre,augmix,3,3,"42,123,2026",R09a_s2,
+c10,shuf,pre,augmix_photo,3,3,"42,123,2026",R09b_s2,
+c10,shuf,pre,base,10,10,"0,1,2,3,4,5,6,42,123,2026",R02b,
+c10,shuf,pre,bright_only,3,3,"42,123,2026",R09b_s2,
+c10,shuf,pre,dn10000,3,3,"42,123,2026",R10_s2,
+c10,shuf,pre,dn2250,3,3,"42,123,2026",R10_s2,
+c10,shuf,pre,dn500,3,3,"42,123,2026",R10_s2,
+c10,shuf,pre,ep1,7,7,"0,1,2,3,4,5,6",R02b,
+c10,shuf,pre,ep12,7,7,"0,1,2,3,4,5,6",R02b,
+c10,shuf,pre,ep2,7,7,"0,1,2,3,4,5,6",R02b,
+c10,shuf,pre,ep3,7,7,"0,1,2,3,4,5,6",R02b,
+c10,shuf,pre,ep4,7,7,"0,1,2,3,4,5,6",R02b,
+c10,shuf,pre,ep6,7,7,"0,1,2,3,4,5,6",R02b,
+c10,shuf,pre,ep8,7,7,"0,1,2,3,4,5,6",R02b,
+c10,shuf,pre,freezeF1,3,3,"42,123,2026",R08b_s1,
+c10,shuf,pre,freezeF2,3,3,"42,123,2026",R08b_s1,
+c10,shuf,pre,jpegft,3,3,"42,123,2026",R08c_s1,
+c10,shuf,pre,lowpass,3,3,"42,123,2026",R09b_s4,
+c10,shuf,pre,photo,3,3,"42,123,2026",R09a_s2,
+c10,shuf,pre,photo_heldout,3,3,"42,123,2026",R09b_s2,
+c10,shuf,pre,pixmix,3,3,"42,123,2026",R09a_s2,
+c10,shuf,pre,reinitF0,3,3,"42,123,2026",R08b_s1,
+c10,shuf,pre,reinitF1,3,3,"42,123,2026",R08b_s1,
+c10,shuf,pre,reinitF2,3,3,"42,123,2026",R08b_s1,
+c10,shuf,pre,reinitF3,3,3,"42,123,2026",R08b_s1,
+c10,shuf,pre,v1de,3,3,"42,123,2026",R10_s2,
+c10,shuf,pre,webp_only,3,3,"42,123,2026",R09b_s2,
+c10,shuf,scr,augmix,3,3,"42,123,2026",R09a_s2,
+c10,shuf,scr,base,10,10,"0,1,2,3,4,5,6,42,123,2026",R02b,
+c10,shuf,scr,dn10000,3,3,"42,123,2026",R10_s2,
+c10,shuf,scr,dn2250,3,3,"42,123,2026",R10_s2,
+c10,shuf,scr,dn500,3,3,"42,123,2026",R10_s2,
+c10,shuf,scr,ep1,7,7,"0,1,2,3,4,5,6",R02b,
+c10,shuf,scr,ep12,7,7,"0,1,2,3,4,5,6",R02b,
+c10,shuf,scr,ep2,7,7,"0,1,2,3,4,5,6",R02b,
+c10,shuf,scr,ep3,7,7,"0,1,2,3,4,5,6",R02b,
+c10,shuf,scr,ep4,7,7,"0,1,2,3,4,5,6",R02b,
+c10,shuf,scr,ep6,7,7,"0,1,2,3,4,5,6",R02b,
+c10,shuf,scr,ep8,7,7,"0,1,2,3,4,5,6",R02b,
+c10,shuf,scr,long60,3,3,"42,123,2026",R07a,"X7 long scratch runs: MobileViT seeds {42, 123} (reduction r5)"
+c10,shuf,scr,lowpass,3,3,"42,123,2026",R09b_s4,
+c10,shuf,scr,photo,3,3,"42,123,2026",R09b_s4,
+c10,shuf,scr,v1de,3,3,"42,123,2026",R10_s2,
+c10,shuf,stch,Fpre123Bpre2026c1,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,shuf,stch,Fpre123Bpre2026c2,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,shuf,stch,Fpre123Bscr123c1,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,shuf,stch,Fpre123Bscr123c2,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,shuf,stch,Fpre2026Bpre42c1,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,shuf,stch,Fpre2026Bpre42c2,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,shuf,stch,Fpre2026Bscr2026c1,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,shuf,stch,Fpre2026Bscr2026c2,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,shuf,stch,Fpre42Bpre123c1,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,shuf,stch,Fpre42Bpre123c2,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,shuf,stch,Fpre42Bscr42c1,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,shuf,stch,Fpre42Bscr42c2,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,shuf,stch,FrawBscr123c1,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,shuf,stch,FrawBscr123c2,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,shuf,stch,FrawBscr2026c1,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,shuf,stch,FrawBscr2026c2,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,shuf,stch,FrawBscr42c1,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,shuf,stch,FrawBscr42c2,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,shuf,stch,Fscr123Bpre123c1,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,shuf,stch,Fscr123Bpre123c2,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,shuf,stch,Fscr123Bscr2026c1,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,shuf,stch,Fscr123Bscr2026c2,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,shuf,stch,Fscr2026Bpre2026c1,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,shuf,stch,Fscr2026Bpre2026c2,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,shuf,stch,Fscr2026Bscr42c1,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,shuf,stch,Fscr2026Bscr42c2,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,shuf,stch,Fscr42Bpre42c1,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,shuf,stch,Fscr42Bpre42c2,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,shuf,stch,Fscr42Bscr123c1,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,shuf,stch,Fscr42Bscr123c2,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+fd,mnv3,pre,base,3,3,"42,123,2026",R04c,
+fd,mnv3,scr,base,3,3,"42,123,2026",R04c,
+fd,mvit,pre,base,3,3,"42,123,2026",R04b,
+fd,mvit,scr,base,3,3,"42,123,2026",R04b,
+fd,shuf,pre,base,3,3,"42,123,2026",R04d,
+fd,shuf,scr,base,3,3,"42,123,2026",R04d,
+gt,mnv3,pre,base,3,3,"42,123,2026",R04a,
+gt,mnv3,scr,base,3,3,"42,123,2026",R04a,
+gt,mvit,pre,base,3,3,"42,123,2026",R04a,
+gt,mvit,scr,base,3,3,"42,123,2026",R04a,
+gt,shuf,pre,base,3,3,"42,123,2026",R04a,
+gt,shuf,scr,base,3,3,"42,123,2026",R04a,
+ta,mnv3,scr,base,2,2,"42,123",R05a,"pre-training backbones (X6b A-pre-training, X14 Tiny-IN pre-training): 1-2 pre-training seeds by design"
+ta,mvit,scr,base,1,1,42,R05b,"pre-training backbones (X6b A-pre-training, X14 Tiny-IN pre-training): 1-2 pre-training seeds by design"
+ta,shuf,scr,base,1,1,42,R05c,"pre-training backbones (X6b A-pre-training, X14 Tiny-IN pre-training): 1-2 pre-training seeds by design"
+tb,mnv3,pre,base,5,5,"0,1,42,123,2026",R05a,
+tb,mnv3,scr,base,5,5,"0,1,42,123,2026",R05a,
+tb,mnv3,tinA,base,5,5,"0,1,42,123,2026",R05a,
+tb,mvit,pre,base,3,3,"42,123,2026",R05b,
+tb,mvit,scr,base,3,3,"42,123,2026",R05b,
+tb,mvit,tinA,base,3,3,"42,123,2026",R05b,
+tb,shuf,pre,base,5,5,"0,1,42,123,2026",R05c,
+tb,shuf,scr,base,5,5,"0,1,42,123,2026",R05c,
+tb,shuf,tinA,base,5,5,"0,1,42,123,2026",R05c,
+ti,mnv3,pre,base,3,3,"42,123,2026",R06a,
+ti,mnv3,scr,base,3,3,"42,123,2026",R06a,"pre-training backbones (X6b A-pre-training, X14 Tiny-IN pre-training): 1-2 pre-training seeds by design"
+ti,mnv3,scr,tinphoto,2,2,"42,123","R11_s1,R11_s2","pre-training backbones (X6b A-pre-training, X14 Tiny-IN pre-training): 1-2 pre-training seeds by design"
+ti,mnv3,scr,tinphotoho,1,1,42,R11_s3,"pre-training backbones (X6b A-pre-training, X14 Tiny-IN pre-training): 1-2 pre-training seeds by design"
+ti,mnv3,scr,tinstd,2,2,"42,123","R11_s1,R11_s2","pre-training backbones (X6b A-pre-training, X14 Tiny-IN pre-training): 1-2 pre-training seeds by design"
+ti,mvit,pre,base,3,3,"42,123,2026","R06b,R06c",
+ti,mvit,scr,base,3,3,"42,123,2026","R06b,R06c","pre-training backbones (X6b A-pre-training, X14 Tiny-IN pre-training): 1-2 pre-training seeds by design"
+ti,shuf,pre,base,3,3,"42,123,2026",R06d,
+ti,shuf,scr,base,3,3,"42,123,2026",R06d,"pre-training backbones (X6b A-pre-training, X14 Tiny-IN pre-training): 1-2 pre-training seeds by design"

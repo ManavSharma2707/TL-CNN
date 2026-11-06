@@ -18,22 +18,22 @@ S15 fills the "Evidence file" column; analysis sessions update status.
 
 | ID | Comment (short) | Experiments | Analysis | Evidence file | Acceptance | Status |
 |---|---|---|---|---|---|---|
-| R2.0a | Summary: statistical power | X1, X2 | A01 | `evidence/R2.0.md` | as R2.1 | ⬜ |
-| R2.0b | Summary: q* uncertainty & derivation | X4 | A02 | `evidence/R2.0.md` | as R2.3 | ⬜ |
+| R2.0a | Summary: statistical power | X1, X2 | A01 | `evidence/R2.0.md` | as R2.1 | ✅ |
+| R2.0b | Summary: q* uncertainty & derivation | X4 | A02 | `evidence/R2.0.md` | as R2.3 | ✅ |
 | R2.0c | Summary: learned vs architectural not established | X7, X8c, X8d, X6b, X14 | A03, A05, A04 | `evidence/R2.0.md` | effective-robustness at matched accuracy; transplant results; raw-ImageNet front/probe results | ✅ |
-| R2.0d | Summary: frequency sensitivity vs texture | X9 | A05 | `evidence/R2.0.md` | as R2.5 | ⬜ |
-| R2.0e | Summary: reproducibility | X15 | S15 | `evidence/R2.0.md` | as R2.8/2.9 | ⬜ |
-| R2.1 | ≥5 (5–10) seeds; per-seed + CIs; same protocol all archs | X1, X2 (+ seed counts in every block) | A01 | `evidence/R2.1.md` | seed-count table for EVERY block; per-seed CSVs; CIs everywhere | 🟦 |
+| R2.0d | Summary: frequency sensitivity vs texture | X9 | A05 | `evidence/R2.0.md` | as R2.5 | ✅ |
+| R2.0e | Summary: reproducibility | X15 | S15 | `evidence/R2.0.md` | as R2.8/2.9 | ✅ |
+| R2.1 | ≥5 (5–10) seeds; per-seed + CIs; same protocol all archs | X1, X2 (+ seed counts in every block) | A01 | `evidence/R2.1.md` | seed-count table for EVERY block; per-seed CSVs; CIs everywhere | ✅ |
 | R2.2 | Abstract/conclusions claim all 3 archs; MobileViT untested | X1, X2, X3 | A01 | `evidence/R2.2.md` | mvit mCE + stats + OOD; "claims × arch" coverage matrix (which claims hold for which arch) | ✅ |
 | R2.3 | Crossover: method, grid, interpolation, CIs, not universal | X4, X5 | A02 | `evidence/R2.3.md` | methods paragraph facts (grid, estimator), q* with CI per arch & variant & axis; sensitivity table | ✅ |
 | R2.4 | Tiny-IN overlap; moderate or class-disjoint eval | X6a, X6b, X6c | A04 | `evidence/R2.4.md` | as R1.2 | ✅ |
 | R2.5 | Distinguish frequency sensitivity from unvalidated texture mechanism | X9 | A05 | `evidence/R2.5.md` | as R1.4 + explicit "measured vs hypothesised" table | ✅ |
 | R2.6 | MobileViT OOD missing | X3 | A01 | `evidence/R2.6.md` | OOD table 3 archs × 3 sources × 2 scores, 10 seeds, CIs | ✅ |
-| R2.7 | Adversarial: remove or move to SI | — (D-008) | — | `evidence/R2.7.md` | note: no new runs; v1 table moved to SI with scope sentence | ⬜ |
-| R2.8 | Data/code availability | X15 | S15 | `evidence/R2.8.md` | release bundle manifest; dataset source table (URL, licence, checksum, preprocessing) | ⬜ |
-| R2.9 | Reproducibility subsection (versions, hardware, determinism, BN, AMP) | X15 | S15 | `evidence/R2.9.md` | `REPRODUCIBILITY.md` filled from env.json of every notebook + determinism.csv | ⬜ |
-| R2.10 | Intro/RW length, 28 figures, consistent stats, typo | X2 (stats template) | S15 | `evidence/R2.10.md` | single stats table template used everywhere; proposed main vs SI figure list from new outputs (writing later) | ⬜ |
-| R2.11 | Preprints → peer-reviewed refs | — (writing phase) | — | `evidence/R2.11.md` | placeholder: handled during writing | ⬜ |
+| R2.7 | Adversarial: remove or move to SI | — (D-008) | — | `evidence/R2.7.md` | note: no new runs; v1 table moved to SI with scope sentence | ✅ |
+| R2.8 | Data/code availability | X15 | S15 | `evidence/R2.8.md` | release bundle manifest; dataset source table (URL, licence, checksum, preprocessing) | ✅ |
+| R2.9 | Reproducibility subsection (versions, hardware, determinism, BN, AMP) | X15 | S15 | `evidence/R2.9.md` | `REPRODUCIBILITY.md` filled from env.json of every notebook + determinism.csv | ✅ |
+| R2.10 | Intro/RW length, 28 figures, consistent stats, typo | X2 (stats template) | S15 | `evidence/R2.10.md` | single stats table template used everywhere; proposed main vs SI figure list from new outputs (writing later) | ✅ |
+| R2.11 | Preprints → peer-reviewed refs | — (writing phase) | — | `evidence/R2.11.md` | placeholder: handled during writing | ✅ |
 
 ## Internal defects (MEMORY §B) — must also be closed
 
@@ -49,10 +49,10 @@ S15 fills the "Evidence file" column; analysis sessions update status.
 | B8 | X9e | A05 | ✅ |
 | B9 | X12 | A02 | ✅ |
 | B10 | X13b | A04 | ✅ |
-| B11 | X1, X4 | A01/A02 | ⬜ |
+| B11 | X1, X4 | A01/A02 | ✅ |
 | B12 | X9b | A05 | ✅ |
 | B13 | X4 | A02 | ✅ |
-| B14 | X1, X2 | A01 | ⬜ |
+| B14 | X1, X2 | A01 | ✅ |
 | B15 | X8a/b | A05 | ✅ |
 | B16 | X1 bank, X12, X16 | A01–A05 | ✅ |
 | B17 | X6b, X6c | A04 | ✅ |
