@@ -72,27 +72,36 @@ Status per vocabulary above. Run logistics live only in the private notes.
 | R11 | 3 | X14 prevention (mnv3): s1 tinstd + tinphoto seed 42, s2 the same with seed 123, s3 tinphotoho seed 42 | S07 | check run on Kaggle (2026-10-27, passed); static parse of every cell | ingested+validated | 18 / 18, 18 / 18, 10 / 10 | PASS all three shards; sanity (S09 step 3) PASS | 2026-11-03 INGEST | actual job wall time 6.6 / 6.6 / 3.8 h (projected 8.9 / 8.9 / 5.0); the first attempt of shard 2 ended with no output (suspected weekly-quota kill) and was re-run; outputs -> `tlcnn-out-R11-s1` .. `-s3` |
 | R12a | 2 | X9a heat maps: s1 mnv3 + shuf, s2 mvit (18 models, full + pilot grids) | S08 | check run on Kaggle (2026-11-01, passed, sha 9e748da09284); static parse of every cell | ingested+validated | 4 / 4, 2 / 2 | PASS both shards (84 + 42 map files); sanity PASS | 2026-11-03 INGEST | the 126 `heatmaps/*.npz` files are not in `results_bundle.zip` and were fetched separately; outputs -> `tlcnn-out-R12a-s1` / `-s2` |
 | R12b | 1 | X9e cue-conflict (30 models) + X16 CKA / Davies-Bouldin | S08 | as R12a | ingested+validated | 7 / 7 | PASS; sanity PASS (30 models, 1,232-2,583 decisive pairs each; 25 CKA pairs per architecture) | 2026-11-03 INGEST | `cue_predictions.npz` and `cue_grid.png` fetched separately; `cue_set.npz` (3,600 stimuli, 177 MB) stays on Kaggle; output -> `tlcnn-out-R12b` |
+| A01a / A01b / A01c | 3 shards each (CPU) | image-level A01: cells, OOD, hierarchical bootstrap | S10 | ✔ (2026-11-03) | ingested+validated | 3 / 3 each | PASS x 9 | 2026-11-07 INGEST | one account per architecture; sha 749d290cb501 |
+| A02a / A02b / A02c | 4 shards each (CPU) | image-level A02: JPEG / codec curves, low light, ExDark | S11 | ✔ (2026-11-07) | ingested+validated | 4 / 4 each | PASS x 12 | 2026-11-07 INGEST | point accuracies equal the R03 metrics |
+| A03a / A03b / A03c | 1 each (CPU) | calibration remedies (X11) | S12 | ✔ (2026-11-07) | ingested+validated | 1 / 1 each | PASS x 3 | 2026-11-07 INGEST | MC dropout MobileNetV3 only |
+| C_* (19 notebooks) | CPU | hierarchical seed x image intervals of the A04 / A05 contrasts (`tools/make_S13b.py`) | 2026-11-11 | ✔ | ingested+validated (16) / errored on incomplete banks (3) | per notebook | PASS x 16 (point values equal the metrics tables) | 2026-11-11 INGEST | run per dataset owner (D-067); C_R04a, C_ladder_mnv3, C_prev need re-banks or shares |
+| R13a / R13b | GPU | F23 MobileViT native-input stitching + raw probes / 3-seed control | 2026-11-11 | ✔ | ingested+validated | 12 / 12, 4 / 4 | PASS | 2026-11-11 INGEST | see MEMORY section C and D-068 |
+| R14a / R14b / R14c / R14d | GPU | re-bank of the overwritten banks (D-066) + contrast jobs: shuf ladder / mvit ladder / stitching / GTSRB mnv3+shuf | 2026-11-11 | ✔ | R14a-d ingested+validated | 2/2, 2/2, 6/6, 5/5 | PASS | 2026-11-11 INGEST | R14d (113 conditions x 2 architectures) was the slowest |
+| R01c / R01d | CPU | ExDark index, style pool | S01 | ✔ | ingested+validated | 1 / 1 each | PASS | 2026-11-11 INGEST | R01f / R01g: only `cache_meta.csv` kept on Kaggle |
 
 ## 3. Experiment blocks
 
 | Block | Notebooks | Data complete | Analysis | Evidence |
 |---|---|---|---|---|
-| X1 | R02, R03 | ⬜ | A01 ⬜ | ⬜ |
-| X2 | – | – | A01 ⬜ | ⬜ |
-| X3 | R03 | ⬜ | A01 ⬜ | ⬜ |
-| X4 | R01a, R03 | ⬜ | A02 ⬜ | ⬜ |
-| X5 | R01a, R03 | ⬜ | A02 ⬜ | ⬜ |
-| X6 | R01b, R04–R06 | ⬜ | A04 ⬜ | ⬜ |
-| X7 | R02, R07 | ⬜ | A03 ⬜ | ⬜ |
-| X8 | R08a/b/c | ⬜ | A05 ⬜ | ⬜ |
-| X9 | R03, R09b, R12a/b | ⬜ | A05 ⬜ | ⬜ |
-| X10 | R09a/b | ⬜ | A04 ⬜ | ⬜ |
-| X11 | R03 | ⬜ | A03 ⬜ | ⬜ |
-| X12 | R01b, R03 | ⬜ | A02 ⬜ | ⬜ |
-| X13 | R10 | ⬜ | A04 ⬜ | ⬜ |
-| X14 | R11 | ⬜ | A04 ⬜ | ⬜ |
-| X15 | R00, all env.json | ⬜ | S15 ⬜ | ⬜ |
-| X16 | R12b, R03 | ⬜ | A05 ⬜ | ⬜ |
+| X1 | R02, R03 | ✅ | A01 ✅ | ✅ |
+| X2 | – | – | A01 ✅ | ✅ |
+| X3 | R03 | ✅ | A01 ✅ | ✅ |
+| X4 | R01a, R03 | ✅ | A02 ✅ | ✅ |
+| X5 | R01a, R03 | ✅ | A02 ✅ | ✅ |
+| X6 | R01b, R04–R06 | ✅ | A04 ✅ | ✅ |
+| X7 | R02, R07 | ✅ | A03 ✅ | ✅ |
+| X8 | R08a/b/c | ✅ | A05 ✅ | ✅ |
+| X9 | R03, R09b, R12a/b | ✅ | A05 ✅ | ✅ |
+| X10 | R09a/b | ✅ | A04 ✅ | ✅ |
+| X11 | R03 | ✅ | A03 ✅ | ✅ |
+| X12 | R01b, R03 | ✅ | A02 ✅ | ✅ |
+| X13 | R10 | ✅ | A04 ✅ | ✅ |
+| X14 | R11 | ✅ | A04 ✅ | ✅ |
+| X15 | R00, all env.json | ✅ | S15 ✅ | ✅ |
+| X16 | R12b, R03 | ✅ | A05 ✅ | ✅ |
+
+Hierarchical image-level intervals (X2.5) exist for X1-X5, X7, X11, X12 (A01-A03) and, since 2026-11-11, for most contrasts of X6, X10, X13 and X8a (A04 / A05); the remaining pairs wait for dataset sharing and the R14d ingest (MEMORY D-065 to D-067).
 
 ## 4. Budget
 
@@ -111,7 +120,8 @@ Status per vocabulary above. Run logistics live only in the private notes.
 | 2026-10-17 | Budget gate (S03 step 4) | Kaggle shows a **weekly GPU quota of 30 h** (found 2026-10-27 from a rejected push); the remaining hours cannot be read from the CLI. The projection was never compared with a pooled number and no SCHEDULE section 4 reduction was applied; with ~7.5 h still to launch the remaining work fits one week of quota, so the gate is moot unless failures force re-runs | human | moot |
 | 2026-11-01 | Silent run failures | Two runs ended in ERROR with no output and an empty log (R09b_s1 first attempt, R11_s2 first attempt). Both started late in the week and are consistent with the weekly quota running out mid-run (session killed, nothing saved); both were pushed again and the R09b_s1 re-run succeeded. Rule: start long notebooks soon after the weekly reset, and treat an ERROR with no log as a quota kill | Claude | yes (both re-runs succeeded) |
 | 2026-11-03 | Output datasets not yet created | The publisher notebooks of every finished notebook have run (R03-R12; the R08-R12 ones on 2026-11-03: 23 notebooks, 0.00-1.23 GB each, all printed PUBLISHER-OK), but a dataset exists only for the earlier outputs (X1, R03, R04 partly, R07). Creating a dataset is the human step: open the finished publisher and use New Dataset on its Output tab (list in the private notes), then verify it once with `tools/make_dataset_check.py`. No notebook still to be built consumes these datasets (the analyses read `results/`), so this only matters if the checkpoints or banks are wanted on Kaggle | human | no |
-| 2026-11-01 | F23 MobileViT normalisation | The MobileViT ImageNet weights expect un-normalised input; the frozen recipe normalises every model. Frozen raw-weights probes of MobileViT are hurt (probe 41.6 % clean vs 84.0 % on native input, R10_s3). Analyses must report both; the R08c raw-`imagenet` layer probes of MobileViT used the normalised input | analysis (S13/S14) | open |
+| 2026-11-11 | Datasets of several accounts | Output datasets are private to their owner and cannot be shared by the CLI (F10), so 60 contrast pairs (augmentation, MobileNetV3 ladder, prevention) and two re-banks wait until ten named datasets are shared with the account that runs them in the web UI (the exact list is in the private notes, section 'contrast sharing'); then `tools/make_S13b.py --shares` re-plans them (MEMORY D-067) | human | no |
+| 2026-11-01 | F23 MobileViT normalisation | The MobileViT ImageNet weights expect un-normalised input; the frozen recipe normalises every model. Frozen raw-weights probes of MobileViT are hurt (probe 41.6 % clean vs 84.0 % on native input, R10_s3). Analyses must report both; the R08c raw-`imagenet` layer probes of MobileViT used the normalised input | analysis (S13/S14) | **resolved 2026-11-11 (R13a / R13b, MEMORY D-068):** raw parts re-run on native input; the control shows the headline MobileViT results are insensitive |
 
 ## 6. Datasets (verification log)
 
