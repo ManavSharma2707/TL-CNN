@@ -43,10 +43,10 @@ SCHEMA = {
     # S08 (X16): debiased CKA of model pairs ('cka_pair') or Davies-Bouldin indices ('db') of one architecture
     'repr': ({'arch', 'models', 'what'}, set()),
     # S10 (X1-X3): image-level analysis A01 of one architecture's core logit bank (CPU only); `B` = bootstrap replicates
-    'a01': ({'arch', 'what'}, {'B'}),
+    'a01': ({'arch', 'what'}, {'B', 'metrics', 'pairs'}),
 }
 
-A01_KINDS = ('cells', 'ood', 'hboot', 'curves_core', 'curves_ext', 'curves_codec', 'lowlight', 'calibration')   # curves_* / lowlight: S11 (A02); calibration: S12 (A03)
+A01_KINDS = ('cells', 'ood', 'hboot', 'curves_core', 'curves_ext', 'curves_codec', 'lowlight', 'calibration', 'contrast')   # curves_* / lowlight: S11 (A02); calibration: S12 (A03); contrast: A04 / A05 hierarchical CIs
 
 HEATMAP_GRIDS = {'full': {'eps': [4, 8], 'n_images': 1000}, 'pilot': {'eps': [1, 2, 4, 8, 16], 'n_images': 200}}
 REPR_KINDS = ('cka_pair', 'db')
@@ -93,6 +93,12 @@ def validate_job(job):
                                f"{A01_KINDS}, got {job['arch']!r}/{job['what']!r}")
         if 'B' in job and (not isinstance(job['B'], int) or isinstance(job['B'], bool) or job['B'] < 1):
             raise JobSpecError(f"job {job.get('job_id')!r} (a01): B must be a positive integer")
+        if job['what'] == 'contrast':
+            from .a04jobs import validate_spec
+            try:
+                validate_spec(job)
+            except ValueError as e:
+                raise JobSpecError(str(e)) from None
     if t == 'import_ckpt':
         if job['arch'] not in ARCH_NAMES or job['seed'] not in (42, 123, 2026):
             raise JobSpecError(f"job {job.get('job_id')!r}: import_ckpt needs a long arch name and a "
@@ -198,6 +204,10 @@ def _validate_train(job):
             bad(f'variant must be the policy name {aug!r}')
         if job['epochs'] != TRAIN_EPOCHS[ds]:
             bad(f'policy runs use the frozen {TRAIN_EPOCHS[ds]} epochs')
+    elif variant == 'native':
+        # F23 control: the base recipe with the pretrained MobileViT weights fed their native un-normalised input
+        if job['arch'] != 'mobilevit' or job['regime'] != 'pre' or ds != 'c10' or iv is not None or job.get('start_ckpt') or job['epochs'] != TRAIN_EPOCHS[ds]:
+            bad("variant 'native' is the base recipe, 12 epochs, of the pretrained mobilevit on c10")
     elif iv is not None or job.get('start_ckpt'):
         _validate_intervention(job, bad)
     elif (job['epochs'] != TRAIN_EPOCHS[ds]) == (variant == 'base'):
@@ -331,8 +341,10 @@ def _validate_layerwise(job):
         p = m.split('__') if isinstance(m, str) else []
         return len(p) == 5 and p[0] == 'c10' and p[1] == ARCH_SHORT[job['arch']] and p[2] in regimes
     if t == 'stitch':
-        if job['front'] != 'imagenet' and not c10_model(job['front'], ('pre', 'scr')):
-            bad("front must be 'imagenet' (raw backbone) or a c10 pre / scr model id of this arch")
+        if job['front'] == 'imagenet_native' and job['arch'] != 'mobilevit':
+            bad("front 'imagenet_native' (the weights' un-normalised input, F23) is defined for mobilevit only")
+        if job['front'] not in ('imagenet', 'imagenet_native') and not c10_model(job['front'], ('pre', 'scr')):
+            bad("front must be 'imagenet' / 'imagenet_native' (raw backbone) or a c10 pre / scr model id of this arch")
         if not c10_model(job['back'], ('pre', 'scr')):
             bad('back must be a c10 pre / scr model id of this arch')
         if not isinstance(job['cut'], int) or not 1 <= job['cut'] <= STAGE_COUNT[job['arch']] - 1:
@@ -342,8 +354,10 @@ def _validate_layerwise(job):
     elif t == 'probe_layers':
         if job['what'] not in PROBE_KINDS:
             bad(f'what must be one of {sorted(PROBE_KINDS)}')
-        if not job['models'] or not all(m == 'imagenet' or c10_model(m, ('pre', 'scr')) for m in job['models']):
-            bad("models must be 'imagenet' or c10 pre / scr model ids of this arch")
+        if not job['models'] or not all(m in ('imagenet', 'imagenet_native') or c10_model(m, ('pre', 'scr')) for m in job['models']):
+            bad("models must be 'imagenet' / 'imagenet_native' or c10 pre / scr model ids of this arch")
+        if 'imagenet_native' in job['models'] and job['arch'] != 'mobilevit':
+            bad("'imagenet_native' (F23) is defined for mobilevit only")
         if not isinstance(job['n_images'], int) or job['n_images'] < 10:
             bad('n_images must be an integer >= 10')
     else:
@@ -435,6 +449,8 @@ def stitch_model_id(arch, front, back, cut):
     def tag(m):
         if m == 'imagenet':
             return 'raw'
+        if m == 'imagenet_native':
+            return 'rawn'
         p = m.split('__')
         return f'{p[2]}{p[3][1:]}'
     return f"c10__{ARCH_SHORT[arch]}__stch__{back.split('__')[3]}__F{tag(front)}B{tag(back)}c{cut}"

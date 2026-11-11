@@ -25,7 +25,7 @@ from .corruptions import jpeg
 from .data import CIFAR10, cifar10_loaders, cifar10_root, load_cifar10, make_dataloader, stratified_subset
 from .evaluate import evaluate_clean
 from .jobs import model_id, stitch_model_id
-from .models import Stitched, raw_imagenet_backbone
+from .models import Stitched, make_native_input, raw_imagenet_backbone
 from .seeding import seed_everything
 from .train import train_model
 from .trainjobs import _identity, _write_csv, effective_epochs, load_saved_model
@@ -59,10 +59,10 @@ def stitch(spec, ctx):
     seed_everything(seed)
     data, train_loader, val_loader, test_loader, _raw = cifar10_loaders(seed, num_workers=_nw())
     n_test = len(data['test'])
-    front = (raw_imagenet_backbone(arch) if spec['front'] == 'imagenet'
+    front = (raw_imagenet_backbone(arch) if spec['front'] in ('imagenet', 'imagenet_native')
              else load_saved_model(arch, spec['front'], ctx.ckpt_dir))
     back = load_saved_model(arch, spec['back'], ctx.ckpt_dir)
-    model = Stitched(front, back, arch, cut)
+    model = Stitched(front, back, arch, cut, front_native=spec['front'] == 'imagenet_native')
     del front, back
     trainable = [n for n, p in model.named_parameters() if p.requires_grad]
     if not trainable or any(not n.startswith('stitch.') for n in trainable):
@@ -74,7 +74,7 @@ def stitch(spec, ctx):
     clean = evaluate_clean(model, test_loader, device)
     final = ckpt_path(mid, ctx.ckpt_dir)
     state = {k: v.detach().cpu() for k, v in model.state_dict().items()}
-    torch.save({'best_model': state, 'kind': 'stitched', 'arch': arch, 'cut': cut, 'front_nc': model.front_nc,
+    torch.save({'best_model': state, 'kind': 'stitched', 'arch': arch, 'cut': cut, 'front_nc': model.front_nc, 'front_native': model.front_native,
                 'front': spec['front'], 'back': spec['back'], 'best_epoch': hist['best_epoch'], 'best_val_acc': best_val,
                 'metrics_history': hist, 'model_id': mid, 'spec': spec, 'revcore_sha': ctx.sha}, final + '.tmp')
     os.replace(final + '.tmp', final)
@@ -124,6 +124,8 @@ def _raw_val_images(n, seed=PROBE_IMAGES_SEED):
 def _load_probe_model(arch, mid, ctx):
     if mid == 'imagenet':
         return raw_imagenet_backbone(arch), f'imagenet__{arch}', -1, 'raw'
+    if mid == 'imagenet_native':                      # F23: the same weights on the un-normalised input they were trained on
+        return make_native_input(raw_imagenet_backbone(arch), arch), f'imagenet_native__{arch}', -1, 'raw_native'
     p = mid.split('__')
     return load_saved_model(arch, mid, ctx.ckpt_dir), mid, int(p[3][1:]), p[2]
 

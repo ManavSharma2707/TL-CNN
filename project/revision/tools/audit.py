@@ -31,7 +31,9 @@ CTX = os.path.join(os.path.dirname(os.path.dirname(REV)), 'Context', 'revision',
 # content-checked by tools/make_dataset_check.py) and the Kaggle check notebooks (no results)
 NOT_INGESTED = {'R01b': 'output not kept by the platform; pieces re-run as R01c-R01g', 'R01c': 'merged into the ext cache dataset', 'R01d': 'merged into the ext cache dataset',
                 'R01f': 'merged into the ext cache dataset', 'R01g': 'merged into the ext cache dataset', 'R09chk': 'check notebook (no result files)',
-                'R10chk': 'check notebook (no result files)', 'R12chk': 'check notebook (no result files)'}
+                'R10chk': 'check notebook (no result files)', 'R12chk': 'check notebook (no result files)',
+                'C_ladder_mnv3_p1': 'pending: needs datasets of several accounts shared and a re-bank (MEMORY D-066 / D-067)',
+                'C_prev_p2': 'pending: needs datasets of several accounts shared and a re-bank (MEMORY D-066 / D-067)'}
 
 ANALYSES = {  # script -> (output globs, input globs), all under results/merged
     'A01_core.py': (['A01_core_metrics.csv', 'A01_mce.csv', 'stats_A01.csv', 'A01_claim_coverage.csv'], ['A01?_s?_a01_*.csv']),
@@ -142,7 +144,7 @@ def check_evidence(problems):
 
 def by_design(dataset, regime, variant):
     """Blocks with fewer than 3 seeds that the experiment design itself prescribes (EXPERIMENTS X6b / X7 / X8b / X8c / X14)."""
-    if re.fullmatch(r'F(?:pre|scr|raw)\d*B(?:pre|scr)\d+c\d+', variant):
+    if re.fullmatch(r'F(?:pre|scr|rawn|raw)\d*B(?:pre|scr)\d+c\d+', variant):
         return 'X8c stitching: one stitched model per seed pair and cut'
     if re.fullmatch(r'reinitO\d+', variant):
         return 'X8b single-stage map: seeds 42 and 123 (reduction r8)'

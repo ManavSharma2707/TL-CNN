@@ -323,6 +323,25 @@ def raw_imagenet_backbone(arch):
     return build_model(arch, pretrained=True, num_classes=1000)
 
 
+class _Unnormalise:
+    """Forward pre-hook: x_normalised * std + mean = the raw [0, 1] image (F23)."""
+
+    def __call__(self, module, args):
+        x = args[0]
+        mean = torch.tensor(config.IMAGENET_MEAN, device=x.device, dtype=x.dtype).view(1, 3, 1, 1)
+        std = torch.tensor(config.IMAGENET_STD, device=x.device, dtype=x.dtype).view(1, 3, 1, 1)
+        return (x * std + mean,) + tuple(args[1:])
+
+
+def make_native_input(model, arch):
+    """F23: let a model that receives ImageNet-normalised batches (every pipeline of the frozen recipe) see the raw [0, 1] image its
+    weights were trained on (timm mobilevit_xxs.cvnets_in1k has mean 0 / std 1). The inverse normalisation is a forward pre-hook on
+    the first stage, so it also holds when the stages are run one by one (`forward_units`, stitching, layer probes). No parameter or
+    state-dict key changes; loading a saved state needs the same call on the freshly built model."""
+    stages(model, arch)[0].register_forward_pre_hook(_Unnormalise())
+    return model
+
+
 def intervene(model, arch, iv, seed, transplant_model=None):
     """Apply the `intervention` dict of a train spec. Keys: reinit_first k, reinit_last k, reinit_only i, shrink_perturb
     {first: k}, transplant_from {first: k} (the donor model is `transplant_model`), freeze_first k, lr_mult {first: k, mult: m}.
@@ -375,11 +394,13 @@ class Stitched(nn.Module):
     `front_model` may be a 1000-class raw ImageNet backbone (its head is never used); `front_nc` records its class count so
     that `Stitched.shell` can rebuild the module for loading a saved state."""
 
-    def __init__(self, front_model, back_model, arch, cut, img_size=128):
+    def __init__(self, front_model, back_model, arch, cut, img_size=128, front_native=False):
         super().__init__()
-        self.arch, self.cut = arch, cut
+        self.arch, self.cut, self.front_native = arch, cut, bool(front_native)
         self.front_nc = _num_classes_of(front_model, arch)
         self.front, self.back = copy.deepcopy(front_model), copy.deepcopy(back_model)
+        if self.front_native:                         # F23: the raw front sees the un-normalised input of its weights
+            make_native_input(self.front, arch)
         for p in list(self.front.parameters()) + list(self.back.parameters()):
             p.requires_grad_(False)
         with torch.no_grad():
@@ -391,10 +412,10 @@ class Stitched(nn.Module):
         self.stitch = nn.Sequential(nn.Conv2d(c_in, c_out, 1, bias=False), nn.BatchNorm2d(c_out))
 
     @classmethod
-    def shell(cls, arch, cut, front_nc=10, img_size=128):
+    def shell(cls, arch, cut, front_nc=10, img_size=128, front_native=False):
         """Randomly initialised Stitched of the right shapes, to `load_state_dict` a saved one into."""
         return cls(build_model(arch, pretrained=False, num_classes=front_nc), build_model(arch, pretrained=False),
-                   arch, cut, img_size)
+                   arch, cut, img_size, front_native)
 
     def train(self, mode=True):
         super().train(mode)

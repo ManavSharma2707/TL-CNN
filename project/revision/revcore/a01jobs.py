@@ -375,7 +375,9 @@ WHATS = {'cells': job_cells, 'ood': job_ood, 'hboot': job_hboot}
 
 def a01(spec, ctx):
     arch = spec['arch']
-    from . import a02jobs, a03jobs
+    from . import a02jobs, a03jobs, a04jobs
+    if spec['what'] in a04jobs.WHATS:                      # hierarchical CIs of paired model contrasts (A04 / A05)
+        return a04jobs.run(spec, ctx)
     if spec['what'] in a02jobs.WHATS:                      # S11 parts (X4, X5, X12) build their own banks (core and ext5)
         return a02jobs.run(spec, ctx)
     if spec['what'] in a03jobs.WHATS:                      # S12 (X11): calibration remedies

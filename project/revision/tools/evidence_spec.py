@@ -62,10 +62,11 @@ add('R1.4', title='Frequency sensitivity versus the unvalidated texture mechanis
           ('stats_A05_bandpass.csv', "metric=='lp_auc'", STAT, 'Low-pass retention AUC'),
           ('A05_association.csv', None, ['scope', 'n_models', 'spearman', 'p', 'partial_spearman_clean_regime', 'partial_p'], 'Association across models'),
           ('A05_lowpass_aug.csv', "contrast=='pre_lowpass-pre_base' and metric=='jpeg5'", ['arch', 'contrast', 'metric', 'n_seeds', 'mean_a', 'mean_b', 'mean_diff', 'p_t', 'p_t_holm'], 'Low-pass augmentation (causal test)'),
-          ('stats_A05_shape.csv', "cond_id_or_group=='alpha=mean'", STAT, 'Shape bias')],
-    files=['results/merged/A05_freq_heatmap_stats.csv', 'results/merged/stats_A05_bandpass.csv', 'results/merged/A05_association.csv', 'results/merged/A05_lowpass_aug.csv', 'results/merged/stats_A05_shape.csv',
+          ('stats_A05_shape.csv', "cond_id_or_group=='alpha=mean'", STAT, 'Shape bias'),
+          ('A05_proxy_correlation.csv', None, ['scope', 'n_models', 'pearson_r', 'pearson_p', 'spearman_rho', 'spearman_p'], 'Eq. 4 proxy vs shape bias')],
+    files=['results/merged/A05_proxy_correlation.csv', 'results/merged/A05_freq_heatmap_stats.csv', 'results/merged/stats_A05_bandpass.csv', 'results/merged/A05_association.csv', 'results/merged/A05_lowpass_aug.csv', 'results/merged/stats_A05_shape.csv',
            FIG + 'A05_fig_fourier_radial.png', FIG + 'A05_fig_bandpass_vs_jpeg.png'],
-    caveats=['The v1 Eq. 4 texture proxy was not recomputed (its definition is not in the revision documents), so the proxy-vs-shape-bias correlation over 30 models is not reported.',
+    caveats=['The v1 Eq. 4 texture proxy was recomputed for the 30 ext5 models and is not validated (r = -0.70 with shape bias; -0.91 / -0.94 / -0.97 within architectures; +0.66 within scratch): it tracks the regime, not shape bias.',
              'Heat-map and low-pass-augmentation blocks have 3 seeds; the frequency association is across models and is observational.'])
 
 add('R1.5', title='Controlled interventions and per-layer frequency response instead of re-initialisation alone',
@@ -79,10 +80,12 @@ add('R1.5', title='Controlled interventions and per-layer frequency response ins
            ['arch', 'intervention', 'recovery_of_jpeg_deficit', 'recovery_sd', 'clean_cost', 'n_seeds'], 'Recovery of the JPEG deficit (MobileNetV3)'),
           ('stats_A05_ladder.csv', "metric=='jpeg5' and contrast.str.endswith('reinitF0') and contrast.str.startswith('reinitF')", ['arch', 'contrast', 'mean_a', 'mean_b', 'mean_diff', 'p_t', 'p_t_holm'], 'Ladder vs the k = 0 control'),
           ('stats_A05_stitching.csv', "metric=='retention' and cut>=2", ['arch', 'cut', 'cond_id_or_group', 'mean_a', 'mean_b', 'mean_diff', 'p_t'], 'Stitching front-donor effect (retention)'),
-          ('A05_first_divergence.csv', "variant=='jpeg_q5' and metric=='rdelta'", ['metric', 'variant', 'arch', 'n_layers', 'n_sig_layers', 'first_diverging_layer'], 'Per-layer divergence')],
-    files=['results/merged/A05_ladder.csv', 'results/merged/stats_A05_ladder.csv', 'results/merged/A05_stitching.csv', 'results/merged/A05_layer_pre_scr.csv', 'results/merged/A05_first_divergence.csv', 'results/merged/A05_cka_ft.csv',
+          ('A05_first_divergence.csv', "variant=='jpeg_q5' and metric=='rdelta'", ['metric', 'variant', 'arch', 'n_layers', 'n_sig_layers', 'first_diverging_layer'], 'Per-layer divergence'),
+          ('A05_convergence_verdict.csv', None, ['arch', 'method', 'verdict'], 'Convergence verdict across X8a / b / c / d'),
+          ('stats_A05_mvit_native.csv', "contrast=='native_front-normalised_front' and metric=='retention'", ['arch', 'contrast', 'metric', 'mean_a', 'mean_b', 'mean_diff', 'p_t'], 'MobileViT raw front on native vs normalised input (F23)')],
+    files=['results/merged/A05_convergence_verdict.csv', 'results/merged/stats_A0405_hier.csv', 'results/merged/stats_A05_mvit_native.csv', 'results/merged/A05_ladder.csv', 'results/merged/stats_A05_ladder.csv', 'results/merged/A05_stitching.csv', 'results/merged/A05_layer_pre_scr.csv', 'results/merged/A05_first_divergence.csv', 'results/merged/A05_cka_ft.csv',
            FIG + 'A05_fig_ladder.png', FIG + 'A05_fig_layer_rdelta.png'],
-    caveats=['Ladders and stitching have 3 seeds (single-stage map 2): paired t only; the exact Wilcoxon test is not informative below n = 6.',
+    caveats=['Ladders and stitching have 3 seeds (single-stage map 2): the paired t test is the primary statement (the exact Wilcoxon test is not informative below n = 6); hierarchical seed x image intervals are in stats_A0405_hier.csv and are optimistic with 3 seeds.',
              'Stitching pairs are matched by the back receiver; the stitching penalty is the clean accuracy of the type 3 / 4 controls (see A05_stitching.csv).',
              'Divergence from the first layer means localisation to early layers is not exclusive: early stages are sufficient, not the only place.'])
 
@@ -219,7 +222,7 @@ add('B7', title='Real-codec study with proven encoders and operating points', ve
 add('B8', title='Cue-conflict with ImageNet-normalised stimuli and enough decisive pairs', verdict='supported — redone with 3,600 pairs, 9-way masked decisions, ImageNet normalisation; pretrained models are more shape-biased',
     numbers=['Shape bias pre vs scr (5 seeds, mean over alpha): +0.040 / +0.049 / +0.042 (Holm <= 0.007); about 1,400 decisive pairs per model-alpha instead of 41-74.'],
     rows=[('stats_A05_shape.csv', "cond_id_or_group=='alpha=mean'", STAT, 'Shape bias'), ('A05_shape.csv', "alpha=='0.5' and seed==42", ['model_id', 'alpha', 'n_pairs', 'n_decisive', 'shape_bias', 'ci_lo', 'ci_hi'], 'Per-model rows (seed 42)')],
-    files=['results/merged/A05_shape.csv', 'results/merged/stats_A05_shape.csv', 'results/merged/R12b_cue_conflict.csv'], caveats=['The texture proxy correlation over 30 models is not reported (definition unavailable).'])
+    files=['results/merged/A05_shape.csv', 'results/merged/stats_A05_shape.csv', 'results/merged/R12b_cue_conflict.csv'], caveats=['The Eq. 4 proxy was recomputed (see A05_proxy_correlation.csv): not validated, so it is not used.'])
 add('B9', title='Low-light reversal at scale', verdict='supported — with chance-level cells flagged, the reversal with noise is real in all three architectures',
     numbers=['Additive grid (30 cells, McNemar-Fisher + Holm): pretrained significantly worse in 6 / 20 / 13 cells and better in 10 / 6 / 7; 17 / 10 / 15 cells are near chance for at least one arm. ExDark: pretrained better in every lighting type for MobileNetV3 and MobileViT, advantage shrinking with estimated noise (Spearman -0.78 / -0.90, ShuffleNetV2 n.s.).'],
     rows=[('A02_lowlight.csv', "family=='add' and cell.str.endswith('_n0.06')", ['arch', 'cell', 'acc_pre', 'acc_scr', 'diff', 'hb_lo', 'hb_hi', 'p_holm', 'near_chance', 'reversal_significant'], 'Additive grid, sigma = 0.06 column')],
@@ -240,7 +243,7 @@ add('B13', title='Crossover with uncertainty, the same seeds as the deficits, an
 add('B14', title='Statistics that can detect effects at n > 3', verdict='supported — n = 10 for the core grid (minimum exact Wilcoxon p = 0.002), MobileViT included, full 10,000-image cells',
     numbers=['Wilcoxon exact p = 0.0020 for every consistent contrast at n = 10; BCa and hierarchical intervals are non-degenerate; 10,000 images per cell.'],
     rows=[('stats_A01.csv', "family=='headline' and metric in ['mce','acc']", ['arch', 'metric', 'cond_id_or_group', 'n_seeds', 'p_t', 'p_w', 'bca_lo', 'bca_hi', 'hboot_lo', 'hboot_hi', 'min_detectable_dz'], 'Headline statistics')],
-    files=['results/merged/stats_A01.csv'], caveats=['Secondary blocks (3 seeds) are flagged.'])
+    files=['results/merged/stats_A01.csv', 'results/merged/A01_per_seed_values.csv', 'results/merged/A01_per_seed_diffs.csv'], caveats=['Secondary blocks (3 seeds) are flagged.'])
 add('B15', title='Layer ladder with the k = 0 control, clean accuracy, three architectures and single-stage maps', verdict='supported — see R1.5',
     numbers=['k = 0 control leaves JPEG q5 unchanged; ladders in all three architectures; single-stage map for MobileNetV3 (stage 2 alone +23.8).'],
     rows=[('A05_ladder.csv', "model_id=='summary' and intervention.str.startswith('reinitO')", ['arch', 'intervention', 'recovery_of_jpeg_deficit', 'clean_cost', 'n_seeds'], 'Single-stage re-initialisation')],

@@ -25,7 +25,7 @@ from .corruptions import jpeg
 from .data import cifar10_loaders, cifar10_root, subset_train_loader
 from .evaluate import evaluate_clean
 from .jobs import model_id, phase0_ckpt_name
-from .models import build_model, intervene
+from .models import build_model, intervene, make_native_input
 from .seeding import seed_everything
 from .train import train_model
 from .transforms import normalize_batch
@@ -99,6 +99,8 @@ def load_saved_model(arch, model_id_, ckpt_dir, num_classes=10):
             return build_model(arch, pretrained=False, num_classes=num_classes)
         raise config.InputNotFound(f'checkpoint {model_id_}.pt not found in {ckpt_dir} or under the inputs')
     model = build_model(arch, pretrained=False, num_classes=num_classes)
+    if model_id_.split('__')[-1] == 'native':          # F23: native-input control models keep their input convention
+        make_native_input(model, arch)
     model.load_state_dict(best_state_of(load_checkpoint(path, map_location='cpu')))
     return model
 
@@ -162,6 +164,8 @@ def train(spec, ctx):
             model = build_model(arch, pretrained=False)
     else:
         model = build_model(arch, pretrained=(regime == 'pre'))
+        if variant == 'native':                       # F23 control: the pretrained weights see their native [0, 1] input
+            make_native_input(model, arch)
     spe = len(train_loader)
     log_traj = spec.get('log_traj', True)
     snap_id = lambda e: model_id(spec['dataset'], arch, regime, seed, f'ep{e}')  # noqa: E731

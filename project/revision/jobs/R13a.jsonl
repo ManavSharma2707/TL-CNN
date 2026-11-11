@@ -1,0 +1,12 @@
+{"arch": "mobilevit", "back": "c10__mvit__scr__s42__base", "cut": 2, "epochs": 2, "front": "imagenet_native", "job_id": "R13a__stitch__mvit__s42__FrawnBscr42c2", "seed": 42, "type": "stitch"}
+{"arch": "mobilevit", "back": "c10__mvit__scr__s123__base", "cut": 2, "epochs": 2, "front": "imagenet_native", "job_id": "R13a__stitch__mvit__s123__FrawnBscr123c2", "seed": 123, "type": "stitch"}
+{"arch": "mobilevit", "back": "c10__mvit__scr__s2026__base", "cut": 2, "epochs": 2, "front": "imagenet_native", "job_id": "R13a__stitch__mvit__s2026__FrawnBscr2026c2", "seed": 2026, "type": "stitch"}
+{"arch": "mobilevit", "back": "c10__mvit__scr__s42__base", "cut": 3, "epochs": 2, "front": "imagenet_native", "job_id": "R13a__stitch__mvit__s42__FrawnBscr42c3", "seed": 42, "type": "stitch"}
+{"arch": "mobilevit", "back": "c10__mvit__scr__s123__base", "cut": 3, "epochs": 2, "front": "imagenet_native", "job_id": "R13a__stitch__mvit__s123__FrawnBscr123c3", "seed": 123, "type": "stitch"}
+{"arch": "mobilevit", "back": "c10__mvit__scr__s2026__base", "cut": 3, "epochs": 2, "front": "imagenet_native", "job_id": "R13a__stitch__mvit__s2026__FrawnBscr2026c3", "seed": 2026, "type": "stitch"}
+{"arch": "mobilevit", "job_id": "R13a__bank__mvit__c2", "models": ["c10__mvit__stch__s42__FrawnBscr42c2", "c10__mvit__stch__s123__FrawnBscr123c2", "c10__mvit__stch__s2026__FrawnBscr2026c2"], "notes": "X8c type 5 with the native-input raw front (F23)", "profile": "stitch", "type": "bank"}
+{"arch": "mobilevit", "job_id": "R13a__bank__mvit__c3", "models": ["c10__mvit__stch__s42__FrawnBscr42c3", "c10__mvit__stch__s123__FrawnBscr123c3", "c10__mvit__stch__s2026__FrawnBscr2026c3"], "notes": "X8c type 5 with the native-input raw front (F23)", "profile": "stitch", "type": "bank"}
+{"arch": "mobilevit", "job_id": "R13a__probe__mvit__rdelta", "models": ["imagenet_native"], "n_images": 2000, "type": "probe_layers", "what": "rdelta"}
+{"arch": "mobilevit", "job_id": "R13a__probe__mvit__cka_jpeg", "models": ["imagenet_native"], "n_images": 2000, "type": "probe_layers", "what": "cka_jpeg"}
+{"arch": "mobilevit", "job_id": "R13a__probe__mvit__gratings", "models": ["imagenet_native"], "n_images": 2000, "type": "probe_layers", "what": "gratings"}
+{"arch": "mobilevit", "job_id": "R13a__probe__mvit__band", "models": ["imagenet_native"], "n_images": 2000, "type": "probe_layers", "what": "band"}

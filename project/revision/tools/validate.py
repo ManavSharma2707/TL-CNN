@@ -99,7 +99,7 @@ def generic(nb_id, raw, mans):
             for c in need:
                 # import_check.csv: a library list; cue_pairs.csv: the 3,600-row stimulus design of X9e (content / style
                 # indices, no model) -- neither is a per-model result table
-                if os.path.basename(f) not in ('import_check.csv', 'cue_pairs.csv') and c not in df.columns:
+                if os.path.basename(f) not in ('import_check.csv', 'cue_pairs.csv', 'exdark4_index.csv') and c not in df.columns:
                     problems.append(f'{jid}/{os.path.basename(f)}: missing identity column {c}')
     return problems, info
 
@@ -661,6 +661,59 @@ def a03_nb(raw):
     return problems, info
 
 
+def contrast_nb(raw):
+    """Contrast notebooks (C_*): every (pair, metric) row has an interval around its difference, and the point means of both arms equal the values recomputed
+    from the already-ingested bank metrics tables (the contrast job reads the stored predictions, so accuracies agree exactly)."""
+    problems, info = [], {}
+    nb = os.path.basename(raw)
+    man = {}
+    for l in open(os.path.join(REV, 'jobs', f'{nb}.jsonl'), encoding='utf-8'):
+        if l.strip():
+            j = json.loads(l)
+            man[j['job_id']] = j
+    acc = None
+    for f in glob.glob(os.path.join(RES, 'merged', 'R*_metrics.csv')):
+        if not {'job_id', 'model_id', 'cond_id', 'acc'} <= set(pd.read_csv(f, nrows=0).columns):
+            continue
+        d = pd.read_csv(f, usecols=['job_id', 'model_id', 'cond_id', 'acc'])
+        d = d[~d.job_id.str.contains('mcdrop')].dropna(subset=['cond_id', 'acc']).drop_duplicates(['model_id', 'cond_id'])
+        acc = d if acc is None else pd.concat([acc, d[~d.set_index(['model_id', 'cond_id']).index.isin(acc.set_index(['model_id', 'cond_id']).index)]])
+    acc = acc.set_index(['model_id', 'cond_id']).acc
+    n_rows = 0
+    for f in glob.glob(os.path.join(raw, 'out', '*', 'a04_contrast.csv')):
+        df = pd.read_csv(f)
+        job = man[os.path.basename(os.path.dirname(f))]
+        want = sum(len([m for m in job['metrics'] if not p.get('metrics') or m['name'] in p['metrics']]) for p in job['pairs'])
+        if len(df) != want:
+            problems.append(f'{os.path.basename(os.path.dirname(f))}: {len(df)} rows, the manifest implies {want}')
+        bad = df[(df.mean_diff < df.hboot_lo - 1e-9) | (df.mean_diff > df.hboot_hi + 1e-9)]
+        if len(bad) > 0.1 * len(df):
+            problems.append(f'{len(bad)} of {len(df)} differences outside their own interval')
+        mets = {m['name']: m for m in job['metrics']}
+        pairs = {p['name']: p for p in job['pairs']}
+
+        def val(mid, m):
+            g = lambda cs: float(np.mean([acc[(mid, c)] for c in cs]))                                  # noqa: E731
+            if m['kind'] == 'acc':
+                return g(m['conds'])
+            if m['kind'] == 'ce':
+                return float(np.mean([1 - g(gr) / 100 for gr in m['groups']]))
+            return g(m['num']) / g(m['den'])
+        worst = 0.0
+        for _, r in df.iterrows():
+            p, m = pairs[r.pair], mets[r.metric]
+            for arm, col in (('a', 'mean_a'), ('b', 'mean_b')):
+                ref = float(np.mean([val(mid, m) for mid in p[arm]]))
+                worst = max(worst, abs(ref - r[col]))
+        tol = 0.0101 if nb == 'R14c' else 1e-3 if nb == 'R14d' else 1e-4                                  # float32 means (3e-6 points); re-evaluated stitched models may differ by one image (0.01 points), re-banked GTSRB models by a fraction of an image of the 1,000-image C-style subsets
+        if worst > tol:
+            problems.append(f'{os.path.basename(os.path.dirname(f))}: arm means differ from the ingested metrics tables by up to {worst:.2e}')
+        n_rows += len(df)
+        info[os.path.basename(os.path.dirname(f))] = {'rows': len(df), 'max_abs_diff_vs_metrics_tables': worst}
+    info['rows'] = n_rows
+    return problems, info
+
+
 SPECIFIC = {'R00': r00, 'R01a': r01a, 'R01b': r01b, 'R03a': r03, 'R03b': r03, 'R03c_s1': r03, 'R03c_s2': r03, 'R07c': r03,
             **{nb: layerwise_nb for nb in ('R08a_s1', 'R08a_s2', 'R08b_s1', 'R08b_s2', 'R08c_s1', 'R08c_s1b', 'R08c_s2')},
             **{f'{nb}_s{k}': s07_nb for nb in ('R09a', 'R09b') for k in (1, 2, 3, 4)},
@@ -689,8 +742,8 @@ def main(argv):
         print(f'no manifest found for {nb_id}')
         return 2
     problems, info = generic(nb_id, raw, mans)
-    if nb_id in SPECIFIC:
-        p2, i2 = SPECIFIC[nb_id](raw)
+    if nb_id in SPECIFIC or nb_id.startswith(('C_', 'R14')):
+        p2, i2 = (SPECIFIC[nb_id] if nb_id in SPECIFIC else contrast_nb)(raw)
         problems += p2
         info.update(i2)
     print(json.dumps(info, indent=2, default=str))

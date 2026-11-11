@@ -161,10 +161,10 @@ def _layerwise_inputs(jobs):
             need.add((j.get('intervention') or {}).get('transplant_from', {}).get('model', ''))
         elif t == 'stitch':
             need.add(j['back'])
-            (raw.add(j['arch']) if j['front'] == 'imagenet' else need.add(j['front']))
+            (raw.add(j['arch']) if j['front'] in ('imagenet', 'imagenet_native') else need.add(j['front']))
         elif t == 'probe_layers':
             for m in j['models']:
-                (raw.add(j['arch']) if m == 'imagenet' else need.add(m))
+                (raw.add(j['arch']) if m in ('imagenet', 'imagenet_native') else need.add(m))
         elif t == 'cka_ft':
             need.add(mk_model_id('c10', j['arch'], 'pre', j['seed'], 'base'))
         elif t in ('heatmap', 'cue_conflict', 'repr'):
@@ -286,10 +286,14 @@ def _a01_bank(arch, conds, ext_conds=()):
 
 
 def _a01_requirements(jobs):
-    from . import a01jobs, a02jobs, a03jobs
+    from . import a01jobs, a02jobs, a03jobs, a04jobs
     need, need_ext, exdark = {}, {}, False
+    contrast = []
     for j in jobs:
         if j['type'] != 'a01':
+            continue
+        if j['what'] in a04jobs.WHATS:
+            contrast.append(j)
             continue
         if j['what'] in a03jobs.WHATS:
             need.setdefault(j['arch'], set()).update(a03jobs.conditions() + ['clean_val'])
@@ -316,6 +320,12 @@ def _a01_requirements(jobs):
             for arch in sorted(set(need) | set(need_ext))]
     if exdark:
         reqs.append(('tlcnn-cache-ext (holds exdark4_index.csv)', _ext_index, 'R01b output, published as a dataset'))
+    banked = {(j['arch']) for j in jobs if j['type'] == 'bank'}                          # banks produced by this notebook itself are not inputs
+    for j in contrast:
+        if j['arch'] in banked:
+            continue
+        reqs.append((f'logit banks for the contrast job {j["job_id"]} ({len(a04jobs.spec_models(j))} models, {len(a04jobs.spec_conditions(j))} conditions of {j["arch"]})',
+                     (lambda jj=j: a04jobs.check_inputs(jj)), 'the output datasets of the notebooks that trained / banked these models (see the notebook header)'))
     return reqs
 
 

@@ -1,0 +1,210 @@
+[
+ {
+  "notebook": "C_R04a",
+  "part": "p4",
+  "jobs": 3,
+  "pairs": 3,
+  "datasets": [
+   "tlcnn-out-r04a-s1"
+  ]
+ },
+ {
+  "notebook": "C_R04b",
+  "part": "p3",
+  "jobs": 1,
+  "pairs": 1,
+  "datasets": [
+   "tlcnn-out-r04b"
+  ]
+ },
+ {
+  "notebook": "C_R04c",
+  "part": "p2",
+  "jobs": 1,
+  "pairs": 1,
+  "datasets": [
+   "tlcnn-out-r04c"
+  ]
+ },
+ {
+  "notebook": "C_R04d",
+  "part": "p4",
+  "jobs": 1,
+  "pairs": 1,
+  "datasets": [
+   "tlcnn-out-r04d"
+  ]
+ },
+ {
+  "notebook": "C_R05a",
+  "part": "p3",
+  "jobs": 1,
+  "pairs": 3,
+  "datasets": [
+   "tlcnn-out-r05a"
+  ]
+ },
+ {
+  "notebook": "C_R05b",
+  "part": "p2",
+  "jobs": 1,
+  "pairs": 3,
+  "datasets": [
+   "tlcnn-out-r05b"
+  ]
+ },
+ {
+  "notebook": "C_R05c",
+  "part": "p1",
+  "jobs": 1,
+  "pairs": 3,
+  "datasets": [
+   "tlcnn-out-r05c"
+  ]
+ },
+ {
+  "notebook": "C_R06a",
+  "part": "p1",
+  "jobs": 1,
+  "pairs": 1,
+  "datasets": [
+   "tlcnn-out-r06a"
+  ]
+ },
+ {
+  "notebook": "C_R06bc",
+  "part": "p1",
+  "jobs": 1,
+  "pairs": 1,
+  "datasets": [
+   "tlcnn-out-r06b",
+   "tlcnn-out-r06c"
+  ]
+ },
+ {
+  "notebook": "C_R06d",
+  "part": "p2",
+  "jobs": 1,
+  "pairs": 1,
+  "datasets": [
+   "tlcnn-out-r06d"
+  ]
+ },
+ {
+  "notebook": "C_aug_mnv3_p1",
+  "part": "p1",
+  "jobs": 1,
+  "pairs": 9,
+  "datasets": [
+   "tlcnn-out-r03a",
+   "tlcnn-out-r09a-s1",
+   "tlcnn-out-r09b-s3"
+  ]
+ },
+ {
+  "notebook": "C_aug_shuf_p2",
+  "part": "p2",
+  "jobs": 1,
+  "pairs": 6,
+  "datasets": [
+   "tlcnn-out-r03b",
+   "tlcnn-out-r09a-s2"
+  ]
+ },
+ {
+  "notebook": "C_aug_shuf_p4",
+  "part": "p4",
+  "jobs": 1,
+  "pairs": 1,
+  "datasets": [
+   "tlcnn-out-r09b-s4"
+  ]
+ },
+ {
+  "notebook": "C_prev_p2",
+  "part": "p2",
+  "jobs": 1,
+  "pairs": 4,
+  "datasets": [
+   "tlcnn-out-r11-s1",
+   "tlcnn-out-r11-s3"
+  ]
+ },
+ {
+  "notebook": "C_dataeff_p1",
+  "part": "p1",
+  "jobs": 1,
+  "pairs": 1,
+  "datasets": [
+   "tlcnn-out-r03a"
+  ]
+ },
+ {
+  "notebook": "C_dataeff_p2",
+  "part": "p2",
+  "jobs": 1,
+  "pairs": 5,
+  "datasets": [
+   "tlcnn-out-r03b",
+   "tlcnn-out-r10-s2"
+  ]
+ },
+ {
+  "notebook": "C_dataeff_p3",
+  "part": "p3",
+  "jobs": 1,
+  "pairs": 5,
+  "datasets": [
+   "tlcnn-out-r03c-s1",
+   "tlcnn-out-r10-s3"
+  ]
+ },
+ {
+  "notebook": "C_dataeff_p4",
+  "part": "p4",
+  "jobs": 1,
+  "pairs": 4,
+  "datasets": [
+   "tlcnn-out-r10-s1"
+  ]
+ },
+ {
+  "notebook": "C_ladder_mnv3_p1",
+  "part": "p1",
+  "jobs": 1,
+  "pairs": 21,
+  "datasets": [
+   "tlcnn-out-r03a",
+   "tlcnn-out-r08a-s1"
+  ]
+ },
+ {
+  "notebook": "C_ladder_shuf",
+  "part": "p2",
+  "jobs": 1,
+  "pairs": 11,
+  "datasets": [
+   "tlcnn-out-r03b",
+   "tlcnn-out-r08b-s1"
+  ]
+ },
+ {
+  "notebook": "C_ladder_mvit",
+  "part": "p3",
+  "jobs": 1,
+  "pairs": 11,
+  "datasets": [
+   "tlcnn-out-r03c-s1",
+   "tlcnn-out-r08b-s2"
+  ]
+ },
+ {
+  "notebook": "C_stitch",
+  "part": "p4",
+  "jobs": 3,
+  "pairs": 22,
+  "datasets": [
+   "tlcnn-out-r08c-s2"
+  ]
+ }
+]

@@ -32,7 +32,7 @@ from torch.utils.data import DataLoader
 from . import condsets, config, metrics
 from .checkpoint import best_state_of, load_checkpoint
 from .conditions import PROFILES, get as get_condition
-from .models import Stitched, build_model
+from .models import Stitched, build_model, make_native_input
 from .seeding import deterministic_rng, seed_worker
 from .train import TimeBudgetExceeded
 from .transforms import normalize_batch
@@ -110,7 +110,9 @@ def load_models(arch, model_ids, device, ckpt_dir=None, allow_random_in_smoke=Tr
         else:
             ck = load_checkpoint(path, map_location='cpu')
             if ck.get('kind') == 'stitched':          # X8c: the whole Stitched state (front + stitch layer + back) is stored
-                model = Stitched.shell(arch, ck['cut'], ck['front_nc'])
+                model = Stitched.shell(arch, ck['cut'], ck['front_nc'], front_native=ck.get('front_native', False))
+            elif info['variant'] == 'native':         # F23: control models trained on the weights' native input
+                make_native_input(model, arch)
             model.load_state_dict(best_state_of(ck))
         out[mid] = model.to(device).eval()
     return out

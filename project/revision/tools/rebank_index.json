@@ -1,0 +1,63 @@
+[
+ {
+  "notebook": "R14a",
+  "datasets": [
+   "the-cifar-10-dataset",
+   "cifar-10-c",
+   "tlcnn-cache-c10",
+   "tlcnn-weights",
+   "tlcnn-out-r08b-s1",
+   "tlcnn-out-r03b"
+  ],
+  "bank_jobs": 1,
+  "models": 18,
+  "contrast_jobs": 1,
+  "pairs": 11
+ },
+ {
+  "notebook": "R14b",
+  "datasets": [
+   "the-cifar-10-dataset",
+   "cifar-10-c",
+   "tlcnn-cache-c10",
+   "tlcnn-weights",
+   "tlcnn-out-r08b-s2",
+   "tlcnn-out-r02c-s1",
+   "tlcnn-out-r03c-s1"
+  ],
+  "bank_jobs": 1,
+  "models": 18,
+  "contrast_jobs": 1,
+  "pairs": 11
+ },
+ {
+  "notebook": "R14c",
+  "datasets": [
+   "the-cifar-10-dataset",
+   "cifar-10-c",
+   "tlcnn-cache-c10",
+   "tlcnn-weights",
+   "tlcnn-out-r02a",
+   "tlcnn-out-r02b",
+   "tlcnn-out-r02c-s1",
+   "tlcnn-out-r08c-s2"
+  ],
+  "bank_jobs": 3,
+  "models": 120,
+  "contrast_jobs": 3,
+  "pairs": 22
+ },
+ {
+  "notebook": "R14d",
+  "datasets": [
+   "tlcnn-weights",
+   "tlcnn-cache-ext",
+   "gtsrb-german-traffic-sign",
+   "tlcnn-out-r04a-s1"
+  ],
+  "bank_jobs": 2,
+  "models": 12,
+  "contrast_jobs": 3,
+  "pairs": 3
+ }
+]

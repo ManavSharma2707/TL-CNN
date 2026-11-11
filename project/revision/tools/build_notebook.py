@@ -23,6 +23,16 @@ from bundle_sha import bundle_sha  # noqa: E402
 SRC_ROOT = '/kaggle/working/revcore_src'
 WORK = '/kaggle/working'
 
+# The re-bank notebooks (tools/make_S13c.py): re-evaluate every model of an architecture and profile in one bank job from the checkpoints, then run the contrast job on them.
+REBANK_META = {'title': 'Re-bank of logit banks that were overwritten by per-seed / per-cut bank jobs (all models of an architecture and profile in one job, from the checkpoints of '
+                        'the attached output dataset), followed by the hierarchical bootstrap of the A04 / A05 contrasts on the fresh banks',
+               'accelerator': 'GPU T4 x1', 'internet': False, 'hours': '0.5-1.5', 'time_budget_h': 6, 'num_workers': 4, 'publish': ''}
+
+# The contrast notebooks (hierarchical seed x image bootstrap of the A04 / A05 contrasts, tools/make_S13b.py) share one header.
+CONTRAST_META = {'title': 'Hierarchical (seed x image) bootstrap of paired model contrasts of the A04 / A05 analyses (generalisation, augmentation, prevention, data efficiency, '
+                          'layer ladders, stitching), image level on the logit banks of the attached output datasets',
+                 'accelerator': 'CPU (no GPU)', 'internet': False, 'hours': '0.2-0.8, CPU only', 'time_budget_h': 6, 'publish': ''}
+
 # Notebook-level metadata shown in the header (neutral text only).
 META = {
     'R00': {'title': 'Gate, environment capture, timing, determinism, library check, ImageNet weights export',
@@ -154,6 +164,12 @@ META = {
     'A03c': {'title': 'S12 analysis A03 (X11), MobileViT-XXS, calibration remedies on a like-for-like basis from the core logit bank: uncalibrated, temperature scaling (clean validation, leave-one-corruption-out, oracle halves), seed ensembles (5 / 10, with and without temperature scaling) and MC dropout (MobileNetV3), on clean, 75 CIFAR-10-C cells, JPEG q3-q20 and four low-light cells, with hierarchical bootstrap of the pretrained - scratch gaps and reliability bins',
              'accelerator': 'CPU (no GPU)', 'internet': False, 'hours': '1.0, CPU only', 'time_budget_h': 6,
              'publish': ''},
+    'R13a': {'title': 'F23 MobileViT input normalisation, part 1: X8c type 5 (raw ImageNet front -> scratch back, cuts 2 and 3, 3 seeds) and the raw-ImageNet layer probes with the native un-normalised [0,1] input',
+             'accelerator': 'GPU T4 x1', 'internet': False, 'hours': 0.8, 'num_workers': 4,
+             'publish': ''},
+    'R13b': {'title': 'F23 MobileViT input normalisation, part 2 (control): the pretrained MobileViT of seeds 42 / 123 / 2026 fine-tuned with the base recipe on the native un-normalised input, core bank profile',
+             'accelerator': 'GPU T4 x1', 'internet': False, 'hours': 1.6, 'num_workers': 4,
+             'publish': ''},
     'R12chk': {'title': 'Check run for the R12 notebooks: the real S08 job handlers on the real inputs at reduced size (timing of the heat-map sweep per architecture, the full cue-conflict stimulus set and scoring, CKA and Davies-Bouldin on a few models), and the projected full-job times',
                'accelerator': 'GPU T4 x1', 'internet': False, 'hours': 0.4, 'time_budget_h': 1.0, 'num_workers': 4,
                'publish': ''},
@@ -197,7 +213,7 @@ def build(manifest_path, shard=None, gpus=1, internet=None, accelerator=None, ho
 
     stem = os.path.splitext(os.path.basename(manifest_path))[0]
     nb_id = stem.split('_')[0]
-    meta = META.get(nb_id, {})
+    meta = META.get(nb_id) or (CONTRAST_META if nb_id.startswith('C_') else REBANK_META if nb_id.startswith('R14') else {})
     internet = meta.get('internet', False) if internet is None else internet
     accelerator = accelerator or meta.get('accelerator', 'GPU T4 x1')
     hours = hours or meta.get('hours', '?')
