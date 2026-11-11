@@ -31,11 +31,11 @@ def block_of(file):
         return 'generalisation'
     if n.startswith('C_aug'):
         return 'augmentation'
-    if n.startswith('C_prev'):
+    if n.startswith('C_prev') or n == 'R14f':
         return 'prevention'
     if n.startswith('C_dataeff'):
         return 'dataeff'
-    if n.startswith('C_ladder') or n in ('R14a', 'R14b'):
+    if n.startswith('C_ladder') or n in ('R14a', 'R14b', 'R14e'):
         return 'ladder'
     if n.startswith('C_stitch') or n == 'R14c':
         return 'stitching'

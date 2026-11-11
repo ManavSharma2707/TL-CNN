@@ -705,7 +705,7 @@ def contrast_nb(raw):
             for arm, col in (('a', 'mean_a'), ('b', 'mean_b')):
                 ref = float(np.mean([val(mid, m) for mid in p[arm]]))
                 worst = max(worst, abs(ref - r[col]))
-        tol = 0.0101 if nb == 'R14c' else 1e-3 if nb == 'R14d' else 1e-4                                  # float32 means (3e-6 points); re-evaluated stitched models may differ by one image (0.01 points), re-banked GTSRB models by a fraction of an image of the 1,000-image C-style subsets
+        tol = 0.0101 if nb == 'R14c' else 1e-3 if nb in ('R14d', 'R14f') else 1e-4                                  # float32 means (3e-6 points); re-evaluated stitched models may differ by one image (0.01 points), re-banked GTSRB models by a fraction of an image of the 1,000-image C-style subsets, re-banked prevention models (R14f) by single images (4 of 3,420 comparable cells differ, each by 0.01 points = 1 of 10,000 images; GPU non-determinism)
         if worst > tol:
             problems.append(f'{os.path.basename(os.path.dirname(f))}: arm means differ from the ingested metrics tables by up to {worst:.2e}')
         n_rows += len(df)

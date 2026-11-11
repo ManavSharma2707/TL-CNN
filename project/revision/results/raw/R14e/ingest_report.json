@@ -1,0 +1,20 @@
+{
+  "notebook": "R14e",
+  "source": "R14e",
+  "files_copied": 12,
+  "files_left_out": 1,
+  "jobs": {
+    "C_ladder_mnv3__a01__mnv3__contrast": "done",
+    "R14e__bank__mnv3__ladder": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "7e1930b3dd7da9a58fb72488ebbbd25f448dea5d53f9367e08025eb2c6d897f2"
+  ],
+  "merged": [
+    "merged/R14e_a04_contrast.csv",
+    "merged/R14e_bank_index.csv",
+    "merged/R14e_bank_timing.csv",
+    "merged/R14e_metrics.csv"
+  ]
+}

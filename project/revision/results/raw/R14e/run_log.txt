@@ -1,0 +1,35 @@
+[2026-11-11T05:58:28+00:00] revcore_sha=7e1930b3dd7da9a58fb72488ebbbd25f448dea5d53f9367e08025eb2c6d897f2 jobs=2/2 shard=None gpus=1 budget=6.0 h smoke=False
+[2026-11-11T05:58:28+00:00] START R14e__bank__mnv3__ladder (bank)
+[2026-11-11T05:58:28+00:00] bank R14e__bank__mnv3__ladder: mobilenetv3 K=68 profile=ladder conditions=26 mcdrop_passes=0 amp=False
+[2026-11-11T06:00:01+00:00]   [1/26] clean_test: K=68 n=10000 74.2s mean acc=90.50
+[2026-11-11T06:00:36+00:00]   [2/26] clean_val: K=68 n=5000 35.2s mean acc=90.99
+[2026-11-11T06:01:46+00:00]   [3/26] jpeg128_pil420_q003: K=68 n=10000 69.3s mean acc=37.48
+[2026-11-11T06:02:55+00:00]   [4/26] jpeg128_pil420_q005: K=68 n=10000 69.1s mean acc=55.92
+[2026-11-11T06:04:04+00:00]   [5/26] jpeg128_pil420_q008: K=68 n=10000 69.3s mean acc=75.00
+[2026-11-11T06:05:13+00:00]   [6/26] jpeg128_pil420_q010: K=68 n=10000 69.3s mean acc=80.38
+[2026-11-11T06:06:23+00:00]   [7/26] jpeg128_pil420_q020: K=68 n=10000 69.3s mean acc=87.34
+[2026-11-11T06:07:32+00:00]   [8/26] jpeg128_pil420_q050: K=68 n=10000 69.7s mean acc=89.78
+[2026-11-11T06:08:42+00:00]   [9/26] jpeg32_pil420_q005: K=68 n=10000 69.5s mean acc=32.08
+[2026-11-11T06:09:52+00:00]   [10/26] c10c_gaussian_noise_s3: K=68 n=10000 70.0s mean acc=41.59
+[2026-11-11T06:11:02+00:00]   [11/26] c10c_shot_noise_s3: K=68 n=10000 69.8s mean acc=53.67
+[2026-11-11T06:12:12+00:00]   [12/26] c10c_impulse_noise_s3: K=68 n=10000 69.9s mean acc=67.35
+[2026-11-11T06:13:21+00:00]   [13/26] c10c_defocus_blur_s3: K=68 n=10000 69.7s mean acc=85.82
+[2026-11-11T06:14:31+00:00]   [14/26] c10c_glass_blur_s3: K=68 n=10000 69.8s mean acc=67.42
+[2026-11-11T06:15:41+00:00]   [15/26] c10c_motion_blur_s3: K=68 n=10000 69.8s mean acc=74.47
+[2026-11-11T06:16:50+00:00]   [16/26] c10c_zoom_blur_s3: K=68 n=10000 69.7s mean acc=79.72
+[2026-11-11T06:18:00+00:00]   [17/26] c10c_snow_s3: K=68 n=10000 69.7s mean acc=81.14
+[2026-11-11T06:19:10+00:00]   [18/26] c10c_frost_s3: K=68 n=10000 69.6s mean acc=78.43
+[2026-11-11T06:20:20+00:00]   [19/26] c10c_fog_s3: K=68 n=10000 69.7s mean acc=87.28
+[2026-11-11T06:21:30+00:00]   [20/26] c10c_brightness_s3: K=68 n=10000 70.0s mean acc=89.61
+[2026-11-11T06:22:39+00:00]   [21/26] c10c_contrast_s3: K=68 n=10000 69.6s mean acc=85.91
+[2026-11-11T06:23:49+00:00]   [22/26] c10c_elastic_transform_s3: K=68 n=10000 69.7s mean acc=83.85
+[2026-11-11T06:24:59+00:00]   [23/26] c10c_pixelate_s3: K=68 n=10000 69.8s mean acc=80.91
+[2026-11-11T06:26:08+00:00]   [24/26] c10c_jpeg_compression_s3: K=68 n=10000 69.7s mean acc=80.40
+[2026-11-11T06:27:18+00:00]   [25/26] ll_add_b0.25_n0.06: K=68 n=10000 69.5s mean acc=10.42
+[2026-11-11T06:28:27+00:00]   [26/26] ll_add_b0.08_n0.00: K=68 n=10000 68.9s mean acc=30.55
+[2026-11-11T06:28:27+00:00] DONE R14e__bank__mnv3__ladder in 1798.81 s: {"arch": "mobilenetv3", "profile": "ladder", "models": 68, "conditions": 26, "computed": 26, "skipped_complete": 0, "compute_seconds": 1755.37, "mcdrop_passes": 0}
+[2026-11-11T06:28:27+00:00] START C_ladder_mnv3__a01__mnv3__contrast (a01)
+[2026-11-11T06:28:31+00:00]   contrast C_ladder_mnv3__a01__mnv3__contrast: 71 models x 20 conditions, 53 pairs, B=2000
+[2026-11-11T06:28:32+00:00]   image bootstrap done for 20 conditions with 10000 images
+[2026-11-11T06:28:32+00:00] DONE C_ladder_mnv3__a01__mnv3__contrast in 5.19 s: {"arch": "mobilenetv3", "models": 71, "conditions": 20, "pairs": 53, "rows": 265, "B": 2000}
+[2026-11-11T06:28:32+00:00] SUMMARY jobs=2 done=2 skipped=0 failed=0 stopped=0 not_started=0

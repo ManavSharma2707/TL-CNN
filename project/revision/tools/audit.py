@@ -31,9 +31,7 @@ CTX = os.path.join(os.path.dirname(os.path.dirname(REV)), 'Context', 'revision',
 # content-checked by tools/make_dataset_check.py) and the Kaggle check notebooks (no results)
 NOT_INGESTED = {'R01b': 'output not kept by the platform; pieces re-run as R01c-R01g', 'R01c': 'merged into the ext cache dataset', 'R01d': 'merged into the ext cache dataset',
                 'R01f': 'merged into the ext cache dataset', 'R01g': 'merged into the ext cache dataset', 'R09chk': 'check notebook (no result files)',
-                'R10chk': 'check notebook (no result files)', 'R12chk': 'check notebook (no result files)',
-                'C_ladder_mnv3_p1': 'pending: needs datasets of several accounts shared and a re-bank (MEMORY D-066 / D-067)',
-                'C_prev_p2': 'pending: needs datasets of several accounts shared and a re-bank (MEMORY D-066 / D-067)'}
+                'R10chk': 'check notebook (no result files)', 'R12chk': 'check notebook (no result files)'}
 
 ANALYSES = {  # script -> (output globs, input globs), all under results/merged
     'A01_core.py': (['A01_core_metrics.csv', 'A01_mce.csv', 'stats_A01.csv', 'A01_claim_coverage.csv'], ['A01?_s?_a01_*.csv']),

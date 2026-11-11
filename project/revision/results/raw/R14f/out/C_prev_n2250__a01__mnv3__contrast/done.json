@@ -1,0 +1,199 @@
+{
+  "job_id": "C_prev_n2250__a01__mnv3__contrast",
+  "type": "a01",
+  "spec": {
+    "arch": "mobilenetv3",
+    "job_id": "C_prev_n2250__a01__mnv3__contrast",
+    "metrics": [
+      {
+        "conds": [
+          "clean_test"
+        ],
+        "kind": "acc",
+        "name": "clean"
+      },
+      {
+        "conds": [
+          "jpeg128_pil420_q005"
+        ],
+        "kind": "acc",
+        "name": "jpeg5"
+      },
+      {
+        "den": [
+          "clean_test"
+        ],
+        "kind": "ratio",
+        "name": "retention",
+        "num": [
+          "jpeg128_pil420_q005"
+        ]
+      }
+    ],
+    "pairs": [
+      {
+        "a": [
+          "c10__mnv3__tinphoto__s42__dn2250ps42",
+          "c10__mnv3__tinphoto__s123__dn2250ps42",
+          "c10__mnv3__tinphoto__s2026__dn2250ps42",
+          "c10__mnv3__tinphoto__s42__dn2250ps123",
+          "c10__mnv3__tinphoto__s123__dn2250ps123",
+          "c10__mnv3__tinphoto__s2026__dn2250ps123"
+        ],
+        "a_label": "tinphoto",
+        "b": [
+          "c10__mnv3__tinstd__s42__dn2250ps42",
+          "c10__mnv3__tinstd__s123__dn2250ps42",
+          "c10__mnv3__tinstd__s2026__dn2250ps42",
+          "c10__mnv3__tinstd__s42__dn2250ps123",
+          "c10__mnv3__tinstd__s123__dn2250ps123",
+          "c10__mnv3__tinstd__s2026__dn2250ps123"
+        ],
+        "b_label": "tinstd",
+        "family": "n2250_primary",
+        "name": "n2250:tinphoto-tinstd"
+      },
+      {
+        "a": [
+          "c10__mnv3__tinphoto__s42__dn2250ps42",
+          "c10__mnv3__tinphoto__s123__dn2250ps42",
+          "c10__mnv3__tinphoto__s2026__dn2250ps42",
+          "c10__mnv3__tinphoto__s42__dn2250ps123",
+          "c10__mnv3__tinphoto__s123__dn2250ps123",
+          "c10__mnv3__tinphoto__s2026__dn2250ps123"
+        ],
+        "a_label": "tinphoto",
+        "b": [
+          "c10__mnv3__pre__s42__dn2250",
+          "c10__mnv3__pre__s123__dn2250",
+          "c10__mnv3__pre__s2026__dn2250",
+          "c10__mnv3__pre__s42__dn2250",
+          "c10__mnv3__pre__s123__dn2250",
+          "c10__mnv3__pre__s2026__dn2250"
+        ],
+        "b_label": "imagenet",
+        "family": "n2250_reference",
+        "name": "n2250:tinphoto-imagenet"
+      },
+      {
+        "a": [
+          "c10__mnv3__tinphoto__s42__dn2250ps42",
+          "c10__mnv3__tinphoto__s123__dn2250ps42",
+          "c10__mnv3__tinphoto__s2026__dn2250ps42",
+          "c10__mnv3__tinphoto__s42__dn2250ps123",
+          "c10__mnv3__tinphoto__s123__dn2250ps123",
+          "c10__mnv3__tinphoto__s2026__dn2250ps123"
+        ],
+        "a_label": "tinphoto",
+        "b": [
+          "c10__mnv3__scr__s42__dn2250",
+          "c10__mnv3__scr__s123__dn2250",
+          "c10__mnv3__scr__s2026__dn2250",
+          "c10__mnv3__scr__s42__dn2250",
+          "c10__mnv3__scr__s123__dn2250",
+          "c10__mnv3__scr__s2026__dn2250"
+        ],
+        "b_label": "random",
+        "family": "n2250_reference",
+        "name": "n2250:tinphoto-random"
+      },
+      {
+        "a": [
+          "c10__mnv3__tinstd__s42__dn2250ps42",
+          "c10__mnv3__tinstd__s123__dn2250ps42",
+          "c10__mnv3__tinstd__s2026__dn2250ps42",
+          "c10__mnv3__tinstd__s42__dn2250ps123",
+          "c10__mnv3__tinstd__s123__dn2250ps123",
+          "c10__mnv3__tinstd__s2026__dn2250ps123"
+        ],
+        "a_label": "tinstd",
+        "b": [
+          "c10__mnv3__pre__s42__dn2250",
+          "c10__mnv3__pre__s123__dn2250",
+          "c10__mnv3__pre__s2026__dn2250",
+          "c10__mnv3__pre__s42__dn2250",
+          "c10__mnv3__pre__s123__dn2250",
+          "c10__mnv3__pre__s2026__dn2250"
+        ],
+        "b_label": "imagenet",
+        "family": "n2250_reference",
+        "name": "n2250:tinstd-imagenet"
+      },
+      {
+        "a": [
+          "c10__mnv3__tinstd__s42__dn2250ps42",
+          "c10__mnv3__tinstd__s123__dn2250ps42",
+          "c10__mnv3__tinstd__s2026__dn2250ps42",
+          "c10__mnv3__tinstd__s42__dn2250ps123",
+          "c10__mnv3__tinstd__s123__dn2250ps123",
+          "c10__mnv3__tinstd__s2026__dn2250ps123"
+        ],
+        "a_label": "tinstd",
+        "b": [
+          "c10__mnv3__scr__s42__dn2250",
+          "c10__mnv3__scr__s123__dn2250",
+          "c10__mnv3__scr__s2026__dn2250",
+          "c10__mnv3__scr__s42__dn2250",
+          "c10__mnv3__scr__s123__dn2250",
+          "c10__mnv3__scr__s2026__dn2250"
+        ],
+        "b_label": "random",
+        "family": "n2250_reference",
+        "name": "n2250:tinstd-random"
+      },
+      {
+        "a": [
+          "c10__mnv3__tinphotoho__s42__dn2250ps42",
+          "c10__mnv3__tinphotoho__s123__dn2250ps42",
+          "c10__mnv3__tinphotoho__s2026__dn2250ps42"
+        ],
+        "a_label": "tinphotoho",
+        "b": [
+          "c10__mnv3__tinstd__s42__dn2250ps42",
+          "c10__mnv3__tinstd__s123__dn2250ps42",
+          "c10__mnv3__tinstd__s2026__dn2250ps42"
+        ],
+        "b_label": "tinstd",
+        "family": "n2250_secondary",
+        "name": "n2250:tinphotoho-tinstd"
+      },
+      {
+        "a": [
+          "c10__mnv3__tinphoto__s42__dn2250ps42",
+          "c10__mnv3__tinphoto__s123__dn2250ps42",
+          "c10__mnv3__tinphoto__s2026__dn2250ps42"
+        ],
+        "a_label": "tinphoto",
+        "b": [
+          "c10__mnv3__tinphotoho__s42__dn2250ps42",
+          "c10__mnv3__tinphotoho__s123__dn2250ps42",
+          "c10__mnv3__tinphotoho__s2026__dn2250ps42"
+        ],
+        "b_label": "tinphotoho",
+        "family": "n2250_secondary",
+        "name": "n2250:tinphoto-tinphotoho"
+      }
+    ],
+    "type": "a01",
+    "what": "contrast"
+  },
+  "revcore_sha": "7e1930b3dd7da9a58fb72488ebbbd25f448dea5d53f9367e08025eb2c6d897f2",
+  "started": "2026-11-11T08:04:16+00:00",
+  "finished": "2026-11-11T08:04:18+00:00",
+  "wall_s": 1.26,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "a04_contrast.csv"
+  ],
+  "summary": {
+    "arch": "mobilenetv3",
+    "models": 21,
+    "conditions": 2,
+    "pairs": 7,
+    "rows": 21,
+    "B": 2000
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "72eec16ce901"
+}
