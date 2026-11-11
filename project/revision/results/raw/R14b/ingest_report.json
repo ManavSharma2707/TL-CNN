@@ -1,0 +1,20 @@
+{
+  "notebook": "R14b",
+  "source": "R14b",
+  "files_copied": 12,
+  "files_left_out": 1,
+  "jobs": {
+    "C_ladder_mvit__a01__mvit__contrast": "done",
+    "R14b__bank__mvit__ladder": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "7e1930b3dd7da9a58fb72488ebbbd25f448dea5d53f9367e08025eb2c6d897f2"
+  ],
+  "merged": [
+    "merged/R14b_a04_contrast.csv",
+    "merged/R14b_bank_index.csv",
+    "merged/R14b_bank_timing.csv",
+    "merged/R14b_metrics.csv"
+  ]
+}

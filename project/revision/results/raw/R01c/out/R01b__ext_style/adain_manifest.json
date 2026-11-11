@@ -1,0 +1,9 @@
+{
+ "adain_available": true,
+ "sha256": {
+  "vgg_normalised.pth": "804ca2835ecf7539f0cd2a7ac3c18ce81e6f8468969ae7117ac0c148d286bb4a",
+  "decoder.pth": "379ca41d59f3a37eed3599bbbc2560c19da5c458870a5ffd3a9dd41aa88f9472"
+ },
+ "check_mean_abs_diff_from_content": 0.1336020976305008,
+ "check_ok": true
+}

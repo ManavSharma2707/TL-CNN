@@ -1,0 +1,23 @@
+{
+  "notebook": "R14d",
+  "source": "R14d",
+  "files_copied": 20,
+  "files_left_out": 1,
+  "jobs": {
+    "C_R04a__a01__mnv3__contrast": "done",
+    "C_R04a__a01__mvit__contrast": "done",
+    "C_R04a__a01__shuf__contrast": "done",
+    "R14d__bank__mnv3__xfer_gt": "done",
+    "R14d__bank__shuf__xfer_gt": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "7e1930b3dd7da9a58fb72488ebbbd25f448dea5d53f9367e08025eb2c6d897f2"
+  ],
+  "merged": [
+    "merged/R14d_a04_contrast.csv",
+    "merged/R14d_bank_index.csv",
+    "merged/R14d_bank_timing.csv",
+    "merged/R14d_metrics.csv"
+  ]
+}

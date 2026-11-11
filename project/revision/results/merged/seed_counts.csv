@@ -148,6 +148,7 @@ c10,mvit,pre,ep8,7,7,"0,1,2,3,4,5,6","R02c_s1,R02c_s2",
 c10,mvit,pre,freezeF2,3,3,"42,123,2026",R08b_s2,
 c10,mvit,pre,jpegft,3,3,"42,123,2026",R08c_s1,
 c10,mvit,pre,lowpass,3,3,"42,123,2026",R09b_s4,
+c10,mvit,pre,native,3,3,"42,123,2026",R13b,
 c10,mvit,pre,photo,3,3,"42,123,2026","R09a_s3,R09a_s4",
 c10,mvit,pre,pixmix,3,3,"42,123,2026","R09a_s3,R09a_s4",
 c10,mvit,pre,reinitF0,3,3,"42,123,2026",R08b_s2,
@@ -189,6 +190,12 @@ c10,mvit,stch,FrawBscr2026c2,1,1,2026,R08c_s2,X8c stitching: one stitched model 
 c10,mvit,stch,FrawBscr2026c3,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut
 c10,mvit,stch,FrawBscr42c2,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
 c10,mvit,stch,FrawBscr42c3,1,1,42,R08c_s2,X8c stitching: one stitched model per seed pair and cut
+c10,mvit,stch,FrawnBscr123c2,1,1,123,R13a,X8c stitching: one stitched model per seed pair and cut
+c10,mvit,stch,FrawnBscr123c3,1,1,123,R13a,X8c stitching: one stitched model per seed pair and cut
+c10,mvit,stch,FrawnBscr2026c2,1,1,2026,R13a,X8c stitching: one stitched model per seed pair and cut
+c10,mvit,stch,FrawnBscr2026c3,1,1,2026,R13a,X8c stitching: one stitched model per seed pair and cut
+c10,mvit,stch,FrawnBscr42c2,1,1,42,R13a,X8c stitching: one stitched model per seed pair and cut
+c10,mvit,stch,FrawnBscr42c3,1,1,42,R13a,X8c stitching: one stitched model per seed pair and cut
 c10,mvit,stch,Fscr123Bpre123c2,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
 c10,mvit,stch,Fscr123Bpre123c3,1,1,123,R08c_s2,X8c stitching: one stitched model per seed pair and cut
 c10,mvit,stch,Fscr123Bscr2026c2,1,1,2026,R08c_s2,X8c stitching: one stitched model per seed pair and cut

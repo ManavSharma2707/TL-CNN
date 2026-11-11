@@ -1,0 +1,2 @@
+job_id,model_id,revcore_sha,seed,n_images,dataset,arch,regime,variant,source,front,back,cut,epochs,ckpt_relpath,ckpt_sha256,best_val_acc,best_epoch,test_clean_acc,train_wall_s
+R13a__stitch__mvit__s42__FrawnBscr42c2,c10__mvit__stch__s42__FrawnBscr42c2,cc000200f5ebd71616a32d4d1cd72bb9ee08e37062f353f51469ffc887ce4658,42,10000,c10,mobilevit,stch,FrawnBscr42c2,stitched,imagenet_native,c10__mvit__scr__s42__base,2,2,ckpt/c10__mvit__stch__s42__FrawnBscr42c2.pt,fb5bec1d2f59770a744d43d4665e52ee5506b530e29bcdb6ecdf50dfb9b503b4,57.92,2,58.79,125.0

@@ -1,0 +1,13 @@
+model_id,clean,jpeg5,noise_s3,retention,dataset,arch_short,variant,front,cut,back_seed
+c10__mvit__stch__s123__FrawBscr123c2,62.11,42.89,27.49,0.6905490259217517,c10,mvit,FrawBscr123c2,normalised_front,2,123
+c10__mvit__stch__s123__FrawBscr123c3,49.59,44.29,41.09,0.8931236136317805,c10,mvit,FrawBscr123c3,normalised_front,3,123
+c10__mvit__stch__s2026__FrawBscr2026c2,49.09,37.56,21.07,0.7651252800977796,c10,mvit,FrawBscr2026c2,normalised_front,2,2026
+c10__mvit__stch__s2026__FrawBscr2026c3,45.87,39.97,35.7,0.8713756267713102,c10,mvit,FrawBscr2026c3,normalised_front,3,2026
+c10__mvit__stch__s42__FrawBscr42c2,49.09,34.83,20.86,0.709513139132206,c10,mvit,FrawBscr42c2,normalised_front,2,42
+c10__mvit__stch__s42__FrawBscr42c3,53.21,45.89,42.34,0.8624318737079496,c10,mvit,FrawBscr42c3,normalised_front,3,42
+c10__mvit__stch__s123__FrawnBscr123c2,62.82,25.64,21.87,0.408150270614454,c10,mvit,FrawnBscr123c2,native_front,2,123
+c10__mvit__stch__s123__FrawnBscr123c3,68.11,33.61,28.67,0.4934664513287329,c10,mvit,FrawnBscr123c3,native_front,3,123
+c10__mvit__stch__s2026__FrawnBscr2026c2,54.510000000000005,29.7,16.18,0.5448541552008805,c10,mvit,FrawnBscr2026c2,native_front,2,2026
+c10__mvit__stch__s2026__FrawnBscr2026c3,68.62,30.320000000000004,20.74,0.4418536869717284,c10,mvit,FrawnBscr2026c3,native_front,3,2026
+c10__mvit__stch__s42__FrawnBscr42c2,58.79,33.22,22.82,0.5650620853886715,c10,mvit,FrawnBscr42c2,native_front,2,42
+c10__mvit__stch__s42__FrawnBscr42c3,69.3,37.08,20.08,0.535064935064935,c10,mvit,FrawnBscr42c3,native_front,3,42

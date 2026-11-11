@@ -1,0 +1,33 @@
+{
+  "job_id": "R13a__probe__mvit__cka_jpeg",
+  "type": "probe_layers",
+  "spec": {
+    "arch": "mobilevit",
+    "job_id": "R13a__probe__mvit__cka_jpeg",
+    "models": [
+      "imagenet_native"
+    ],
+    "n_images": 2000,
+    "type": "probe_layers",
+    "what": "cka_jpeg"
+  },
+  "revcore_sha": "cc000200f5ebd71616a32d4d1cd72bb9ee08e37062f353f51469ffc887ce4658",
+  "started": "2026-11-10T18:36:36+00:00",
+  "finished": "2026-11-10T18:37:27+00:00",
+  "wall_s": 50.68,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "probe_cka_jpeg.csv",
+    "probe_variance_cka_jpeg.csv"
+  ],
+  "summary": {
+    "what": "cka_jpeg",
+    "models": 1,
+    "rows": 21,
+    "n_images": 2000,
+    "low_variance_layers": 0
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "72eec16ce901"
+}

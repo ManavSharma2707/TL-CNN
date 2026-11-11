@@ -1,0 +1,73 @@
+{
+  "job_id": "C_dataeff__a01__mnv3__contrast",
+  "type": "a01",
+  "spec": {
+    "arch": "mobilenetv3",
+    "job_id": "C_dataeff__a01__mnv3__contrast",
+    "metrics": [
+      {
+        "conds": [
+          "clean_test"
+        ],
+        "kind": "acc",
+        "name": "clean"
+      },
+      {
+        "conds": [
+          "jpeg128_pil420_q005"
+        ],
+        "kind": "acc",
+        "name": "jpeg5"
+      },
+      {
+        "den": [
+          "clean_test"
+        ],
+        "kind": "ratio",
+        "name": "retention",
+        "num": [
+          "jpeg128_pil420_q005"
+        ]
+      }
+    ],
+    "pairs": [
+      {
+        "a": [
+          "c10__mnv3__pre__s42__base",
+          "c10__mnv3__pre__s123__base",
+          "c10__mnv3__pre__s2026__base"
+        ],
+        "a_label": "pre",
+        "b": [
+          "c10__mnv3__scr__s42__base",
+          "c10__mnv3__scr__s123__base",
+          "c10__mnv3__scr__s2026__base"
+        ],
+        "b_label": "scr",
+        "family": "dataeff",
+        "name": "n=dn45000:pre-scr"
+      }
+    ],
+    "type": "a01",
+    "what": "contrast"
+  },
+  "revcore_sha": "6b83390ace6bd9e1f7f685b5fc3870512374aff79d26804f005b1ddd35fbaba3",
+  "started": "2026-11-10T18:40:28+00:00",
+  "finished": "2026-11-10T18:40:29+00:00",
+  "wall_s": 0.55,
+  "gpu": "cpu",
+  "outputs": [
+    "a04_contrast.csv"
+  ],
+  "summary": {
+    "arch": "mobilenetv3",
+    "models": 6,
+    "conditions": 2,
+    "pairs": 1,
+    "rows": 3,
+    "B": 2000
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "19fd9d87a7bd"
+}

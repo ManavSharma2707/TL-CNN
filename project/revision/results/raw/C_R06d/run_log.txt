@@ -1,0 +1,7 @@
+[2026-11-10T18:24:39+00:00] revcore_sha=6b83390ace6bd9e1f7f685b5fc3870512374aff79d26804f005b1ddd35fbaba3 jobs=1/1 shard=None gpus=1 budget=8.0 h smoke=False
+[2026-11-10T18:24:39+00:00] START C_R06d__a01__shuf__contrast (a01)
+[2026-11-10T18:24:45+00:00]   contrast C_R06d__a01__shuf__contrast: 6 models x 113 conditions, 1 pairs, B=2000
+[2026-11-10T18:24:45+00:00]   image bootstrap done for 75 conditions with 1000 images
+[2026-11-10T18:24:45+00:00]   image bootstrap done for 38 conditions with 10000 images
+[2026-11-10T18:24:45+00:00] DONE C_R06d__a01__shuf__contrast in 6.45 s: {"arch": "shufflenetv2", "models": 6, "conditions": 113, "pairs": 1, "rows": 11, "B": 2000}
+[2026-11-10T18:24:45+00:00] SUMMARY jobs=1 done=1 skipped=0 failed=0 stopped=0 not_started=0

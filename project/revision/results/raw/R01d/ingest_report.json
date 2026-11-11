@@ -1,0 +1,17 @@
+{
+  "notebook": "R01d",
+  "source": "R01d_new",
+  "files_copied": 7,
+  "files_left_out": 1,
+  "jobs": {
+    "R01b__ext_exdark": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "955451e925bb622e55898d14dd69f3b3647bb97f232935be50a2276e99fcc134"
+  ],
+  "merged": [
+    "merged/R01d_cache_meta.csv",
+    "merged/R01d_exdark4_index.csv"
+  ]
+}

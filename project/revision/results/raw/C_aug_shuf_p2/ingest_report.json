@@ -1,0 +1,16 @@
+{
+  "notebook": "C_aug_shuf_p2",
+  "source": "C_aug_shuf_p2",
+  "files_copied": 6,
+  "files_left_out": 1,
+  "jobs": {
+    "C_aug_shuf__a01__shuf__contrast": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "6b83390ace6bd9e1f7f685b5fc3870512374aff79d26804f005b1ddd35fbaba3"
+  ],
+  "merged": [
+    "merged/C_aug_shuf_p2_a04_contrast.csv"
+  ]
+}

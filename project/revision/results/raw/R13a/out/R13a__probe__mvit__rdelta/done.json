@@ -1,0 +1,33 @@
+{
+  "job_id": "R13a__probe__mvit__rdelta",
+  "type": "probe_layers",
+  "spec": {
+    "arch": "mobilevit",
+    "job_id": "R13a__probe__mvit__rdelta",
+    "models": [
+      "imagenet_native"
+    ],
+    "n_images": 2000,
+    "type": "probe_layers",
+    "what": "rdelta"
+  },
+  "revcore_sha": "cc000200f5ebd71616a32d4d1cd72bb9ee08e37062f353f51469ffc887ce4658",
+  "started": "2026-11-10T18:36:23+00:00",
+  "finished": "2026-11-10T18:36:36+00:00",
+  "wall_s": 13.59,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "probe_rdelta.csv",
+    "probe_variance_rdelta.csv"
+  ],
+  "summary": {
+    "what": "rdelta",
+    "models": 1,
+    "rows": 21,
+    "n_images": 2000,
+    "low_variance_layers": 0
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "72eec16ce901"
+}

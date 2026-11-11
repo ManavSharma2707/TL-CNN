@@ -1,0 +1,249 @@
+{
+  "job_id": "C_stitch__a01__mnv3__contrast",
+  "type": "a01",
+  "spec": {
+    "arch": "mobilenetv3",
+    "job_id": "C_stitch__a01__mnv3__contrast",
+    "metrics": [
+      {
+        "conds": [
+          "clean_test"
+        ],
+        "kind": "acc",
+        "name": "clean"
+      },
+      {
+        "conds": [
+          "jpeg128_pil420_q005"
+        ],
+        "kind": "acc",
+        "name": "jpeg5"
+      },
+      {
+        "den": [
+          "clean_test"
+        ],
+        "kind": "ratio",
+        "name": "retention",
+        "num": [
+          "jpeg128_pil420_q005"
+        ]
+      }
+    ],
+    "pairs": [
+      {
+        "a": [
+          "c10__mnv3__stch__s42__Fscr42Bpre42c2",
+          "c10__mnv3__stch__s123__Fscr123Bpre123c2",
+          "c10__mnv3__stch__s2026__Fscr2026Bpre2026c2"
+        ],
+        "a_label": "scr front",
+        "b": [
+          "c10__mnv3__stch__s42__Fpre2026Bpre42c2",
+          "c10__mnv3__stch__s123__Fpre42Bpre123c2",
+          "c10__mnv3__stch__s2026__Fpre123Bpre2026c2"
+        ],
+        "b_label": "pre front (back pre)",
+        "family": "stitching",
+        "name": "cut2:scrF-preF|backpre"
+      },
+      {
+        "a": [
+          "c10__mnv3__stch__s42__Fscr2026Bscr42c2",
+          "c10__mnv3__stch__s123__Fscr42Bscr123c2",
+          "c10__mnv3__stch__s2026__Fscr123Bscr2026c2"
+        ],
+        "a_label": "scr front",
+        "b": [
+          "c10__mnv3__stch__s42__Fpre42Bscr42c2",
+          "c10__mnv3__stch__s123__Fpre123Bscr123c2",
+          "c10__mnv3__stch__s2026__Fpre2026Bscr2026c2"
+        ],
+        "b_label": "pre front (back scr)",
+        "family": "stitching",
+        "name": "cut2:scrF-preF|backscr"
+      },
+      {
+        "a": [
+          "c10__mnv3__stch__s42__FrawBscr42c2",
+          "c10__mnv3__stch__s123__FrawBscr123c2",
+          "c10__mnv3__stch__s2026__FrawBscr2026c2"
+        ],
+        "a_label": "raw ImageNet front",
+        "b": [
+          "c10__mnv3__stch__s42__Fscr2026Bscr42c2",
+          "c10__mnv3__stch__s123__Fscr42Bscr123c2",
+          "c10__mnv3__stch__s2026__Fscr123Bscr2026c2"
+        ],
+        "b_label": "scr front (back scr)",
+        "family": "stitching",
+        "name": "cut2:rawF-scrF|backscr"
+      },
+      {
+        "a": [
+          "c10__mnv3__stch__s42__Fscr42Bpre42c3",
+          "c10__mnv3__stch__s123__Fscr123Bpre123c3",
+          "c10__mnv3__stch__s2026__Fscr2026Bpre2026c3"
+        ],
+        "a_label": "scr front",
+        "b": [
+          "c10__mnv3__stch__s42__Fpre2026Bpre42c3",
+          "c10__mnv3__stch__s123__Fpre42Bpre123c3",
+          "c10__mnv3__stch__s2026__Fpre123Bpre2026c3"
+        ],
+        "b_label": "pre front (back pre)",
+        "family": "stitching",
+        "name": "cut3:scrF-preF|backpre"
+      },
+      {
+        "a": [
+          "c10__mnv3__stch__s42__Fscr2026Bscr42c3",
+          "c10__mnv3__stch__s123__Fscr42Bscr123c3",
+          "c10__mnv3__stch__s2026__Fscr123Bscr2026c3"
+        ],
+        "a_label": "scr front",
+        "b": [
+          "c10__mnv3__stch__s42__Fpre42Bscr42c3",
+          "c10__mnv3__stch__s123__Fpre123Bscr123c3",
+          "c10__mnv3__stch__s2026__Fpre2026Bscr2026c3"
+        ],
+        "b_label": "pre front (back scr)",
+        "family": "stitching",
+        "name": "cut3:scrF-preF|backscr"
+      },
+      {
+        "a": [
+          "c10__mnv3__stch__s42__FrawBscr42c3",
+          "c10__mnv3__stch__s123__FrawBscr123c3",
+          "c10__mnv3__stch__s2026__FrawBscr2026c3"
+        ],
+        "a_label": "raw ImageNet front",
+        "b": [
+          "c10__mnv3__stch__s42__Fscr2026Bscr42c3",
+          "c10__mnv3__stch__s123__Fscr42Bscr123c3",
+          "c10__mnv3__stch__s2026__Fscr123Bscr2026c3"
+        ],
+        "b_label": "scr front (back scr)",
+        "family": "stitching",
+        "name": "cut3:rawF-scrF|backscr"
+      },
+      {
+        "a": [
+          "c10__mnv3__stch__s42__Fscr42Bpre42c5",
+          "c10__mnv3__stch__s123__Fscr123Bpre123c5",
+          "c10__mnv3__stch__s2026__Fscr2026Bpre2026c5"
+        ],
+        "a_label": "scr front",
+        "b": [
+          "c10__mnv3__stch__s42__Fpre2026Bpre42c5",
+          "c10__mnv3__stch__s123__Fpre42Bpre123c5",
+          "c10__mnv3__stch__s2026__Fpre123Bpre2026c5"
+        ],
+        "b_label": "pre front (back pre)",
+        "family": "stitching",
+        "name": "cut5:scrF-preF|backpre"
+      },
+      {
+        "a": [
+          "c10__mnv3__stch__s42__Fscr2026Bscr42c5",
+          "c10__mnv3__stch__s123__Fscr42Bscr123c5",
+          "c10__mnv3__stch__s2026__Fscr123Bscr2026c5"
+        ],
+        "a_label": "scr front",
+        "b": [
+          "c10__mnv3__stch__s42__Fpre42Bscr42c5",
+          "c10__mnv3__stch__s123__Fpre123Bscr123c5",
+          "c10__mnv3__stch__s2026__Fpre2026Bscr2026c5"
+        ],
+        "b_label": "pre front (back scr)",
+        "family": "stitching",
+        "name": "cut5:scrF-preF|backscr"
+      },
+      {
+        "a": [
+          "c10__mnv3__stch__s42__FrawBscr42c5",
+          "c10__mnv3__stch__s123__FrawBscr123c5",
+          "c10__mnv3__stch__s2026__FrawBscr2026c5"
+        ],
+        "a_label": "raw ImageNet front",
+        "b": [
+          "c10__mnv3__stch__s42__Fscr2026Bscr42c5",
+          "c10__mnv3__stch__s123__Fscr42Bscr123c5",
+          "c10__mnv3__stch__s2026__Fscr123Bscr2026c5"
+        ],
+        "b_label": "scr front (back scr)",
+        "family": "stitching",
+        "name": "cut5:rawF-scrF|backscr"
+      },
+      {
+        "a": [
+          "c10__mnv3__stch__s42__Fscr42Bpre42c8",
+          "c10__mnv3__stch__s123__Fscr123Bpre123c8",
+          "c10__mnv3__stch__s2026__Fscr2026Bpre2026c8"
+        ],
+        "a_label": "scr front",
+        "b": [
+          "c10__mnv3__stch__s42__Fpre2026Bpre42c8",
+          "c10__mnv3__stch__s123__Fpre42Bpre123c8",
+          "c10__mnv3__stch__s2026__Fpre123Bpre2026c8"
+        ],
+        "b_label": "pre front (back pre)",
+        "family": "stitching",
+        "name": "cut8:scrF-preF|backpre"
+      },
+      {
+        "a": [
+          "c10__mnv3__stch__s42__Fscr2026Bscr42c8",
+          "c10__mnv3__stch__s123__Fscr42Bscr123c8",
+          "c10__mnv3__stch__s2026__Fscr123Bscr2026c8"
+        ],
+        "a_label": "scr front",
+        "b": [
+          "c10__mnv3__stch__s42__Fpre42Bscr42c8",
+          "c10__mnv3__stch__s123__Fpre123Bscr123c8",
+          "c10__mnv3__stch__s2026__Fpre2026Bscr2026c8"
+        ],
+        "b_label": "pre front (back scr)",
+        "family": "stitching",
+        "name": "cut8:scrF-preF|backscr"
+      },
+      {
+        "a": [
+          "c10__mnv3__stch__s42__FrawBscr42c8",
+          "c10__mnv3__stch__s123__FrawBscr123c8",
+          "c10__mnv3__stch__s2026__FrawBscr2026c8"
+        ],
+        "a_label": "raw ImageNet front",
+        "b": [
+          "c10__mnv3__stch__s42__Fscr2026Bscr42c8",
+          "c10__mnv3__stch__s123__Fscr42Bscr123c8",
+          "c10__mnv3__stch__s2026__Fscr123Bscr2026c8"
+        ],
+        "b_label": "scr front (back scr)",
+        "family": "stitching",
+        "name": "cut8:rawF-scrF|backscr"
+      }
+    ],
+    "type": "a01",
+    "what": "contrast"
+  },
+  "revcore_sha": "7e1930b3dd7da9a58fb72488ebbbd25f448dea5d53f9367e08025eb2c6d897f2",
+  "started": "2026-11-10T19:25:58+00:00",
+  "finished": "2026-11-10T19:25:59+00:00",
+  "wall_s": 0.4,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "a04_contrast.csv"
+  ],
+  "summary": {
+    "arch": "mobilenetv3",
+    "models": 60,
+    "conditions": 2,
+    "pairs": 12,
+    "rows": 36,
+    "B": 2000
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "72eec16ce901"
+}

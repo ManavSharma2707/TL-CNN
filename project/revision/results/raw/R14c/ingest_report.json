@@ -1,0 +1,24 @@
+{
+  "notebook": "R14c",
+  "source": "R14c",
+  "files_copied": 24,
+  "files_left_out": 1,
+  "jobs": {
+    "C_stitch__a01__mnv3__contrast": "done",
+    "C_stitch__a01__mvit__contrast": "done",
+    "C_stitch__a01__shuf__contrast": "done",
+    "R14c__bank__mnv3__stitch": "done",
+    "R14c__bank__mvit__stitch": "done",
+    "R14c__bank__shuf__stitch": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "7e1930b3dd7da9a58fb72488ebbbd25f448dea5d53f9367e08025eb2c6d897f2"
+  ],
+  "merged": [
+    "merged/R14c_a04_contrast.csv",
+    "merged/R14c_bank_index.csv",
+    "merged/R14c_bank_timing.csv",
+    "merged/R14c_metrics.csv"
+  ]
+}

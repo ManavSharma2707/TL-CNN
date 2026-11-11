@@ -1,0 +1,397 @@
+{
+  "job_id": "C_aug_shuf__a01__shuf__contrast",
+  "type": "a01",
+  "spec": {
+    "arch": "shufflenetv2",
+    "job_id": "C_aug_shuf__a01__shuf__contrast",
+    "metrics": [
+      {
+        "conds": [
+          "clean_test"
+        ],
+        "kind": "acc",
+        "name": "clean"
+      },
+      {
+        "conds": [
+          "jpeg128_pil420_q005"
+        ],
+        "kind": "acc",
+        "name": "jpeg5"
+      },
+      {
+        "conds": [
+          "jpeg128_pil420_q001",
+          "jpeg128_pil420_q002",
+          "jpeg128_pil420_q003",
+          "jpeg128_pil420_q004",
+          "jpeg128_pil420_q005",
+          "jpeg128_pil420_q006",
+          "jpeg128_pil420_q007",
+          "jpeg128_pil420_q008",
+          "jpeg128_pil420_q009",
+          "jpeg128_pil420_q010"
+        ],
+        "kind": "acc",
+        "name": "jpeg_le10"
+      },
+      {
+        "conds": [
+          "webp128_q000",
+          "webp128_q005",
+          "webp128_q010"
+        ],
+        "kind": "acc",
+        "name": "webp_le10"
+      },
+      {
+        "groups": [
+          [
+            "c10c_gaussian_noise_s1",
+            "c10c_gaussian_noise_s2",
+            "c10c_gaussian_noise_s3",
+            "c10c_gaussian_noise_s4",
+            "c10c_gaussian_noise_s5"
+          ],
+          [
+            "c10c_shot_noise_s1",
+            "c10c_shot_noise_s2",
+            "c10c_shot_noise_s3",
+            "c10c_shot_noise_s4",
+            "c10c_shot_noise_s5"
+          ],
+          [
+            "c10c_impulse_noise_s1",
+            "c10c_impulse_noise_s2",
+            "c10c_impulse_noise_s3",
+            "c10c_impulse_noise_s4",
+            "c10c_impulse_noise_s5"
+          ],
+          [
+            "c10c_defocus_blur_s1",
+            "c10c_defocus_blur_s2",
+            "c10c_defocus_blur_s3",
+            "c10c_defocus_blur_s4",
+            "c10c_defocus_blur_s5"
+          ],
+          [
+            "c10c_glass_blur_s1",
+            "c10c_glass_blur_s2",
+            "c10c_glass_blur_s3",
+            "c10c_glass_blur_s4",
+            "c10c_glass_blur_s5"
+          ],
+          [
+            "c10c_motion_blur_s1",
+            "c10c_motion_blur_s2",
+            "c10c_motion_blur_s3",
+            "c10c_motion_blur_s4",
+            "c10c_motion_blur_s5"
+          ],
+          [
+            "c10c_zoom_blur_s1",
+            "c10c_zoom_blur_s2",
+            "c10c_zoom_blur_s3",
+            "c10c_zoom_blur_s4",
+            "c10c_zoom_blur_s5"
+          ],
+          [
+            "c10c_snow_s1",
+            "c10c_snow_s2",
+            "c10c_snow_s3",
+            "c10c_snow_s4",
+            "c10c_snow_s5"
+          ],
+          [
+            "c10c_frost_s1",
+            "c10c_frost_s2",
+            "c10c_frost_s3",
+            "c10c_frost_s4",
+            "c10c_frost_s5"
+          ],
+          [
+            "c10c_fog_s1",
+            "c10c_fog_s2",
+            "c10c_fog_s3",
+            "c10c_fog_s4",
+            "c10c_fog_s5"
+          ],
+          [
+            "c10c_brightness_s1",
+            "c10c_brightness_s2",
+            "c10c_brightness_s3",
+            "c10c_brightness_s4",
+            "c10c_brightness_s5"
+          ],
+          [
+            "c10c_contrast_s1",
+            "c10c_contrast_s2",
+            "c10c_contrast_s3",
+            "c10c_contrast_s4",
+            "c10c_contrast_s5"
+          ],
+          [
+            "c10c_elastic_transform_s1",
+            "c10c_elastic_transform_s2",
+            "c10c_elastic_transform_s3",
+            "c10c_elastic_transform_s4",
+            "c10c_elastic_transform_s5"
+          ],
+          [
+            "c10c_pixelate_s1",
+            "c10c_pixelate_s2",
+            "c10c_pixelate_s3",
+            "c10c_pixelate_s4",
+            "c10c_pixelate_s5"
+          ],
+          [
+            "c10c_jpeg_compression_s1",
+            "c10c_jpeg_compression_s2",
+            "c10c_jpeg_compression_s3",
+            "c10c_jpeg_compression_s4",
+            "c10c_jpeg_compression_s5"
+          ]
+        ],
+        "kind": "ce",
+        "name": "mce"
+      },
+      {
+        "groups": [
+          [
+            "c10c_defocus_blur_s1",
+            "c10c_defocus_blur_s2",
+            "c10c_defocus_blur_s3",
+            "c10c_defocus_blur_s4",
+            "c10c_defocus_blur_s5"
+          ],
+          [
+            "c10c_glass_blur_s1",
+            "c10c_glass_blur_s2",
+            "c10c_glass_blur_s3",
+            "c10c_glass_blur_s4",
+            "c10c_glass_blur_s5"
+          ],
+          [
+            "c10c_motion_blur_s1",
+            "c10c_motion_blur_s2",
+            "c10c_motion_blur_s3",
+            "c10c_motion_blur_s4",
+            "c10c_motion_blur_s5"
+          ],
+          [
+            "c10c_zoom_blur_s1",
+            "c10c_zoom_blur_s2",
+            "c10c_zoom_blur_s3",
+            "c10c_zoom_blur_s4",
+            "c10c_zoom_blur_s5"
+          ],
+          [
+            "c10c_snow_s1",
+            "c10c_snow_s2",
+            "c10c_snow_s3",
+            "c10c_snow_s4",
+            "c10c_snow_s5"
+          ],
+          [
+            "c10c_frost_s1",
+            "c10c_frost_s2",
+            "c10c_frost_s3",
+            "c10c_frost_s4",
+            "c10c_frost_s5"
+          ],
+          [
+            "c10c_fog_s1",
+            "c10c_fog_s2",
+            "c10c_fog_s3",
+            "c10c_fog_s4",
+            "c10c_fog_s5"
+          ],
+          [
+            "c10c_elastic_transform_s1",
+            "c10c_elastic_transform_s2",
+            "c10c_elastic_transform_s3",
+            "c10c_elastic_transform_s4",
+            "c10c_elastic_transform_s5"
+          ],
+          [
+            "c10c_pixelate_s1",
+            "c10c_pixelate_s2",
+            "c10c_pixelate_s3",
+            "c10c_pixelate_s4",
+            "c10c_pixelate_s5"
+          ]
+        ],
+        "kind": "ce",
+        "name": "mce_disjoint"
+      },
+      {
+        "groups": [
+          [
+            "cbar_blue_noise_sample_s1",
+            "cbar_blue_noise_sample_s2",
+            "cbar_blue_noise_sample_s3",
+            "cbar_blue_noise_sample_s4",
+            "cbar_blue_noise_sample_s5"
+          ],
+          [
+            "cbar_brownish_noise_s1",
+            "cbar_brownish_noise_s2",
+            "cbar_brownish_noise_s3",
+            "cbar_brownish_noise_s4",
+            "cbar_brownish_noise_s5"
+          ],
+          [
+            "cbar_checkerboard_cutout_s1",
+            "cbar_checkerboard_cutout_s2",
+            "cbar_checkerboard_cutout_s3",
+            "cbar_checkerboard_cutout_s4",
+            "cbar_checkerboard_cutout_s5"
+          ],
+          [
+            "cbar_circular_motion_blur_s1",
+            "cbar_circular_motion_blur_s2",
+            "cbar_circular_motion_blur_s3",
+            "cbar_circular_motion_blur_s4",
+            "cbar_circular_motion_blur_s5"
+          ],
+          [
+            "cbar_inverse_sparkles_s1",
+            "cbar_inverse_sparkles_s2",
+            "cbar_inverse_sparkles_s3",
+            "cbar_inverse_sparkles_s4",
+            "cbar_inverse_sparkles_s5"
+          ],
+          [
+            "cbar_lines_s1",
+            "cbar_lines_s2",
+            "cbar_lines_s3",
+            "cbar_lines_s4",
+            "cbar_lines_s5"
+          ],
+          [
+            "cbar_pinch_and_twirl_s1",
+            "cbar_pinch_and_twirl_s2",
+            "cbar_pinch_and_twirl_s3",
+            "cbar_pinch_and_twirl_s4",
+            "cbar_pinch_and_twirl_s5"
+          ],
+          [
+            "cbar_ripple_s1",
+            "cbar_ripple_s2",
+            "cbar_ripple_s3",
+            "cbar_ripple_s4",
+            "cbar_ripple_s5"
+          ],
+          [
+            "cbar_sparkles_s1",
+            "cbar_sparkles_s2",
+            "cbar_sparkles_s3",
+            "cbar_sparkles_s4",
+            "cbar_sparkles_s5"
+          ],
+          [
+            "cbar_transverse_chromatic_abberation_s1",
+            "cbar_transverse_chromatic_abberation_s2",
+            "cbar_transverse_chromatic_abberation_s3",
+            "cbar_transverse_chromatic_abberation_s4",
+            "cbar_transverse_chromatic_abberation_s5"
+          ]
+        ],
+        "kind": "ce",
+        "name": "cbar_mce"
+      },
+      {
+        "conds": [
+          "c101"
+        ],
+        "kind": "acc",
+        "name": "c101"
+      },
+      {
+        "conds": [
+          "ll_add_b0.08_n0.06",
+          "ll_add_b0.08_n0.10",
+          "ll_add_b0.08_n0.15",
+          "ll_add_b0.15_n0.06",
+          "ll_add_b0.15_n0.10",
+          "ll_add_b0.15_n0.15",
+          "ll_add_b0.25_n0.06",
+          "ll_add_b0.25_n0.10",
+          "ll_add_b0.25_n0.15",
+          "ll_add_b0.40_n0.06",
+          "ll_add_b0.40_n0.10",
+          "ll_add_b0.40_n0.15",
+          "ll_add_b0.60_n0.06",
+          "ll_add_b0.60_n0.10",
+          "ll_add_b0.60_n0.15",
+          "ll_add_b1.00_n0.06",
+          "ll_add_b1.00_n0.10",
+          "ll_add_b1.00_n0.15"
+        ],
+        "kind": "acc",
+        "name": "lowlight_hi_noise"
+      },
+      {
+        "conds": [
+          "ll_add_b0.08_n0.00",
+          "ll_add_b0.15_n0.00",
+          "ll_add_b0.25_n0.00",
+          "ll_add_b0.40_n0.00",
+          "ll_add_b0.60_n0.00",
+          "ll_add_b1.00_n0.00"
+        ],
+        "kind": "acc",
+        "name": "lowlight_noise0"
+      },
+      {
+        "den": [
+          "clean_test"
+        ],
+        "kind": "ratio",
+        "name": "retention",
+        "num": [
+          "jpeg128_pil420_q005"
+        ]
+      }
+    ],
+    "pairs": [
+      {
+        "a": [
+          "c10__shuf__pre__s42__lowpass",
+          "c10__shuf__pre__s123__lowpass",
+          "c10__shuf__pre__s2026__lowpass"
+        ],
+        "a_label": "pre_lowpass",
+        "b": [
+          "c10__shuf__scr__s42__lowpass",
+          "c10__shuf__scr__s123__lowpass",
+          "c10__shuf__scr__s2026__lowpass"
+        ],
+        "b_label": "scr_lowpass",
+        "family": "targeted",
+        "name": "pre_lowpass-scr_lowpass"
+      }
+    ],
+    "type": "a01",
+    "what": "contrast"
+  },
+  "revcore_sha": "6b83390ace6bd9e1f7f685b5fc3870512374aff79d26804f005b1ddd35fbaba3",
+  "started": "2026-11-10T18:41:42+00:00",
+  "finished": "2026-11-10T18:42:11+00:00",
+  "wall_s": 28.79,
+  "gpu": "cpu",
+  "outputs": [
+    "a04_contrast.csv"
+  ],
+  "summary": {
+    "arch": "shufflenetv2",
+    "models": 6,
+    "conditions": 164,
+    "pairs": 1,
+    "rows": 11,
+    "B": 2000
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "19fd9d87a7bd"
+}

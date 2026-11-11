@@ -1,0 +1,8 @@
+job_id,arch,cond_id,K,n,seconds,skipped,mcdrop_passes,amp,revcore_sha
+R13a__bank__mvit__c3,mobilevit,clean_test,3,10000,9.57,False,0,False,cc000200f5ebd71616a32d4d1cd72bb9ee08e37062f353f51469ffc887ce4658
+R13a__bank__mvit__c3,mobilevit,jpeg128_pil420_q003,3,10000,9.22,False,0,False,cc000200f5ebd71616a32d4d1cd72bb9ee08e37062f353f51469ffc887ce4658
+R13a__bank__mvit__c3,mobilevit,jpeg128_pil420_q005,3,10000,9.14,False,0,False,cc000200f5ebd71616a32d4d1cd72bb9ee08e37062f353f51469ffc887ce4658
+R13a__bank__mvit__c3,mobilevit,jpeg128_pil420_q008,3,10000,9.24,False,0,False,cc000200f5ebd71616a32d4d1cd72bb9ee08e37062f353f51469ffc887ce4658
+R13a__bank__mvit__c3,mobilevit,jpeg128_pil420_q010,3,10000,9.17,False,0,False,cc000200f5ebd71616a32d4d1cd72bb9ee08e37062f353f51469ffc887ce4658
+R13a__bank__mvit__c3,mobilevit,c10c_gaussian_noise_s3,3,10000,9.3,False,0,False,cc000200f5ebd71616a32d4d1cd72bb9ee08e37062f353f51469ffc887ce4658
+R13a__bank__mvit__c3,mobilevit,ll_add_b0.25_n0.06,3,10000,9.77,False,0,False,cc000200f5ebd71616a32d4d1cd72bb9ee08e37062f353f51469ffc887ce4658

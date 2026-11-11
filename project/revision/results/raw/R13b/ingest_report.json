@@ -1,0 +1,23 @@
+{
+  "notebook": "R13b",
+  "source": "R13b",
+  "files_copied": 23,
+  "files_left_out": 1,
+  "jobs": {
+    "R13b__bank__mvit__core": "done",
+    "R13b__train__mvit__pre__s123__native": "done",
+    "R13b__train__mvit__pre__s2026__native": "done",
+    "R13b__train__mvit__pre__s42__native": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "cc000200f5ebd71616a32d4d1cd72bb9ee08e37062f353f51469ffc887ce4658"
+  ],
+  "merged": [
+    "merged/R13b_bank_index.csv",
+    "merged/R13b_bank_timing.csv",
+    "merged/R13b_metrics.csv",
+    "merged/R13b_models.csv",
+    "merged/R13b_trajectory.csv"
+  ]
+}

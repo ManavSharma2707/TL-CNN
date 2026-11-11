@@ -1,0 +1,44 @@
+[2026-11-10T19:04:36+00:00] revcore_sha=7e1930b3dd7da9a58fb72488ebbbd25f448dea5d53f9367e08025eb2c6d897f2 jobs=6/6 shard=None gpus=1 budget=6.0 h smoke=False
+[2026-11-10T19:04:37+00:00] START R14c__bank__mnv3__stitch (bank)
+[2026-11-10T19:04:37+00:00] bank R14c__bank__mnv3__stitch: mobilenetv3 K=60 profile=stitch conditions=7 mcdrop_passes=0 amp=False
+[2026-11-10T19:06:28+00:00]   [1/7] clean_test: K=60 n=10000 65.0s mean acc=66.69
+[2026-11-10T19:07:28+00:00]   [2/7] jpeg128_pil420_q003: K=60 n=10000 60.5s mean acc=32.38
+[2026-11-10T19:08:29+00:00]   [3/7] jpeg128_pil420_q005: K=60 n=10000 60.2s mean acc=42.34
+[2026-11-10T19:09:29+00:00]   [4/7] jpeg128_pil420_q008: K=60 n=10000 60.5s mean acc=50.94
+[2026-11-10T19:10:30+00:00]   [5/7] jpeg128_pil420_q010: K=60 n=10000 60.6s mean acc=54.28
+[2026-11-10T19:11:31+00:00]   [6/7] c10c_gaussian_noise_s3: K=60 n=10000 61.0s mean acc=26.44
+[2026-11-10T19:12:32+00:00]   [7/7] ll_add_b0.25_n0.06: K=60 n=10000 61.5s mean acc=10.80
+[2026-11-10T19:12:32+00:00] DONE R14c__bank__mnv3__stitch in 475.74 s: {"arch": "mobilenetv3", "profile": "stitch", "models": 60, "conditions": 7, "computed": 7, "skipped_complete": 0, "compute_seconds": 422.95, "mcdrop_passes": 0}
+[2026-11-10T19:12:32+00:00] START R14c__bank__mvit__stitch (bank)
+[2026-11-10T19:12:32+00:00] bank R14c__bank__mvit__stitch: mobilevit K=30 profile=stitch conditions=7 mcdrop_passes=0 amp=False
+[2026-11-10T19:14:20+00:00]   [1/7] clean_test: K=30 n=10000 86.5s mean acc=53.24
+[2026-11-10T19:15:45+00:00]   [2/7] jpeg128_pil420_q003: K=30 n=10000 85.1s mean acc=30.26
+[2026-11-10T19:17:10+00:00]   [3/7] jpeg128_pil420_q005: K=30 n=10000 85.3s mean acc=36.56
+[2026-11-10T19:18:36+00:00]   [4/7] jpeg128_pil420_q008: K=30 n=10000 85.6s mean acc=41.38
+[2026-11-10T19:20:01+00:00]   [5/7] jpeg128_pil420_q010: K=30 n=10000 85.2s mean acc=43.22
+[2026-11-10T19:21:26+00:00]   [6/7] c10c_gaussian_noise_s3: K=30 n=10000 85.3s mean acc=25.53
+[2026-11-10T19:22:52+00:00]   [7/7] ll_add_b0.25_n0.06: K=30 n=10000 85.7s mean acc=10.94
+[2026-11-10T19:22:52+00:00] DONE R14c__bank__mvit__stitch in 619.73 s: {"arch": "mobilevit", "profile": "stitch", "models": 30, "conditions": 7, "computed": 7, "skipped_complete": 0, "compute_seconds": 595.58, "mcdrop_passes": 0}
+[2026-11-10T19:22:52+00:00] START R14c__bank__shuf__stitch (bank)
+[2026-11-10T19:22:52+00:00] bank R14c__bank__shuf__stitch: shufflenetv2 K=30 profile=stitch conditions=7 mcdrop_passes=0 amp=False
+[2026-11-10T19:23:35+00:00]   [1/7] clean_test: K=30 n=10000 24.3s mean acc=38.35
+[2026-11-10T19:23:59+00:00]   [2/7] jpeg128_pil420_q003: K=30 n=10000 24.1s mean acc=26.25
+[2026-11-10T19:24:23+00:00]   [3/7] jpeg128_pil420_q005: K=30 n=10000 23.8s mean acc=29.99
+[2026-11-10T19:24:46+00:00]   [4/7] jpeg128_pil420_q008: K=30 n=10000 23.7s mean acc=33.39
+[2026-11-10T19:25:10+00:00]   [5/7] jpeg128_pil420_q010: K=30 n=10000 23.9s mean acc=34.67
+[2026-11-10T19:25:34+00:00]   [6/7] c10c_gaussian_noise_s3: K=30 n=10000 23.9s mean acc=28.76
+[2026-11-10T19:25:58+00:00]   [7/7] ll_add_b0.25_n0.06: K=30 n=10000 24.1s mean acc=11.22
+[2026-11-10T19:25:58+00:00] DONE R14c__bank__shuf__stitch in 186.41 s: {"arch": "shufflenetv2", "profile": "stitch", "models": 30, "conditions": 7, "computed": 7, "skipped_complete": 0, "compute_seconds": 164.66, "mcdrop_passes": 0}
+[2026-11-10T19:25:58+00:00] START C_stitch__a01__mnv3__contrast (a01)
+[2026-11-10T19:25:58+00:00]   contrast C_stitch__a01__mnv3__contrast: 60 models x 2 conditions, 12 pairs, B=2000
+[2026-11-10T19:25:59+00:00]   image bootstrap done for 2 conditions with 10000 images
+[2026-11-10T19:25:59+00:00] DONE C_stitch__a01__mnv3__contrast in 0.4 s: {"arch": "mobilenetv3", "models": 60, "conditions": 2, "pairs": 12, "rows": 36, "B": 2000}
+[2026-11-10T19:25:59+00:00] START C_stitch__a01__shuf__contrast (a01)
+[2026-11-10T19:25:59+00:00]   contrast C_stitch__a01__shuf__contrast: 30 models x 2 conditions, 6 pairs, B=2000
+[2026-11-10T19:25:59+00:00]   image bootstrap done for 2 conditions with 10000 images
+[2026-11-10T19:25:59+00:00] DONE C_stitch__a01__shuf__contrast in 0.37 s: {"arch": "shufflenetv2", "models": 30, "conditions": 2, "pairs": 6, "rows": 18, "B": 2000}
+[2026-11-10T19:25:59+00:00] START C_stitch__a01__mvit__contrast (a01)
+[2026-11-10T19:25:59+00:00]   contrast C_stitch__a01__mvit__contrast: 24 models x 2 conditions, 4 pairs, B=2000
+[2026-11-10T19:26:00+00:00]   image bootstrap done for 2 conditions with 10000 images
+[2026-11-10T19:26:00+00:00] DONE C_stitch__a01__mvit__contrast in 0.37 s: {"arch": "mobilevit", "models": 24, "conditions": 2, "pairs": 4, "rows": 12, "B": 2000}
+[2026-11-10T19:26:00+00:00] SUMMARY jobs=6 done=6 skipped=0 failed=0 stopped=0 not_started=0

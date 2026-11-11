@@ -1,0 +1,39 @@
+{
+  "job_id": "R13b__bank__mvit__core",
+  "type": "bank",
+  "spec": {
+    "arch": "mobilevit",
+    "job_id": "R13b__bank__mvit__core",
+    "models": [
+      "c10__mvit__pre__s42__native",
+      "c10__mvit__pre__s123__native",
+      "c10__mvit__pre__s2026__native"
+    ],
+    "notes": "F23 control: pretrained MobileViT fine-tuned on the native (un-normalised) input, core profile",
+    "profile": "core",
+    "type": "bank"
+  },
+  "revcore_sha": "cc000200f5ebd71616a32d4d1cd72bb9ee08e37062f353f51469ffc887ce4658",
+  "started": "2026-11-10T19:01:39+00:00",
+  "finished": "2026-11-10T19:33:36+00:00",
+  "wall_s": 1917.2,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "bank_index.csv",
+    "metrics.csv",
+    "bank_timing.csv"
+  ],
+  "summary": {
+    "arch": "mobilevit",
+    "profile": "core",
+    "models": 3,
+    "conditions": 185,
+    "computed": 185,
+    "skipped_complete": 0,
+    "compute_seconds": 1907.75,
+    "mcdrop_passes": 0
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "72eec16ce901"
+}

@@ -1,0 +1,42 @@
+[2026-11-10T18:20:58+00:00] revcore_sha=cc000200f5ebd71616a32d4d1cd72bb9ee08e37062f353f51469ffc887ce4658 jobs=12/12 shard=None gpus=1 budget=8.0 h smoke=False
+[2026-11-10T18:20:58+00:00] START R13a__stitch__mvit__s42__FrawnBscr42c2 (stitch)
+[2026-11-10T18:23:13+00:00] DONE R13a__stitch__mvit__s42__FrawnBscr42c2 in 135.57 s: {"model_id": "c10__mvit__stch__s42__FrawnBscr42c2", "best_val_acc": 57.92, "test_clean_acc": 58.79, "trainable_params": 288}
+[2026-11-10T18:23:13+00:00] START R13a__stitch__mvit__s123__FrawnBscr123c2 (stitch)
+[2026-11-10T18:25:27+00:00] DONE R13a__stitch__mvit__s123__FrawnBscr123c2 in 133.81 s: {"model_id": "c10__mvit__stch__s123__FrawnBscr123c2", "best_val_acc": 62.88, "test_clean_acc": 62.82, "trainable_params": 288}
+[2026-11-10T18:25:27+00:00] START R13a__stitch__mvit__s2026__FrawnBscr2026c2 (stitch)
+[2026-11-10T18:27:37+00:00] DONE R13a__stitch__mvit__s2026__FrawnBscr2026c2 in 130.28 s: {"model_id": "c10__mvit__stch__s2026__FrawnBscr2026c2", "best_val_acc": 54.120000000000005, "test_clean_acc": 54.510000000000005, "trainable_params": 288}
+[2026-11-10T18:27:37+00:00] START R13a__stitch__mvit__s42__FrawnBscr42c3 (stitch)
+[2026-11-10T18:29:42+00:00] DONE R13a__stitch__mvit__s42__FrawnBscr42c3 in 125.01 s: {"model_id": "c10__mvit__stch__s42__FrawnBscr42c3", "best_val_acc": 69.1, "test_clean_acc": 69.3, "trainable_params": 624}
+[2026-11-10T18:29:42+00:00] START R13a__stitch__mvit__s123__FrawnBscr123c3 (stitch)
+[2026-11-10T18:31:54+00:00] DONE R13a__stitch__mvit__s123__FrawnBscr123c3 in 131.47 s: {"model_id": "c10__mvit__stch__s123__FrawnBscr123c3", "best_val_acc": 67.97999999999999, "test_clean_acc": 68.11, "trainable_params": 624}
+[2026-11-10T18:31:54+00:00] START R13a__stitch__mvit__s2026__FrawnBscr2026c3 (stitch)
+[2026-11-10T18:34:06+00:00] DONE R13a__stitch__mvit__s2026__FrawnBscr2026c3 in 132.1 s: {"model_id": "c10__mvit__stch__s2026__FrawnBscr2026c3", "best_val_acc": 69.06, "test_clean_acc": 68.62, "trainable_params": 624}
+[2026-11-10T18:34:06+00:00] START R13a__bank__mvit__c2 (bank)
+[2026-11-10T18:34:06+00:00] bank R13a__bank__mvit__c2: mobilevit K=3 profile=stitch conditions=7 mcdrop_passes=0 amp=False
+[2026-11-10T18:34:17+00:00]   [1/7] clean_test: K=3 n=10000 9.9s mean acc=58.71
+[2026-11-10T18:34:27+00:00]   [2/7] jpeg128_pil420_q003: K=3 n=10000 9.9s mean acc=25.32
+[2026-11-10T18:34:37+00:00]   [3/7] jpeg128_pil420_q005: K=3 n=10000 9.7s mean acc=29.52
+[2026-11-10T18:34:46+00:00]   [4/7] jpeg128_pil420_q008: K=3 n=10000 9.7s mean acc=34.40
+[2026-11-10T18:34:56+00:00]   [5/7] jpeg128_pil420_q010: K=3 n=10000 9.7s mean acc=37.67
+[2026-11-10T18:35:06+00:00]   [6/7] c10c_gaussian_noise_s3: K=3 n=10000 10.2s mean acc=20.29
+[2026-11-10T18:35:16+00:00]   [7/7] ll_add_b0.25_n0.06: K=3 n=10000 9.8s mean acc=10.81
+[2026-11-10T18:35:16+00:00] DONE R13a__bank__mvit__c2 in 70.15 s: {"arch": "mobilevit", "profile": "stitch", "models": 3, "conditions": 7, "computed": 7, "skipped_complete": 0, "compute_seconds": 68.44, "mcdrop_passes": 0}
+[2026-11-10T18:35:16+00:00] START R13a__bank__mvit__c3 (bank)
+[2026-11-10T18:35:16+00:00] bank R13a__bank__mvit__c3: mobilevit K=3 profile=stitch conditions=7 mcdrop_passes=0 amp=False
+[2026-11-10T18:35:27+00:00]   [1/7] clean_test: K=3 n=10000 9.6s mean acc=68.68
+[2026-11-10T18:35:36+00:00]   [2/7] jpeg128_pil420_q003: K=3 n=10000 9.3s mean acc=27.44
+[2026-11-10T18:35:45+00:00]   [3/7] jpeg128_pil420_q005: K=3 n=10000 9.2s mean acc=33.67
+[2026-11-10T18:35:54+00:00]   [4/7] jpeg128_pil420_q008: K=3 n=10000 9.3s mean acc=43.47
+[2026-11-10T18:36:04+00:00]   [5/7] jpeg128_pil420_q010: K=3 n=10000 9.2s mean acc=48.56
+[2026-11-10T18:36:13+00:00]   [6/7] c10c_gaussian_noise_s3: K=3 n=10000 9.3s mean acc=23.16
+[2026-11-10T18:36:23+00:00]   [7/7] ll_add_b0.25_n0.06: K=3 n=10000 9.8s mean acc=11.44
+[2026-11-10T18:36:23+00:00] DONE R13a__bank__mvit__c3 in 66.71 s: {"arch": "mobilevit", "profile": "stitch", "models": 3, "conditions": 7, "computed": 7, "skipped_complete": 0, "compute_seconds": 65.41, "mcdrop_passes": 0}
+[2026-11-10T18:36:23+00:00] START R13a__probe__mvit__rdelta (probe_layers)
+[2026-11-10T18:36:36+00:00] DONE R13a__probe__mvit__rdelta in 13.59 s: {"what": "rdelta", "models": 1, "rows": 21, "n_images": 2000, "low_variance_layers": 0}
+[2026-11-10T18:36:36+00:00] START R13a__probe__mvit__cka_jpeg (probe_layers)
+[2026-11-10T18:37:27+00:00] DONE R13a__probe__mvit__cka_jpeg in 50.68 s: {"what": "cka_jpeg", "models": 1, "rows": 21, "n_images": 2000, "low_variance_layers": 0}
+[2026-11-10T18:37:27+00:00] START R13a__probe__mvit__gratings (probe_layers)
+[2026-11-10T18:37:27+00:00] DONE R13a__probe__mvit__gratings in 0.43 s: {"what": "gratings", "models": 1, "rows": 70, "n_images": 320, "low_variance_layers": 0}
+[2026-11-10T18:37:27+00:00] START R13a__probe__mvit__band (probe_layers)
+[2026-11-10T18:37:39+00:00] DONE R13a__probe__mvit__band in 11.38 s: {"what": "band", "models": 1, "rows": 28, "n_images": 2000, "low_variance_layers": 0}
+[2026-11-10T18:37:39+00:00] SUMMARY jobs=12 done=12 skipped=0 failed=0 stopped=0 not_started=0

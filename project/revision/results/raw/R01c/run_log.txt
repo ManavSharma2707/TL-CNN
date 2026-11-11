@@ -1,0 +1,4 @@
+[2026-10-17T15:02:09+00:00] revcore_sha=23cb156fd108f9183fcaa9eeb3194b75c2f6880b5df234412b852adda003f553 jobs=1/1 shard=None gpus=1 budget=8.0 h smoke=False
+[2026-10-17T15:02:09+00:00] START R01b__ext_style (build_cache)
+[2026-10-17T15:02:22+00:00] DONE R01b__ext_style in 13.14 s: {"style_pool_n": 7200, "per_class": {"airplane": 800, "bird": 800, "automobile": 800, "cat": 800, "deer": 800, "dog": 800, "horse": 800, "ship": 800, "truck": 800}, "adain_available": true, "sha256": {"vgg_normalised.pth": "804ca2835ecf7539f0cd2a7ac3c18ce81e6f8468969ae7117ac0c148d286bb4a", "decoder.
+[2026-10-17T15:02:22+00:00] SUMMARY jobs=1 done=1 skipped=0 failed=0 stopped=0 not_started=0

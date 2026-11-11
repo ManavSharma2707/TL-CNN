@@ -1,0 +1,2 @@
+job_id,model_id,revcore_sha,seed,n_images,cond_id,family,codec,level,resolution_encoded,n,sha256_of_cache,encoder_version,command,mean_psnr
+R01b__ext_exdark,cache,955451e925bb622e55898d14dd69f3b3647bb97f232935be50a2276e99fcc134,,2853,exdark4,exdark,none,0,0,2853,c98d958ac65d15bc3fa768897cef7384c242030146fbf28d3a33b2ed5fbc088f,revcore.extbuild,R01b__ext_exdark,

@@ -1,0 +1,35 @@
+[2026-11-10T19:04:19+00:00] revcore_sha=7e1930b3dd7da9a58fb72488ebbbd25f448dea5d53f9367e08025eb2c6d897f2 jobs=2/2 shard=None gpus=1 budget=6.0 h smoke=False
+[2026-11-10T19:04:19+00:00] START R14a__bank__shuf__ladder (bank)
+[2026-11-10T19:04:19+00:00] bank R14a__bank__shuf__ladder: shufflenetv2 K=18 profile=ladder conditions=26 mcdrop_passes=0 amp=False
+[2026-11-10T19:04:43+00:00]   [1/26] clean_test: K=18 n=10000 19.5s mean acc=81.10
+[2026-11-10T19:04:51+00:00]   [2/26] clean_val: K=18 n=5000 8.0s mean acc=81.51
+[2026-11-10T19:05:06+00:00]   [3/26] jpeg128_pil420_q003: K=18 n=10000 14.1s mean acc=31.59
+[2026-11-10T19:05:20+00:00]   [4/26] jpeg128_pil420_q005: K=18 n=10000 14.4s mean acc=38.62
+[2026-11-10T19:05:34+00:00]   [5/26] jpeg128_pil420_q008: K=18 n=10000 14.4s mean acc=47.71
+[2026-11-10T19:05:49+00:00]   [6/26] jpeg128_pil420_q010: K=18 n=10000 14.2s mean acc=53.12
+[2026-11-10T19:06:03+00:00]   [7/26] jpeg128_pil420_q020: K=18 n=10000 14.1s mean acc=71.26
+[2026-11-10T19:06:17+00:00]   [8/26] jpeg128_pil420_q050: K=18 n=10000 14.4s mean acc=79.70
+[2026-11-10T19:06:31+00:00]   [9/26] jpeg32_pil420_q005: K=18 n=10000 14.3s mean acc=35.12
+[2026-11-10T19:06:46+00:00]   [10/26] c10c_gaussian_noise_s3: K=18 n=10000 14.5s mean acc=43.60
+[2026-11-10T19:07:00+00:00]   [11/26] c10c_shot_noise_s3: K=18 n=10000 14.5s mean acc=52.44
+[2026-11-10T19:07:15+00:00]   [12/26] c10c_impulse_noise_s3: K=18 n=10000 14.7s mean acc=49.17
+[2026-11-10T19:07:29+00:00]   [13/26] c10c_defocus_blur_s3: K=18 n=10000 14.3s mean acc=76.57
+[2026-11-10T19:07:44+00:00]   [14/26] c10c_glass_blur_s3: K=18 n=10000 14.5s mean acc=64.83
+[2026-11-10T19:07:59+00:00]   [15/26] c10c_motion_blur_s3: K=18 n=10000 14.6s mean acc=65.28
+[2026-11-10T19:08:13+00:00]   [16/26] c10c_zoom_blur_s3: K=18 n=10000 14.4s mean acc=70.25
+[2026-11-10T19:08:27+00:00]   [17/26] c10c_snow_s3: K=18 n=10000 14.5s mean acc=72.26
+[2026-11-10T19:08:42+00:00]   [18/26] c10c_frost_s3: K=18 n=10000 14.6s mean acc=69.44
+[2026-11-10T19:08:57+00:00]   [19/26] c10c_fog_s3: K=18 n=10000 14.6s mean acc=76.24
+[2026-11-10T19:09:11+00:00]   [20/26] c10c_brightness_s3: K=18 n=10000 14.5s mean acc=79.72
+[2026-11-10T19:09:26+00:00]   [21/26] c10c_contrast_s3: K=18 n=10000 14.5s mean acc=72.21
+[2026-11-10T19:09:40+00:00]   [22/26] c10c_elastic_transform_s3: K=18 n=10000 14.4s mean acc=74.72
+[2026-11-10T19:09:54+00:00]   [23/26] c10c_pixelate_s3: K=18 n=10000 14.5s mean acc=71.58
+[2026-11-10T19:10:09+00:00]   [24/26] c10c_jpeg_compression_s3: K=18 n=10000 14.5s mean acc=73.96
+[2026-11-10T19:10:24+00:00]   [25/26] ll_add_b0.25_n0.06: K=18 n=10000 14.8s mean acc=11.18
+[2026-11-10T19:10:38+00:00]   [26/26] ll_add_b0.08_n0.00: K=18 n=10000 14.3s mean acc=23.88
+[2026-11-10T19:10:38+00:00] DONE R14a__bank__shuf__ladder in 378.94 s: {"arch": "shufflenetv2", "profile": "ladder", "models": 18, "conditions": 26, "computed": 26, "skipped_complete": 0, "compute_seconds": 367.3, "mcdrop_passes": 0}
+[2026-11-10T19:10:38+00:00] START C_ladder_shuf__a01__shuf__contrast (a01)
+[2026-11-10T19:10:45+00:00]   contrast C_ladder_shuf__a01__shuf__contrast: 21 models x 20 conditions, 11 pairs, B=2000
+[2026-11-10T19:10:45+00:00]   image bootstrap done for 20 conditions with 10000 images
+[2026-11-10T19:10:45+00:00] DONE C_ladder_shuf__a01__shuf__contrast in 7.04 s: {"arch": "shufflenetv2", "models": 21, "conditions": 20, "pairs": 11, "rows": 55, "B": 2000}
+[2026-11-10T19:10:45+00:00] SUMMARY jobs=2 done=2 skipped=0 failed=0 stopped=0 not_started=0

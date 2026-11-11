@@ -1,0 +1,6 @@
+block,contrasts,excludes_zero,matched_with_perseed,perseed_holm_sig,perseed_raw_sig,agree_holm,sign_agrees,max_point_gap
+augmentation,176,155,100.0,74.0,85.0,87.0,100.0,1.5699598524321345e-05
+dataeff,45,44,45.0,42.0,43.0,43.0,45.0,1.1189778646780724e-05
+generalisation,195,177,177.0,139.0,153.0,153.0,177.0,0.00043406200837559084
+ladder,110,97,110.0,67.0,80.0,80.0,110.0,1.7191569010144292e-05
+stitching,66,45,,,,,,

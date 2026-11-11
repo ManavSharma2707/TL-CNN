@@ -1,0 +1,39 @@
+{
+  "job_id": "R01b__ext_style",
+  "type": "build_cache",
+  "spec": {
+    "cache": "ext_style",
+    "job_id": "R01b__ext_style",
+    "notes": "R01b job re-run alone with a labelled STL-10 copy (the first copy had no labels); STL-10 style pool (9 shared classes), AdaIN weights, 4-pair check grid (X9e)",
+    "type": "build_cache"
+  },
+  "revcore_sha": "23cb156fd108f9183fcaa9eeb3194b75c2f6880b5df234412b852adda003f553",
+  "started": "2026-10-17T15:02:09+00:00",
+  "finished": "2026-10-17T15:02:22+00:00",
+  "wall_s": 13.14,
+  "gpu": "cpu",
+  "outputs": [
+    "cache_meta.csv"
+  ],
+  "summary": {
+    "style_pool_n": 7200,
+    "per_class": {
+      "airplane": 800,
+      "bird": 800,
+      "automobile": 800,
+      "cat": 800,
+      "deer": 800,
+      "dog": 800,
+      "horse": 800,
+      "ship": 800,
+      "truck": 800
+    },
+    "adain_available": true,
+    "sha256": {
+      "vgg_normalised.pth": "804ca2835ecf7539f0cd2a7ac3c18ce81e6f8468969ae7117ac0c148d286bb4a",
+      "decoder.pth": "379ca41d59f3a37eed3599bbbc2560c19da5c458870a5ffd3a9dd41aa88f9472"
+    },
+    "check_mean_abs_diff_from_content": 0.1336020976305008,
+    "check_ok": true
+  }
+}

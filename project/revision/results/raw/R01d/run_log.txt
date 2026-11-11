@@ -1,0 +1,4 @@
+[2026-10-17T20:27:17+00:00] revcore_sha=955451e925bb622e55898d14dd69f3b3647bb97f232935be50a2276e99fcc134 jobs=1/1 shard=None gpus=1 budget=8.0 h smoke=False
+[2026-10-17T20:27:17+00:00] START R01b__ext_exdark (build_cache)
+[2026-10-17T20:29:12+00:00] DONE R01b__ext_exdark in 115.22 s: {"n": 2853, "class_counts": {"Dog": 801, "Cat": 735, "Boat": 679, "Car": 638}, "sigma_hat_quartile_edges": [0.0014535315867701818, 0.0023489439694237176, 0.004561697400816393], "light_counts": {"Ambient": 1017, "Strong": 735, "Twilight": 323, "Single": 218, "Weak": 172, "Object": 140, "Low": 134, "W
+[2026-10-17T20:29:12+00:00] SUMMARY jobs=1 done=1 skipped=0 failed=0 stopped=0 not_started=0

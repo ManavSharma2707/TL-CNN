@@ -1,0 +1,33 @@
+{
+  "job_id": "R13a__probe__mvit__gratings",
+  "type": "probe_layers",
+  "spec": {
+    "arch": "mobilevit",
+    "job_id": "R13a__probe__mvit__gratings",
+    "models": [
+      "imagenet_native"
+    ],
+    "n_images": 2000,
+    "type": "probe_layers",
+    "what": "gratings"
+  },
+  "revcore_sha": "cc000200f5ebd71616a32d4d1cd72bb9ee08e37062f353f51469ffc887ce4658",
+  "started": "2026-11-10T18:37:27+00:00",
+  "finished": "2026-11-10T18:37:27+00:00",
+  "wall_s": 0.43,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "probe_gratings.csv",
+    "probe_hfi.csv"
+  ],
+  "summary": {
+    "what": "gratings",
+    "models": 1,
+    "rows": 70,
+    "n_images": 320,
+    "low_variance_layers": 0
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "72eec16ce901"
+}

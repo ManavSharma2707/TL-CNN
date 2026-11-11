@@ -1,0 +1,294 @@
+{
+  "job_id": "C_ladder_mvit__a01__mvit__contrast",
+  "type": "a01",
+  "spec": {
+    "arch": "mobilevit",
+    "job_id": "C_ladder_mvit__a01__mvit__contrast",
+    "metrics": [
+      {
+        "conds": [
+          "clean_test"
+        ],
+        "kind": "acc",
+        "name": "clean"
+      },
+      {
+        "conds": [
+          "jpeg128_pil420_q005"
+        ],
+        "kind": "acc",
+        "name": "jpeg5"
+      },
+      {
+        "conds": [
+          "jpeg128_pil420_q003",
+          "jpeg128_pil420_q005",
+          "jpeg128_pil420_q008",
+          "jpeg128_pil420_q010"
+        ],
+        "kind": "acc",
+        "name": "jpeg_mean"
+      },
+      {
+        "groups": [
+          [
+            "c10c_gaussian_noise_s3"
+          ],
+          [
+            "c10c_shot_noise_s3"
+          ],
+          [
+            "c10c_impulse_noise_s3"
+          ],
+          [
+            "c10c_defocus_blur_s3"
+          ],
+          [
+            "c10c_glass_blur_s3"
+          ],
+          [
+            "c10c_motion_blur_s3"
+          ],
+          [
+            "c10c_zoom_blur_s3"
+          ],
+          [
+            "c10c_snow_s3"
+          ],
+          [
+            "c10c_frost_s3"
+          ],
+          [
+            "c10c_fog_s3"
+          ],
+          [
+            "c10c_brightness_s3"
+          ],
+          [
+            "c10c_contrast_s3"
+          ],
+          [
+            "c10c_elastic_transform_s3"
+          ],
+          [
+            "c10c_pixelate_s3"
+          ],
+          [
+            "c10c_jpeg_compression_s3"
+          ]
+        ],
+        "kind": "ce",
+        "name": "ce_s3"
+      },
+      {
+        "den": [
+          "clean_test"
+        ],
+        "kind": "ratio",
+        "name": "retention",
+        "num": [
+          "jpeg128_pil420_q005"
+        ]
+      }
+    ],
+    "pairs": [
+      {
+        "a": [
+          "c10__mvit__pre__s42__freezeF2",
+          "c10__mvit__pre__s123__freezeF2",
+          "c10__mvit__pre__s2026__freezeF2"
+        ],
+        "a_label": "freezeF2",
+        "b": [
+          "c10__mvit__pre__s42__reinitF0",
+          "c10__mvit__pre__s123__reinitF0",
+          "c10__mvit__pre__s2026__reinitF0"
+        ],
+        "b_label": "reinitF0",
+        "family": "ladder",
+        "name": "freezeF2-reinitF0"
+      },
+      {
+        "a": [
+          "c10__mvit__pre__s42__freezeF2",
+          "c10__mvit__pre__s123__freezeF2",
+          "c10__mvit__pre__s2026__freezeF2"
+        ],
+        "a_label": "freezeF2",
+        "b": [
+          "c10__mvit__scr__s42__base",
+          "c10__mvit__scr__s123__base",
+          "c10__mvit__scr__s2026__base"
+        ],
+        "b_label": "scr_base",
+        "family": "ladder",
+        "name": "freezeF2-scr_base"
+      },
+      {
+        "a": [
+          "c10__mvit__pre__s42__reinitF0",
+          "c10__mvit__pre__s123__reinitF0",
+          "c10__mvit__pre__s2026__reinitF0"
+        ],
+        "a_label": "reinitF0",
+        "b": [
+          "c10__mvit__scr__s42__base",
+          "c10__mvit__scr__s123__base",
+          "c10__mvit__scr__s2026__base"
+        ],
+        "b_label": "scr_base",
+        "family": "ladder",
+        "name": "reinitF0-scr_base"
+      },
+      {
+        "a": [
+          "c10__mvit__pre__s42__reinitF1",
+          "c10__mvit__pre__s123__reinitF1",
+          "c10__mvit__pre__s2026__reinitF1"
+        ],
+        "a_label": "reinitF1",
+        "b": [
+          "c10__mvit__pre__s42__reinitF0",
+          "c10__mvit__pre__s123__reinitF0",
+          "c10__mvit__pre__s2026__reinitF0"
+        ],
+        "b_label": "reinitF0",
+        "family": "ladder",
+        "name": "reinitF1-reinitF0"
+      },
+      {
+        "a": [
+          "c10__mvit__pre__s42__reinitF1",
+          "c10__mvit__pre__s123__reinitF1",
+          "c10__mvit__pre__s2026__reinitF1"
+        ],
+        "a_label": "reinitF1",
+        "b": [
+          "c10__mvit__scr__s42__base",
+          "c10__mvit__scr__s123__base",
+          "c10__mvit__scr__s2026__base"
+        ],
+        "b_label": "scr_base",
+        "family": "ladder",
+        "name": "reinitF1-scr_base"
+      },
+      {
+        "a": [
+          "c10__mvit__pre__s42__reinitF2",
+          "c10__mvit__pre__s123__reinitF2",
+          "c10__mvit__pre__s2026__reinitF2"
+        ],
+        "a_label": "reinitF2",
+        "b": [
+          "c10__mvit__pre__s42__reinitF0",
+          "c10__mvit__pre__s123__reinitF0",
+          "c10__mvit__pre__s2026__reinitF0"
+        ],
+        "b_label": "reinitF0",
+        "family": "ladder",
+        "name": "reinitF2-reinitF0"
+      },
+      {
+        "a": [
+          "c10__mvit__pre__s42__reinitF2",
+          "c10__mvit__pre__s123__reinitF2",
+          "c10__mvit__pre__s2026__reinitF2"
+        ],
+        "a_label": "reinitF2",
+        "b": [
+          "c10__mvit__scr__s42__base",
+          "c10__mvit__scr__s123__base",
+          "c10__mvit__scr__s2026__base"
+        ],
+        "b_label": "scr_base",
+        "family": "ladder",
+        "name": "reinitF2-scr_base"
+      },
+      {
+        "a": [
+          "c10__mvit__pre__s42__reinitF3",
+          "c10__mvit__pre__s123__reinitF3",
+          "c10__mvit__pre__s2026__reinitF3"
+        ],
+        "a_label": "reinitF3",
+        "b": [
+          "c10__mvit__pre__s42__reinitF0",
+          "c10__mvit__pre__s123__reinitF0",
+          "c10__mvit__pre__s2026__reinitF0"
+        ],
+        "b_label": "reinitF0",
+        "family": "ladder",
+        "name": "reinitF3-reinitF0"
+      },
+      {
+        "a": [
+          "c10__mvit__pre__s42__reinitF3",
+          "c10__mvit__pre__s123__reinitF3",
+          "c10__mvit__pre__s2026__reinitF3"
+        ],
+        "a_label": "reinitF3",
+        "b": [
+          "c10__mvit__scr__s42__base",
+          "c10__mvit__scr__s123__base",
+          "c10__mvit__scr__s2026__base"
+        ],
+        "b_label": "scr_base",
+        "family": "ladder",
+        "name": "reinitF3-scr_base"
+      },
+      {
+        "a": [
+          "c10__mvit__pre__s42__reinitF4",
+          "c10__mvit__pre__s123__reinitF4",
+          "c10__mvit__pre__s2026__reinitF4"
+        ],
+        "a_label": "reinitF4",
+        "b": [
+          "c10__mvit__pre__s42__reinitF0",
+          "c10__mvit__pre__s123__reinitF0",
+          "c10__mvit__pre__s2026__reinitF0"
+        ],
+        "b_label": "reinitF0",
+        "family": "ladder",
+        "name": "reinitF4-reinitF0"
+      },
+      {
+        "a": [
+          "c10__mvit__pre__s42__reinitF4",
+          "c10__mvit__pre__s123__reinitF4",
+          "c10__mvit__pre__s2026__reinitF4"
+        ],
+        "a_label": "reinitF4",
+        "b": [
+          "c10__mvit__scr__s42__base",
+          "c10__mvit__scr__s123__base",
+          "c10__mvit__scr__s2026__base"
+        ],
+        "b_label": "scr_base",
+        "family": "ladder",
+        "name": "reinitF4-scr_base"
+      }
+    ],
+    "type": "a01",
+    "what": "contrast"
+  },
+  "revcore_sha": "7e1930b3dd7da9a58fb72488ebbbd25f448dea5d53f9367e08025eb2c6d897f2",
+  "started": "2026-11-10T19:25:42+00:00",
+  "finished": "2026-11-10T19:25:44+00:00",
+  "wall_s": 2.66,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "a04_contrast.csv"
+  ],
+  "summary": {
+    "arch": "mobilevit",
+    "models": 21,
+    "conditions": 20,
+    "pairs": 11,
+    "rows": 55,
+    "B": 2000
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "72eec16ce901"
+}

@@ -1,0 +1,326 @@
+{
+  "job_id": "C_R04a__a01__shuf__contrast",
+  "type": "a01",
+  "spec": {
+    "arch": "shufflenetv2",
+    "job_id": "C_R04a__a01__shuf__contrast",
+    "metrics": [
+      {
+        "conds": [
+          "gtclean"
+        ],
+        "kind": "acc",
+        "name": "clean"
+      },
+      {
+        "conds": [
+          "gtjpegN_q005"
+        ],
+        "kind": "acc",
+        "name": "jpeg5"
+      },
+      {
+        "conds": [
+          "gtjpegR_q005"
+        ],
+        "kind": "acc",
+        "name": "jpeg5_trainres"
+      },
+      {
+        "conds": [
+          "gtjpegN_q001",
+          "gtjpegN_q002",
+          "gtjpegN_q003",
+          "gtjpegN_q005",
+          "gtjpegN_q008",
+          "gtjpegN_q010"
+        ],
+        "kind": "acc",
+        "name": "jpeg_le10"
+      },
+      {
+        "conds": [
+          "gtmjpegN_qv02",
+          "gtmjpegN_qv12",
+          "gtmjpegN_qv24",
+          "gtmjpegN_qv31"
+        ],
+        "kind": "acc",
+        "name": "mjpeg_mean"
+      },
+      {
+        "conds": [
+          "gtwebpN_q000",
+          "gtwebpN_q010"
+        ],
+        "kind": "acc",
+        "name": "webp_le10"
+      },
+      {
+        "groups": [
+          [
+            "gtcstyle_gaussian_noise_s1",
+            "gtcstyle_gaussian_noise_s2",
+            "gtcstyle_gaussian_noise_s3",
+            "gtcstyle_gaussian_noise_s4",
+            "gtcstyle_gaussian_noise_s5"
+          ],
+          [
+            "gtcstyle_shot_noise_s1",
+            "gtcstyle_shot_noise_s2",
+            "gtcstyle_shot_noise_s3",
+            "gtcstyle_shot_noise_s4",
+            "gtcstyle_shot_noise_s5"
+          ],
+          [
+            "gtcstyle_impulse_noise_s1",
+            "gtcstyle_impulse_noise_s2",
+            "gtcstyle_impulse_noise_s3",
+            "gtcstyle_impulse_noise_s4",
+            "gtcstyle_impulse_noise_s5"
+          ],
+          [
+            "gtcstyle_defocus_blur_s1",
+            "gtcstyle_defocus_blur_s2",
+            "gtcstyle_defocus_blur_s3",
+            "gtcstyle_defocus_blur_s4",
+            "gtcstyle_defocus_blur_s5"
+          ],
+          [
+            "gtcstyle_glass_blur_s1",
+            "gtcstyle_glass_blur_s2",
+            "gtcstyle_glass_blur_s3",
+            "gtcstyle_glass_blur_s4",
+            "gtcstyle_glass_blur_s5"
+          ],
+          [
+            "gtcstyle_motion_blur_s1",
+            "gtcstyle_motion_blur_s2",
+            "gtcstyle_motion_blur_s3",
+            "gtcstyle_motion_blur_s4",
+            "gtcstyle_motion_blur_s5"
+          ],
+          [
+            "gtcstyle_zoom_blur_s1",
+            "gtcstyle_zoom_blur_s2",
+            "gtcstyle_zoom_blur_s3",
+            "gtcstyle_zoom_blur_s4",
+            "gtcstyle_zoom_blur_s5"
+          ],
+          [
+            "gtcstyle_snow_s1",
+            "gtcstyle_snow_s2",
+            "gtcstyle_snow_s3",
+            "gtcstyle_snow_s4",
+            "gtcstyle_snow_s5"
+          ],
+          [
+            "gtcstyle_frost_s1",
+            "gtcstyle_frost_s2",
+            "gtcstyle_frost_s3",
+            "gtcstyle_frost_s4",
+            "gtcstyle_frost_s5"
+          ],
+          [
+            "gtcstyle_fog_s1",
+            "gtcstyle_fog_s2",
+            "gtcstyle_fog_s3",
+            "gtcstyle_fog_s4",
+            "gtcstyle_fog_s5"
+          ],
+          [
+            "gtcstyle_brightness_s1",
+            "gtcstyle_brightness_s2",
+            "gtcstyle_brightness_s3",
+            "gtcstyle_brightness_s4",
+            "gtcstyle_brightness_s5"
+          ],
+          [
+            "gtcstyle_contrast_s1",
+            "gtcstyle_contrast_s2",
+            "gtcstyle_contrast_s3",
+            "gtcstyle_contrast_s4",
+            "gtcstyle_contrast_s5"
+          ],
+          [
+            "gtcstyle_elastic_transform_s1",
+            "gtcstyle_elastic_transform_s2",
+            "gtcstyle_elastic_transform_s3",
+            "gtcstyle_elastic_transform_s4",
+            "gtcstyle_elastic_transform_s5"
+          ],
+          [
+            "gtcstyle_pixelate_s1",
+            "gtcstyle_pixelate_s2",
+            "gtcstyle_pixelate_s3",
+            "gtcstyle_pixelate_s4",
+            "gtcstyle_pixelate_s5"
+          ],
+          [
+            "gtcstyle_jpeg_compression_s1",
+            "gtcstyle_jpeg_compression_s2",
+            "gtcstyle_jpeg_compression_s3",
+            "gtcstyle_jpeg_compression_s4",
+            "gtcstyle_jpeg_compression_s5"
+          ]
+        ],
+        "kind": "ce",
+        "name": "mce"
+      },
+      {
+        "groups": [
+          [
+            "gtcstyle_defocus_blur_s1",
+            "gtcstyle_defocus_blur_s2",
+            "gtcstyle_defocus_blur_s3",
+            "gtcstyle_defocus_blur_s4",
+            "gtcstyle_defocus_blur_s5"
+          ],
+          [
+            "gtcstyle_glass_blur_s1",
+            "gtcstyle_glass_blur_s2",
+            "gtcstyle_glass_blur_s3",
+            "gtcstyle_glass_blur_s4",
+            "gtcstyle_glass_blur_s5"
+          ],
+          [
+            "gtcstyle_motion_blur_s1",
+            "gtcstyle_motion_blur_s2",
+            "gtcstyle_motion_blur_s3",
+            "gtcstyle_motion_blur_s4",
+            "gtcstyle_motion_blur_s5"
+          ],
+          [
+            "gtcstyle_zoom_blur_s1",
+            "gtcstyle_zoom_blur_s2",
+            "gtcstyle_zoom_blur_s3",
+            "gtcstyle_zoom_blur_s4",
+            "gtcstyle_zoom_blur_s5"
+          ],
+          [
+            "gtcstyle_snow_s1",
+            "gtcstyle_snow_s2",
+            "gtcstyle_snow_s3",
+            "gtcstyle_snow_s4",
+            "gtcstyle_snow_s5"
+          ],
+          [
+            "gtcstyle_frost_s1",
+            "gtcstyle_frost_s2",
+            "gtcstyle_frost_s3",
+            "gtcstyle_frost_s4",
+            "gtcstyle_frost_s5"
+          ],
+          [
+            "gtcstyle_fog_s1",
+            "gtcstyle_fog_s2",
+            "gtcstyle_fog_s3",
+            "gtcstyle_fog_s4",
+            "gtcstyle_fog_s5"
+          ],
+          [
+            "gtcstyle_elastic_transform_s1",
+            "gtcstyle_elastic_transform_s2",
+            "gtcstyle_elastic_transform_s3",
+            "gtcstyle_elastic_transform_s4",
+            "gtcstyle_elastic_transform_s5"
+          ],
+          [
+            "gtcstyle_pixelate_s1",
+            "gtcstyle_pixelate_s2",
+            "gtcstyle_pixelate_s3",
+            "gtcstyle_pixelate_s4",
+            "gtcstyle_pixelate_s5"
+          ]
+        ],
+        "kind": "ce",
+        "name": "mce_disjoint"
+      },
+      {
+        "conds": [
+          "gtll_add_b0.08_n0.06",
+          "gtll_add_b0.08_n0.10",
+          "gtll_add_b0.08_n0.15",
+          "gtll_add_b0.15_n0.06",
+          "gtll_add_b0.15_n0.10",
+          "gtll_add_b0.15_n0.15",
+          "gtll_add_b0.25_n0.06",
+          "gtll_add_b0.25_n0.10",
+          "gtll_add_b0.25_n0.15",
+          "gtll_add_b0.40_n0.06",
+          "gtll_add_b0.40_n0.10",
+          "gtll_add_b0.40_n0.15",
+          "gtll_add_b0.60_n0.06",
+          "gtll_add_b0.60_n0.10",
+          "gtll_add_b0.60_n0.15",
+          "gtll_add_b1.00_n0.06",
+          "gtll_add_b1.00_n0.10",
+          "gtll_add_b1.00_n0.15"
+        ],
+        "kind": "acc",
+        "name": "lowlight_hi_noise"
+      },
+      {
+        "conds": [
+          "gtll_add_b0.08_n0.00",
+          "gtll_add_b0.15_n0.00",
+          "gtll_add_b0.25_n0.00",
+          "gtll_add_b0.40_n0.00",
+          "gtll_add_b0.60_n0.00",
+          "gtll_add_b1.00_n0.00"
+        ],
+        "kind": "acc",
+        "name": "lowlight_noise0"
+      },
+      {
+        "den": [
+          "gtclean"
+        ],
+        "kind": "ratio",
+        "name": "retention",
+        "num": [
+          "gtjpegN_q005"
+        ]
+      }
+    ],
+    "pairs": [
+      {
+        "a": [
+          "gt__shuf__pre__s42__base",
+          "gt__shuf__pre__s123__base",
+          "gt__shuf__pre__s2026__base"
+        ],
+        "a_label": "pre",
+        "b": [
+          "gt__shuf__scr__s42__base",
+          "gt__shuf__scr__s123__base",
+          "gt__shuf__scr__s2026__base"
+        ],
+        "b_label": "scr",
+        "family": "gtsrb",
+        "name": "gtsrb:pre-scr"
+      }
+    ],
+    "type": "a01",
+    "what": "contrast"
+  },
+  "revcore_sha": "7e1930b3dd7da9a58fb72488ebbbd25f448dea5d53f9367e08025eb2c6d897f2",
+  "started": "2026-11-10T21:04:51+00:00",
+  "finished": "2026-11-10T21:04:52+00:00",
+  "wall_s": 0.69,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "a04_contrast.csv"
+  ],
+  "summary": {
+    "arch": "shufflenetv2",
+    "models": 6,
+    "conditions": 113,
+    "pairs": 1,
+    "rows": 11,
+    "B": 2000
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "72eec16ce901"
+}

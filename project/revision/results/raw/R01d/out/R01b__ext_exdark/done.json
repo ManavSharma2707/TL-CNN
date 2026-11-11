@@ -1,0 +1,44 @@
+{
+  "job_id": "R01b__ext_exdark",
+  "type": "build_cache",
+  "spec": {
+    "cache": "ext_exdark",
+    "job_id": "R01b__ext_exdark",
+    "notes": "R01b job re-run alone because the R01b output was not kept by Kaggle; ExDark Boat/Car/Cat/Dog: lighting type and sigma-hat per image (X12)",
+    "type": "build_cache"
+  },
+  "revcore_sha": "955451e925bb622e55898d14dd69f3b3647bb97f232935be50a2276e99fcc134",
+  "started": "2026-10-17T20:27:17+00:00",
+  "finished": "2026-10-17T20:29:12+00:00",
+  "wall_s": 115.22,
+  "gpu": "cpu",
+  "outputs": [
+    "cache_meta.csv"
+  ],
+  "summary": {
+    "n": 2853,
+    "class_counts": {
+      "Dog": 801,
+      "Cat": 735,
+      "Boat": 679,
+      "Car": 638
+    },
+    "sigma_hat_quartile_edges": [
+      0.0014535315867701818,
+      0.0023489439694237176,
+      0.004561697400816393
+    ],
+    "light_counts": {
+      "Ambient": 1017,
+      "Strong": 735,
+      "Twilight": 323,
+      "Single": 218,
+      "Weak": 172,
+      "Object": 140,
+      "Low": 134,
+      "Window": 69,
+      "Shadow": 24,
+      "Screen": 21
+    }
+  }
+}

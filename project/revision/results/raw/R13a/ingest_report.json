@@ -1,0 +1,38 @@
+{
+  "notebook": "R13a",
+  "source": "R13a",
+  "files_copied": 53,
+  "files_left_out": 1,
+  "jobs": {
+    "R13a__bank__mvit__c2": "done",
+    "R13a__bank__mvit__c3": "done",
+    "R13a__probe__mvit__band": "done",
+    "R13a__probe__mvit__cka_jpeg": "done",
+    "R13a__probe__mvit__gratings": "done",
+    "R13a__probe__mvit__rdelta": "done",
+    "R13a__stitch__mvit__s123__FrawnBscr123c2": "done",
+    "R13a__stitch__mvit__s123__FrawnBscr123c3": "done",
+    "R13a__stitch__mvit__s2026__FrawnBscr2026c2": "done",
+    "R13a__stitch__mvit__s2026__FrawnBscr2026c3": "done",
+    "R13a__stitch__mvit__s42__FrawnBscr42c2": "done",
+    "R13a__stitch__mvit__s42__FrawnBscr42c3": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "cc000200f5ebd71616a32d4d1cd72bb9ee08e37062f353f51469ffc887ce4658"
+  ],
+  "merged": [
+    "merged/R13a_bank_index.csv",
+    "merged/R13a_bank_timing.csv",
+    "merged/R13a_metrics.csv",
+    "merged/R13a_models.csv",
+    "merged/R13a_probe_band.csv",
+    "merged/R13a_probe_cka_jpeg.csv",
+    "merged/R13a_probe_gratings.csv",
+    "merged/R13a_probe_hfi.csv",
+    "merged/R13a_probe_rdelta.csv",
+    "merged/R13a_probe_variance_band.csv",
+    "merged/R13a_probe_variance_cka_jpeg.csv",
+    "merged/R13a_probe_variance_rdelta.csv"
+  ]
+}

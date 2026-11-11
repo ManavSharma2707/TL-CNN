@@ -1,0 +1,16 @@
+{
+  "notebook": "R01c",
+  "source": "R01c_new",
+  "files_copied": 6,
+  "files_left_out": 1,
+  "jobs": {
+    "R01b__ext_style": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "23cb156fd108f9183fcaa9eeb3194b75c2f6880b5df234412b852adda003f553"
+  ],
+  "merged": [
+    "merged/R01c_cache_meta.csv"
+  ]
+}

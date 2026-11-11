@@ -1,0 +1,32 @@
+{
+  "job_id": "R13a__stitch__mvit__s123__FrawnBscr123c2",
+  "type": "stitch",
+  "spec": {
+    "arch": "mobilevit",
+    "back": "c10__mvit__scr__s123__base",
+    "cut": 2,
+    "epochs": 2,
+    "front": "imagenet_native",
+    "job_id": "R13a__stitch__mvit__s123__FrawnBscr123c2",
+    "seed": 123,
+    "type": "stitch"
+  },
+  "revcore_sha": "cc000200f5ebd71616a32d4d1cd72bb9ee08e37062f353f51469ffc887ce4658",
+  "started": "2026-11-10T18:23:13+00:00",
+  "finished": "2026-11-10T18:25:27+00:00",
+  "wall_s": 133.81,
+  "gpu": "Tesla T4",
+  "outputs": [
+    "models.csv",
+    "metrics.csv"
+  ],
+  "summary": {
+    "model_id": "c10__mvit__stch__s123__FrawnBscr123c2",
+    "best_val_acc": 62.88,
+    "test_clean_acc": 62.82,
+    "trainable_params": 288
+  },
+  "compute_env": "kaggle",
+  "instance_type": "",
+  "env_id": "72eec16ce901"
+}

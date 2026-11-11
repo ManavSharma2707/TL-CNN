@@ -1,0 +1,15 @@
+arch,method,n_stages,window_stages,window_norm_depth_hi,detail,verdict
+mnv3,X8a ladder (re-init first k stages),13,first 1,0.07692307692307693,"max recovery 1.72 at k = 3; recoveries k0:0.00, k1:0.54, k2:0.85, k3:1.72, k5:1.63, k8:1.00, k12:0.85",
+mnv3,X8b single-stage re-init,13,"0,1,2,3",0.3076923076923077,"stages with >= 50 % recovery (2 seeds, unadjusted): [0, 1, 2, 3]; max at stage 2 (1.45)",
+mnv3,X8c stitching (front-donor effect on JPEG retention),13,"cuts 5,8",0.38461538461538464,"positive in 8 of 8 comparisons, 3 with unadjusted p < 0.05; cuts tested [2, 3, 5, 8]",
+mnv3,X8d per-layer RDelta (JPEG q5),13,first diverging layer features.0.0 (depth 0.00),,44 of 65 layers differ (Holm); largest |d_z| at depth 0.02; 0.48 of the significant layers lie in the first half,
+mnv3,X8e plasticity controls (first 5 stages),13,first 5,0.38461538461538464,"recovery lr x10 0.74, shrink-and-perturb 0.41, transplant 1.26 vs re-init 1.63",
+mnv3,OVERALL,13,,,"ladder (first 1 of 13 stages) and stitching (cuts from 5) point at early / middle stages, but the per-layer probes show divergence at 68% of all layers, from the first layer on: early stages are sufficient, not the only place",partly
+mvit,X8a ladder (re-init first k stages),7,first 2,0.2857142857142857,"max recovery 1.35 at k = 4; recoveries k0:0.00, k1:0.68, k2:0.87, k3:1.10, k4:1.35",
+mvit,X8c stitching (front-donor effect on JPEG retention),7,"cuts 2,3",0.2857142857142857,"positive in 4 of 4 comparisons, 3 with unadjusted p < 0.05; cuts tested [2, 3]",
+mvit,X8d per-layer RDelta (JPEG q5),7,first diverging layer stem (depth 0.00),,5 of 7 layers differ (Holm); largest |d_z| at depth 0.17; 0.40 of the significant layers lie in the first half,
+mvit,OVERALL,7,,,"ladder (first 2 of 7 stages) and stitching (cuts from 2) point at early / middle stages, but the per-layer probes show divergence at 71% of all layers, from the first layer on: early stages are sufficient, not the only place",partly
+shuf,X8a ladder (re-init first k stages),5,first 1,0.2,"max recovery 1.39 at k = 2; recoveries k0:0.00, k1:0.98, k2:1.39, k3:0.71",
+shuf,X8c stitching (front-donor effect on JPEG retention),5,cuts 2,0.4,"positive in 3 of 4 comparisons, 1 with unadjusted p < 0.05; cuts tested [1, 2]",
+shuf,X8d per-layer RDelta (JPEG q5),5,first diverging layer conv1 (depth 0.00),,5 of 5 layers differ (Holm); largest |d_z| at depth 1.00; 0.60 of the significant layers lie in the first half,
+shuf,OVERALL,5,,,"ladder (first 1 of 5 stages) and stitching (cuts from 2) point at early / middle stages, but the per-layer probes show divergence at 100% of all layers, from the first layer on: early stages are sufficient, not the only place",partly

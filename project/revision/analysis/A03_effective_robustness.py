@@ -137,6 +137,54 @@ def mce_points():
     return pd.concat([a, pd.DataFrame(rows)], ignore_index=True)
 
 
+B_MCE = 2000                                          # light: laptop runs use B = 2,000 (plain numpy); raise it on a Kaggle CPU notebook if wanted
+
+
+def mce_er_ci(mp, B_=B_MCE):
+    """seed-cluster bootstrap of the mean effective robustness on 1 - mCE: scratch seeds (base finals and the long60 runs of a seed stay together) and pretrained
+    seeds are resampled independently, the probit trend is refitted on every resample. Small arrays, plain numpy."""
+    rng = np.random.default_rng(2027)
+    rows = []
+    for arch in ARCHS:
+        sc = mp[(mp.arch == arch) & (mp.regime == 'scr')]
+        pr = mp[(mp.arch == arch) & (mp.regime == 'pre')]
+        s_by = {s: (probit(g.clean.to_numpy()), probit(g.mce_acc.to_numpy())) for s, g in sc.groupby('seed')}
+        p_by = {s: (g.clean.to_numpy(float), g.mce_acc.to_numpy(float)) for s, g in pr.groupby('seed')}
+        s_seeds, p_seeds = list(s_by), list(p_by)
+        rp, ra = np.full(B_, np.nan), np.full(B_, np.nan)
+        for b in range(B_):
+            ss = rng.integers(0, len(s_seeds), len(s_seeds))
+            x = np.concatenate([s_by[s_seeds[i]][0] for i in ss])
+            y = np.concatenate([s_by[s_seeds[i]][1] for i in ss])
+            if np.ptp(x) == 0:
+                continue
+            sl, ic = np.polyfit(x, y, 1)
+            qs = rng.integers(0, len(p_seeds), len(p_seeds))
+            cl = np.concatenate([p_by[p_seeds[i]][0] for i in qs])
+            ac = np.concatenate([p_by[p_seeds[i]][1] for i in qs])
+            pred = ic + sl * probit(cl)
+            rp[b] = np.mean(probit(ac) - pred)
+            ra[b] = np.mean(ac - inv_probit(pred))
+        rows.append({'arch': arch, 'er_points_lo': float(np.nanquantile(ra, 0.025)), 'er_points_hi': float(np.nanquantile(ra, 0.975)),
+                     'er_probit_lo': float(np.nanquantile(rp, 0.025)), 'er_probit_hi': float(np.nanquantile(rp, 0.975)), 'B_mce': B_,
+                     'n_pre_seeds': len(p_seeds), 'n_scr_seeds': len(s_seeds)})
+    return pd.DataFrame(rows)
+
+
+def patch_mce_ci():
+    """light path (`--mce-only`): recompute only the interval of the mCE rows and write it into the existing A03_er_summary.csv."""
+    path = os.path.join(MERGED, 'A03_er_summary.csv')
+    summ = pd.read_csv(path)
+    ci = mce_er_ci(mce_points())
+    keep = summ[summ.subset != 'mce_final_pre']
+    old = summ[summ.subset == 'mce_final_pre'].drop(columns=[c for c in ci.columns if c != 'arch' and c in summ.columns])
+    new = old.merge(ci, on='arch', how='left')
+    out = pd.concat([keep, new], ignore_index=True)
+    out.to_csv(path, index=False)
+    pd.set_option('display.width', 250)
+    print(new[['arch', 'er_points', 'er_points_lo', 'er_points_hi', 'er_probit', 'er_probit_lo', 'er_probit_hi', 'B_mce', 'n_pre_seeds', 'n_scr_seeds']].round(3).to_string(index=False))
+
+
 def main():
     pts = checkpoints()
     rows = []
@@ -189,6 +237,7 @@ def main():
     m = erdf[erdf.metric == 'one_minus_mce'].groupby('arch').agg(n=('er', 'size'), er_points=('er', 'mean'), er_probit=('er_probit', 'mean'),
                                                                     extrapolated=('extrapolated', 'mean')).reset_index()
     m['subset'] = 'mce_final_pre'
+    m = m.merge(mce_er_ci(mp), on='arch', how='left')
     summ = pd.concat([summ, m], ignore_index=True)
     summ.to_csv(os.path.join(MERGED, 'A03_er_summary.csv'), index=False)
     figure(pts, fits, erdf)
@@ -228,4 +277,4 @@ def figure(pts, fits, erdf):
 
 
 if __name__ == '__main__':
-    main()
+    patch_mce_ci() if '--mce-only' in sys.argv else main()
