@@ -3,6 +3,8 @@
 Status values: ⬜ not started · 🟨 running · 🟦 data in, analysis pending · ✅ evidence written.
 S15 fills the "Evidence file" column; analysis sessions update status.
 
+All experiments and analyses behind every row are complete (2026-11-11; audit PASS, 99 of 99 notebooks validate). Parts that only the human can finish: R2.8 (official URL, licence and checksum of every external dataset; archive sizes and checksums; Zenodo archives; the push to the remote) and R2.11 and the text of every row (writing phase).
+
 ## Reviewer 1
 
 | ID | Comment (short) | Experiments | Analysis | Evidence file | Acceptance (what must exist) | Status |
