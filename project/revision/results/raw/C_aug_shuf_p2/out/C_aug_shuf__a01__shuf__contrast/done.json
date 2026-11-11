@@ -373,6 +373,102 @@
       },
       {
         "a": [
+          "c10__shuf__pre__s42__photo",
+          "c10__shuf__pre__s123__photo",
+          "c10__shuf__pre__s2026__photo"
+        ],
+        "a_label": "pre_photo",
+        "b": [
+          "c10__shuf__scr__s42__photo",
+          "c10__shuf__scr__s123__photo",
+          "c10__shuf__scr__s2026__photo"
+        ],
+        "b_label": "scr_photo",
+        "family": "targeted",
+        "name": "pre_photo-scr_photo"
+      },
+      {
+        "a": [
+          "c10__shuf__pre__s42__photo_heldout",
+          "c10__shuf__pre__s123__photo_heldout",
+          "c10__shuf__pre__s2026__photo_heldout"
+        ],
+        "a_label": "pre_photo_heldout",
+        "b": [
+          "c10__shuf__pre__s42__base",
+          "c10__shuf__pre__s123__base",
+          "c10__shuf__pre__s2026__base"
+        ],
+        "b_label": "pre_base",
+        "family": "targeted",
+        "name": "pre_photo_heldout-pre_base"
+      },
+      {
+        "a": [
+          "c10__shuf__pre__s42__webp_only",
+          "c10__shuf__pre__s123__webp_only",
+          "c10__shuf__pre__s2026__webp_only"
+        ],
+        "a_label": "pre_webp_only",
+        "b": [
+          "c10__shuf__pre__s42__base",
+          "c10__shuf__pre__s123__base",
+          "c10__shuf__pre__s2026__base"
+        ],
+        "b_label": "pre_base",
+        "family": "targeted",
+        "name": "pre_webp_only-pre_base"
+      },
+      {
+        "a": [
+          "c10__shuf__pre__s42__bright_only",
+          "c10__shuf__pre__s123__bright_only",
+          "c10__shuf__pre__s2026__bright_only"
+        ],
+        "a_label": "pre_bright_only",
+        "b": [
+          "c10__shuf__pre__s42__base",
+          "c10__shuf__pre__s123__base",
+          "c10__shuf__pre__s2026__base"
+        ],
+        "b_label": "pre_base",
+        "family": "targeted",
+        "name": "pre_bright_only-pre_base"
+      },
+      {
+        "a": [
+          "c10__shuf__pre__s42__augmix_photo",
+          "c10__shuf__pre__s123__augmix_photo",
+          "c10__shuf__pre__s2026__augmix_photo"
+        ],
+        "a_label": "pre_augmix_photo",
+        "b": [
+          "c10__shuf__pre__s42__base",
+          "c10__shuf__pre__s123__base",
+          "c10__shuf__pre__s2026__base"
+        ],
+        "b_label": "pre_base",
+        "family": "targeted",
+        "name": "pre_augmix_photo-pre_base"
+      },
+      {
+        "a": [
+          "c10__shuf__pre__s42__lowpass",
+          "c10__shuf__pre__s123__lowpass",
+          "c10__shuf__pre__s2026__lowpass"
+        ],
+        "a_label": "pre_lowpass",
+        "b": [
+          "c10__shuf__pre__s42__base",
+          "c10__shuf__pre__s123__base",
+          "c10__shuf__pre__s2026__base"
+        ],
+        "b_label": "pre_base",
+        "family": "targeted",
+        "name": "pre_lowpass-pre_base"
+      },
+      {
+        "a": [
           "c10__shuf__pre__s42__augmix",
           "c10__shuf__pre__s123__augmix",
           "c10__shuf__pre__s2026__augmix"
@@ -455,20 +551,20 @@
     "type": "a01",
     "what": "contrast"
   },
-  "revcore_sha": "6b83390ace6bd9e1f7f685b5fc3870512374aff79d26804f005b1ddd35fbaba3",
-  "started": "2026-11-10T18:41:31+00:00",
-  "finished": "2026-11-10T18:42:27+00:00",
-  "wall_s": 55.6,
+  "revcore_sha": "7e1930b3dd7da9a58fb72488ebbbd25f448dea5d53f9367e08025eb2c6d897f2",
+  "started": "2026-11-11T05:59:25+00:00",
+  "finished": "2026-11-11T06:00:07+00:00",
+  "wall_s": 41.76,
   "gpu": "cpu",
   "outputs": [
     "a04_contrast.csv"
   ],
   "summary": {
     "arch": "shufflenetv2",
-    "models": 15,
+    "models": 33,
     "conditions": 164,
-    "pairs": 6,
-    "rows": 66,
+    "pairs": 12,
+    "rows": 132,
     "B": 2000
   },
   "compute_env": "kaggle",

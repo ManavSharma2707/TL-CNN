@@ -1,7 +1,0 @@
-[2026-11-10T18:40:45+00:00] revcore_sha=6b83390ace6bd9e1f7f685b5fc3870512374aff79d26804f005b1ddd35fbaba3 jobs=1/1 shard=None gpus=1 budget=8.0 h smoke=False
-[2026-11-10T18:40:45+00:00] START C_aug_mnv3__a01__mnv3__contrast (a01)
-[2026-11-10T18:41:06+00:00]   contrast C_aug_mnv3__a01__mnv3__contrast: 24 models x 164 conditions, 9 pairs, B=2000
-[2026-11-10T18:41:06+00:00]   image bootstrap done for 1 conditions with 2000 images
-[2026-11-10T18:41:08+00:00]   image bootstrap done for 163 conditions with 10000 images
-[2026-11-10T18:41:08+00:00] DONE C_aug_mnv3__a01__mnv3__contrast in 23.04 s: {"arch": "mobilenetv3", "models": 24, "conditions": 164, "pairs": 9, "rows": 99, "B": 2000}
-[2026-11-10T18:41:08+00:00] SUMMARY jobs=1 done=1 skipped=0 failed=0 stopped=0 not_started=0

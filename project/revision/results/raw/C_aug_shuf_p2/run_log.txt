@@ -1,7 +1,7 @@
-[2026-11-10T18:41:31+00:00] revcore_sha=6b83390ace6bd9e1f7f685b5fc3870512374aff79d26804f005b1ddd35fbaba3 jobs=1/1 shard=None gpus=1 budget=8.0 h smoke=False
-[2026-11-10T18:41:31+00:00] START C_aug_shuf__a01__shuf__contrast (a01)
-[2026-11-10T18:42:25+00:00]   contrast C_aug_shuf__a01__shuf__contrast: 15 models x 164 conditions, 6 pairs, B=2000
-[2026-11-10T18:42:25+00:00]   image bootstrap done for 1 conditions with 2000 images
-[2026-11-10T18:42:27+00:00]   image bootstrap done for 163 conditions with 10000 images
-[2026-11-10T18:42:27+00:00] DONE C_aug_shuf__a01__shuf__contrast in 55.6 s: {"arch": "shufflenetv2", "models": 15, "conditions": 164, "pairs": 6, "rows": 66, "B": 2000}
-[2026-11-10T18:42:27+00:00] SUMMARY jobs=1 done=1 skipped=0 failed=0 stopped=0 not_started=0
+[2026-11-11T05:59:25+00:00] revcore_sha=7e1930b3dd7da9a58fb72488ebbbd25f448dea5d53f9367e08025eb2c6d897f2 jobs=1/1 shard=None gpus=1 budget=8.0 h smoke=False
+[2026-11-11T05:59:25+00:00] START C_aug_shuf__a01__shuf__contrast (a01)
+[2026-11-11T06:00:04+00:00]   contrast C_aug_shuf__a01__shuf__contrast: 33 models x 164 conditions, 12 pairs, B=2000
+[2026-11-11T06:00:04+00:00]   image bootstrap done for 1 conditions with 2000 images
+[2026-11-11T06:00:07+00:00]   image bootstrap done for 163 conditions with 10000 images
+[2026-11-11T06:00:07+00:00] DONE C_aug_shuf__a01__shuf__contrast in 41.76 s: {"arch": "shufflenetv2", "models": 33, "conditions": 164, "pairs": 12, "rows": 132, "B": 2000}
+[2026-11-11T06:00:07+00:00] SUMMARY jobs=1 done=1 skipped=0 failed=0 stopped=0 not_started=0

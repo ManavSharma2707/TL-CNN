@@ -1,0 +1,16 @@
+{
+  "notebook": "C_aug_mvit",
+  "source": "C_aug_mvit",
+  "files_copied": 5,
+  "files_left_out": 1,
+  "jobs": {
+    "C_aug_mvit__a01__mvit__contrast": "done"
+  },
+  "problems": [],
+  "revcore_shas": [
+    "7e1930b3dd7da9a58fb72488ebbbd25f448dea5d53f9367e08025eb2c6d897f2"
+  ],
+  "merged": [
+    "merged/C_aug_mvit_a04_contrast.csv"
+  ]
+}

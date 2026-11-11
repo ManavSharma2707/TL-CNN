@@ -20,13 +20,19 @@ BASE_SOURCES = {
     'R08b_s1': CIFAR + ['tlcnn-cache-c10', 'tlcnn-weights'],
     'R08c_s2': CIFAR + ['tlcnn-cache-c10', 'tlcnn-weights', 'tlcnn-out-r02a', 'tlcnn-out-r02b', 'tlcnn-out-r02c-s1'],
     'R04a': ['tlcnn-weights', 'tlcnn-cache-ext', 'gtsrb-german-traffic-sign'],
+    'R11_s1': CIFAR + ['cifar100', 'svhn-dataset', 'dtd-dataset', 'tlcnn-cache-c10'],
 }
 PLANS = [  # notebook, source manifest(s) of the bank jobs, arch filter, base sources, output dataset fragments holding the checkpoints and base banks, contrast manifest
-    ('R14a', ['R08b_s1'], {'shufflenetv2'}, 'R08b_s1', ['tlcnn-out-r08b-s1', 'tlcnn-out-r03b'], 'C_ladder_shuf'),
-    ('R14b', ['R08b_s2'], {'mobilevit'}, 'R08b_s1', ['tlcnn-out-r08b-s2', 'tlcnn-out-r02c-s1', 'tlcnn-out-r03c-s1'], 'C_ladder_mvit'),
-    ('R14c', ['R08c_s2'], {'mobilenetv3', 'shufflenetv2', 'mobilevit'}, 'R08c_s2', ['tlcnn-out-r08c-s2'], 'C_stitch'),
-    ('R14d', ['R04a'], {'mobilenetv3', 'shufflenetv2'}, 'R04a', ['tlcnn-out-r04a-s1'], 'C_R04a'),
+    ('R14a', ['R08b_s1'], {'shufflenetv2'}, 'R08b_s1', ['tlcnn-out-r08b-s1', 'tlcnn-out-r03b'], ['C_ladder_shuf']),
+    ('R14b', ['R08b_s2'], {'mobilevit'}, 'R08b_s1', ['tlcnn-out-r08b-s2', 'tlcnn-out-r02c-s1', 'tlcnn-out-r03c-s1'], ['C_ladder_mvit']),
+    ('R14c', ['R08c_s2'], {'mobilenetv3', 'shufflenetv2', 'mobilevit'}, 'R08c_s2', ['tlcnn-out-r08c-s2'], ['C_stitch']),
+    ('R14d', ['R04a'], {'mobilenetv3', 'shufflenetv2'}, 'R04a', ['tlcnn-out-r04a-s1'], ['C_R04a']),
+    ('R14e', ['R08a_s1', 'R08a_s2', 'R08b_s1'], {'mobilenetv3'}, 'R08b_s1', ['tlcnn-out-r08a-s1', 'tlcnn-out-r08a-s2', 'tlcnn-out-r08b-s1', 'tlcnn-out-r03a'], ['C_ladder_mnv3']),
+    # R11: the aug- and dataeff-profile bank jobs share condition files, so all models are re-banked in ONE job on the aug profile (it contains the dataeff conditions)
+    ('R14f', ['R11_s1', 'R11_s2', 'R11_s3'], {'mobilenetv3'}, 'R11_s1', ['tlcnn-out-r11-s1', 'tlcnn-out-r11-s2', 'tlcnn-out-r11-s3', 'tlcnn-out-r03a', 'tlcnn-out-r10-s1'],
+     ['C_prev_p1', 'C_prev_p2']),
 ]
+PROFILE_MERGE = {'R14f': {'dataeff': 'aug'}}
 
 
 def load(nb):
@@ -37,16 +43,24 @@ def main():
     info = []
     for nb, banks, archs, base, own, contrast in PLANS:
         merged = {}
+        pm = PROFILE_MERGE.get(nb, {})
         for src in banks:
             for j in load(src):
                 if j['type'] == 'bank' and j['arch'] in archs and not j.get('mcdrop_passes'):
-                    merged.setdefault((j['arch'], j['profile']), []).extend(j['models'])
+                    merged.setdefault((j['arch'], pm.get(j['profile'], j['profile'])), []).extend(j['models'])
         jl = []
         for (arch, profile), models in sorted(merged.items()):
             models = sorted(set(models))
             jl.append({'job_id': f'{nb}__bank__{ARCH_SHORT[arch]}__{profile}', 'type': 'bank', 'arch': arch, 'profile': profile, 'models': models,
                        'notes': f're-bank of {len(models)} models in one job (the original per-seed / per-cut jobs overwrote each other)'})
-        cj = load(contrast)
+        cj, byid = [], {}
+        for c in contrast:                                                                 # several contrast manifests: jobs with the same id are merged (their pairs concatenated)
+            for j in load(c):
+                if j['job_id'] in byid:
+                    byid[j['job_id']]['pairs'] += j['pairs']
+                else:
+                    byid[j['job_id']] = dict(j, pairs=list(j['pairs']))
+                    cj.append(byid[j['job_id']])
         jl += cj
         for j in jl:
             jobs.validate_job(j)

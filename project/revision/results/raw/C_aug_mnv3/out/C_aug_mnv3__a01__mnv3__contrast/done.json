@@ -389,6 +389,70 @@
       },
       {
         "a": [
+          "c10__mnv3__pre__s42__photo_heldout",
+          "c10__mnv3__pre__s123__photo_heldout",
+          "c10__mnv3__pre__s2026__photo_heldout"
+        ],
+        "a_label": "pre_photo_heldout",
+        "b": [
+          "c10__mnv3__pre__s42__base",
+          "c10__mnv3__pre__s123__base",
+          "c10__mnv3__pre__s2026__base"
+        ],
+        "b_label": "pre_base",
+        "family": "targeted",
+        "name": "pre_photo_heldout-pre_base"
+      },
+      {
+        "a": [
+          "c10__mnv3__pre__s42__webp_only",
+          "c10__mnv3__pre__s123__webp_only",
+          "c10__mnv3__pre__s2026__webp_only"
+        ],
+        "a_label": "pre_webp_only",
+        "b": [
+          "c10__mnv3__pre__s42__base",
+          "c10__mnv3__pre__s123__base",
+          "c10__mnv3__pre__s2026__base"
+        ],
+        "b_label": "pre_base",
+        "family": "targeted",
+        "name": "pre_webp_only-pre_base"
+      },
+      {
+        "a": [
+          "c10__mnv3__pre__s42__bright_only",
+          "c10__mnv3__pre__s123__bright_only",
+          "c10__mnv3__pre__s2026__bright_only"
+        ],
+        "a_label": "pre_bright_only",
+        "b": [
+          "c10__mnv3__pre__s42__base",
+          "c10__mnv3__pre__s123__base",
+          "c10__mnv3__pre__s2026__base"
+        ],
+        "b_label": "pre_base",
+        "family": "targeted",
+        "name": "pre_bright_only-pre_base"
+      },
+      {
+        "a": [
+          "c10__mnv3__pre__s42__augmix_photo",
+          "c10__mnv3__pre__s123__augmix_photo",
+          "c10__mnv3__pre__s2026__augmix_photo"
+        ],
+        "a_label": "pre_augmix_photo",
+        "b": [
+          "c10__mnv3__pre__s42__base",
+          "c10__mnv3__pre__s123__base",
+          "c10__mnv3__pre__s2026__base"
+        ],
+        "b_label": "pre_base",
+        "family": "targeted",
+        "name": "pre_augmix_photo-pre_base"
+      },
+      {
+        "a": [
           "c10__mnv3__pre__s42__lowpass",
           "c10__mnv3__pre__s123__lowpass",
           "c10__mnv3__pre__s2026__lowpass"
@@ -503,20 +567,20 @@
     "type": "a01",
     "what": "contrast"
   },
-  "revcore_sha": "6b83390ace6bd9e1f7f685b5fc3870512374aff79d26804f005b1ddd35fbaba3",
-  "started": "2026-11-10T18:40:45+00:00",
-  "finished": "2026-11-10T18:41:08+00:00",
-  "wall_s": 23.04,
+  "revcore_sha": "7e1930b3dd7da9a58fb72488ebbbd25f448dea5d53f9367e08025eb2c6d897f2",
+  "started": "2026-11-11T06:01:01+00:00",
+  "finished": "2026-11-11T06:02:40+00:00",
+  "wall_s": 98.86,
   "gpu": "cpu",
   "outputs": [
     "a04_contrast.csv"
   ],
   "summary": {
     "arch": "mobilenetv3",
-    "models": 24,
+    "models": 36,
     "conditions": 164,
-    "pairs": 9,
-    "rows": 99,
+    "pairs": 13,
+    "rows": 143,
     "B": 2000
   },
   "compute_env": "kaggle",

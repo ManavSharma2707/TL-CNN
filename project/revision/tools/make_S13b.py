@@ -48,7 +48,7 @@ def table(names):
     for n in names:
         d = pd.read_csv(os.path.join(MERGED, f'{n}_metrics.csv'), usecols=['job_id', 'model_id', 'cond_id'])
         for mid in d.model_id.unique():
-            OWNER_OF.setdefault(mid, DS[n])
+            OWNER_OF.setdefault(mid, set()).add(DS[n])                              # a model can live in several datasets (core and extended banks)
         parts.append(d)
     df = pd.concat(parts, ignore_index=True)
     df = df[~df.job_id.str.contains('mcdrop')].dropna(subset=['cond_id'])
@@ -173,7 +173,7 @@ def write(nb, joblist, sources):
     for j in joblist:
         by = {}
         for p in j['pairs']:
-            need = {OWNER_OF[m] for m in p['a'] + p['b']}
+            need = set().union(*[OWNER_OF[m] for m in p['a'] + p['b']])
             cands = [lab for lab in vis if need <= vis[lab]]
             if cands:
                 lab = max(cands, key=lambda x: sum(OWNERS[d] == x for d in need))
@@ -185,7 +185,7 @@ def write(nb, joblist, sources):
     out = []
     for lab, jl in sorted(per.items()):
         name = nb if len(per) == 1 and not any(b['notebook'] == nb for b in BLOCKED) else f'{nb}_{lab}'
-        need = {OWNER_OF[m] for j in jl for p in j['pairs'] for m in p['a'] + p['b']}
+        need = set().union(*[OWNER_OF[m] for j in jl for p in j['pairs'] for m in p['a'] + p['b']])
         out.append(_emit(name, jl, sources, lab, need))
     return out
 
@@ -282,12 +282,13 @@ def prevention_block():
                     prs.append({'name': f'{"n2250" if de else "full"}:{a}-{rname}', 'a': ia, 'b': ib, 'family': f'{"n2250" if de else "full"}_reference', 'a_label': a, 'b_label': rname,
                                 **({'metrics': ms_names} if ms_names else {})})
         return prs
-    ids_all = list(m.model_id) + list(base.model_id) + list(r10.model_id)
-    ms = specs(common(allc, [i for i in ids_all if i in allc]))
-    short = ['clean', 'jpeg5', 'retention']
-    prs = pairs_for(False, None, None) + pairs_for(True, short, None)
-    j, _ = job('C_prev__a01__mnv3__contrast', 'mnv3', ms, prs)
-    return write('C_prev', [j], ['R11_s1', 'R11_s2', 'R11_s3', 'R03a', 'R10_s1'])
+    full_ids = [i for i in list(m[~m.de].model_id) + list(base.model_id) if i in allc]
+    de_ids = [i for i in list(m[m.de].model_id) + list(r10.model_id) if i in allc]
+    ms_full = specs(common(allc, full_ids))
+    ms_de = [x for x in specs(common(allc, de_ids)) if x['name'] in ('clean', 'jpeg5', 'retention')]
+    j1, _ = job('C_prev_full__a01__mnv3__contrast', 'mnv3', ms_full, pairs_for(False, None, None))
+    j2, _ = job('C_prev_n2250__a01__mnv3__contrast', 'mnv3', ms_de, pairs_for(True, None, None))
+    return write('C_prev', [j1, j2], ['R11_s1', 'R11_s2', 'R11_s3', 'R03a', 'R10_s1'])
 
 
 def dataeff_block():

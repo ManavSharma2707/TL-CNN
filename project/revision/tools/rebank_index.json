@@ -59,5 +59,42 @@
   "models": 12,
   "contrast_jobs": 3,
   "pairs": 3
+ },
+ {
+  "notebook": "R14e",
+  "datasets": [
+   "the-cifar-10-dataset",
+   "cifar-10-c",
+   "tlcnn-cache-c10",
+   "tlcnn-weights",
+   "tlcnn-out-r08a-s1",
+   "tlcnn-out-r08a-s2",
+   "tlcnn-out-r08b-s1",
+   "tlcnn-out-r03a"
+  ],
+  "bank_jobs": 1,
+  "models": 68,
+  "contrast_jobs": 1,
+  "pairs": 53
+ },
+ {
+  "notebook": "R14f",
+  "datasets": [
+   "the-cifar-10-dataset",
+   "cifar-10-c",
+   "cifar100",
+   "svhn-dataset",
+   "dtd-dataset",
+   "tlcnn-cache-c10",
+   "tlcnn-out-r11-s1",
+   "tlcnn-out-r11-s2",
+   "tlcnn-out-r11-s3",
+   "tlcnn-out-r03a",
+   "tlcnn-out-r10-s1"
+  ],
+  "bank_jobs": 1,
+  "models": 30,
+  "contrast_jobs": 2,
+  "pairs": 14
  }
 ]

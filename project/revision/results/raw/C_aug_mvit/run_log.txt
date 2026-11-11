@@ -1,0 +1,7 @@
+[2026-11-11T06:07:18+00:00] revcore_sha=7e1930b3dd7da9a58fb72488ebbbd25f448dea5d53f9367e08025eb2c6d897f2 jobs=1/1 shard=None gpus=1 budget=8.0 h smoke=False
+[2026-11-11T06:07:18+00:00] START C_aug_mvit__a01__mvit__contrast (a01)
+[2026-11-11T06:07:45+00:00]   contrast C_aug_mvit__a01__mvit__contrast: 21 models x 164 conditions, 8 pairs, B=2000
+[2026-11-11T06:07:45+00:00]   image bootstrap done for 1 conditions with 2000 images
+[2026-11-11T06:07:47+00:00]   image bootstrap done for 163 conditions with 10000 images
+[2026-11-11T06:07:47+00:00] DONE C_aug_mvit__a01__mvit__contrast in 29.41 s: {"arch": "mobilevit", "models": 21, "conditions": 164, "pairs": 8, "rows": 88, "B": 2000}
+[2026-11-11T06:07:47+00:00] SUMMARY jobs=1 done=1 skipped=0 failed=0 stopped=0 not_started=0

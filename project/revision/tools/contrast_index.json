@@ -91,13 +91,14 @@
   ]
  },
  {
-  "notebook": "C_aug_mnv3_p1",
+  "notebook": "C_aug_mnv3",
   "part": "p1",
   "jobs": 1,
-  "pairs": 9,
+  "pairs": 13,
   "datasets": [
    "tlcnn-out-r03a",
    "tlcnn-out-r09a-s1",
+   "tlcnn-out-r09b-s1",
    "tlcnn-out-r09b-s3"
   ]
  },
@@ -105,10 +106,12 @@
   "notebook": "C_aug_shuf_p2",
   "part": "p2",
   "jobs": 1,
-  "pairs": 6,
+  "pairs": 12,
   "datasets": [
    "tlcnn-out-r03b",
-   "tlcnn-out-r09a-s2"
+   "tlcnn-out-r09a-s2",
+   "tlcnn-out-r09b-s2",
+   "tlcnn-out-r09b-s4"
   ]
  },
  {
@@ -121,9 +124,34 @@
   ]
  },
  {
+  "notebook": "C_aug_mvit",
+  "part": "p3",
+  "jobs": 1,
+  "pairs": 8,
+  "datasets": [
+   "tlcnn-out-r03c-s1",
+   "tlcnn-out-r03c-s2",
+   "tlcnn-out-r09a-s3",
+   "tlcnn-out-r09a-s4",
+   "tlcnn-out-r09b-s4"
+  ]
+ },
+ {
+  "notebook": "C_prev_p1",
+  "part": "p1",
+  "jobs": 2,
+  "pairs": 10,
+  "datasets": [
+   "tlcnn-out-r03a",
+   "tlcnn-out-r10-s1",
+   "tlcnn-out-r11-s1",
+   "tlcnn-out-r11-s2"
+  ]
+ },
+ {
   "notebook": "C_prev_p2",
   "part": "p2",
-  "jobs": 1,
+  "jobs": 2,
   "pairs": 4,
   "datasets": [
    "tlcnn-out-r11-s1",
@@ -156,6 +184,7 @@
   "pairs": 5,
   "datasets": [
    "tlcnn-out-r03c-s1",
+   "tlcnn-out-r03c-s2",
    "tlcnn-out-r10-s3"
   ]
  },
@@ -169,13 +198,15 @@
   ]
  },
  {
-  "notebook": "C_ladder_mnv3_p1",
+  "notebook": "C_ladder_mnv3",
   "part": "p1",
   "jobs": 1,
-  "pairs": 21,
+  "pairs": 53,
   "datasets": [
    "tlcnn-out-r03a",
-   "tlcnn-out-r08a-s1"
+   "tlcnn-out-r08a-s1",
+   "tlcnn-out-r08a-s2",
+   "tlcnn-out-r08b-s1"
   ]
  },
  {
@@ -195,6 +226,7 @@
   "pairs": 11,
   "datasets": [
    "tlcnn-out-r03c-s1",
+   "tlcnn-out-r03c-s2",
    "tlcnn-out-r08b-s2"
   ]
  },
