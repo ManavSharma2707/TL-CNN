@@ -1,4 +1,4 @@
-"""Generate the re-bank notebooks R14a-d: the logit banks of the R04a (MobileNetV3, ShuffleNetV2), R08b (ShuffleNetV2 / MobileViT ladders) and R08c (stitching) outputs are
+"""Generate the re-bank notebooks R14a-f: the logit banks of the R04a (GTSRB), R08a (MobileNetV3 ladder), R08b (ShuffleNetV2 / MobileViT ladders), R08c (stitching) and R11 (prevention) outputs are
 incomplete -- the original bank jobs were split per seed / per cut point and all wrote the same `bank/<arch>/<cond>.npz` files, so only the models of the last job survive
 (the metrics were ingested at the time). Each R14 notebook re-evaluates ALL models of an architecture and profile in ONE bank job from the checkpoints of the output dataset
 and then runs the contrast job(s) of the matching C_* manifest on the fresh banks (same notebook, so the banks never leave the working directory).

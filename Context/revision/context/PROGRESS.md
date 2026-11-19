@@ -75,7 +75,7 @@ Status per vocabulary above. Run logistics live only in the private notes.
 | A01a / A01b / A01c | 3 shards each (CPU) | image-level A01: cells, OOD, hierarchical bootstrap | S10 | ✔ (2026-11-03) | ingested+validated | 3 / 3 each | PASS x 9 | 2026-11-07 INGEST | one account per architecture; sha 749d290cb501 |
 | A02a / A02b / A02c | 4 shards each (CPU) | image-level A02: JPEG / codec curves, low light, ExDark | S11 | ✔ (2026-11-07) | ingested+validated | 4 / 4 each | PASS x 12 | 2026-11-07 INGEST | point accuracies equal the R03 metrics |
 | A03a / A03b / A03c | 1 each (CPU) | calibration remedies (X11) | S12 | ✔ (2026-11-07) | ingested+validated | 1 / 1 each | PASS x 3 | 2026-11-07 INGEST | MC dropout MobileNetV3 only |
-| C_* (19 notebooks) | CPU | hierarchical seed x image intervals of the A04 / A05 contrasts (`tools/make_S13b.py`) | 2026-11-11 | ✔ | ingested+validated (16) / errored on incomplete banks (3) | per notebook | PASS x 16 (point values equal the metrics tables) | 2026-11-11 INGEST | run per dataset owner (D-067); C_R04a, C_ladder_mnv3, C_prev need re-banks or shares |
+| C_* (17 CPU notebooks + 7 contrast manifests inside R14a-f) | CPU | hierarchical seed x image intervals of the A04 / A05 contrasts (`tools/make_S13b.py`, 24 manifests, 178 pairs, 0 blocked) | 2026-11-11 | ✔ | ingested+validated (all 17; the other 7 manifests C_R04a, C_stitch, C_ladder_shuf / _mvit / _mnv3, C_prev_p1 / _p2 ran inside R14d, R14c, R14a, R14b, R14e, R14f) | per notebook | PASS (point values equal the metrics tables) | 2026-11-11 INGEST | run per dataset owner (D-067); the three that errored on incomplete banks were closed by the re-banks R14a-f (D-066, D-069) |
 | R13a / R13b | GPU | F23 MobileViT native-input stitching + raw probes / 3-seed control | 2026-11-11 | ✔ | ingested+validated | 12 / 12, 4 / 4 | PASS | 2026-11-11 INGEST | see MEMORY section C and D-068 |
 | R14a / R14b / R14c / R14d | GPU | re-bank of the overwritten banks (D-066) + contrast jobs: shuf ladder / mvit ladder / stitching / GTSRB mnv3+shuf | 2026-11-11 | ✔ | R14a-d ingested+validated | 2/2, 2/2, 6/6, 5/5 | PASS | 2026-11-11 INGEST | R14d (113 conditions x 2 architectures) was the slowest |
 | C_aug_mnv3 / C_aug_shuf_p2 / C_aug_mvit | CPU | augmentation contrasts after the dataset sharing (13 / 12 / 8 pairs) | 2026-11-11 | ✔ | ingested+validated | 1 / 1 each | PASS | 2026-11-11 INGEST | C_aug_mnv3 supersedes the earlier partial run (9 pairs) |
@@ -109,11 +109,11 @@ Hierarchical image-level intervals (X2.5) exist for X1-X5, X7, X11, X12 (A01-A03
 
 | Item | Value | Updated |
 |---|---|---|
-| Projected GPU-h (budget.csv) | **Nothing is left to run**: every GPU notebook of the plan (R00-R12) has finished and is ingested. Everything after this (S10-S15 analyses, audit) is CPU only. SCHEDULE provisional total was 149 h | 2026-11-03 INGEST |
+| Projected GPU-h (budget.csv) | **Nothing is left to run**: every GPU notebook of the plan (R00-R12) and of the later gap closure (R13a/b, R14a-f) has finished and is ingested. Everything after this (S10-S15 analyses, audit) is CPU only. SCHEDULE provisional total was 149 h | 2026-11-03 INGEST |
 | Projected S02 runtime (T4, R00 epoch times + ~11 s/epoch trajectory eval) | R02a ~4.3 h, R02b ~4.3 h, R02c ~4.5 h (2 shards), R07a ~8.6 h, R07b ~3.1 h; total ~25 h single-GPU | 2026-10-16 S02 |
 | Measured epoch times (R00) | T4, 12-epoch run ~15 min for every arch: ~75 s mnv3 / ~75 s shuf / ~80 s mvit per epoch (loader bound, 2 workers); eval 10k ~5.5 s; JPEG-q5 condition pass ~15 s | 2026-10-16 INGEST |
 | Reductions applied | none (no quota number was given to S03; `results/merged/budget_reductions.csv` lists r1-r10 with savings) | 2026-10-17 S03 |
-| GPU-h consumed so far | ~284 h by finished GPU notebooks (job wall time: R02-R08 209.5, R09 41.4, R10 14.0, R11 17.0, R12 ~2.5) + the short check runs (~2 h); failed attempts that left no output (R09b_s1 and R11_s2 first runs) are not in the figure. Breakdown in the private notes | 2026-11-03 INGEST |
+| GPU-h consumed so far | ~284 h by finished GPU notebooks (job wall time: R02-R08 209.5, R09 41.4, R10 14.0, R11 17.0, R12 ~2.5) + the short check runs (~2 h); R13a/b and R14a-f (2026-11-11 re-banks; R14f about 3.5 h) are not included in the figure; failed attempts that left no output (R09b_s1 and R11_s2 first runs) are not in the figure. Breakdown in the private notes | 2026-11-03 INGEST |
 
 ## 5. Blockers / issues
 
