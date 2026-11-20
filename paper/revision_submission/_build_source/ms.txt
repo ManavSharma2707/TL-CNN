@@ -1,0 +1,609 @@
+// Revised manuscript source. {+ +} = new or changed text (yellow). [@key] = citation. {fig:k} {tab:k} {sec:k} {Sec:k} {eq:k} cross references.
+// {sfig:X} / {stab:X} = Fig X / Table X in S1 File.
+
+ABSTRACT {+Mean Corruption Error is the metric most often used to argue that ImageNet pretraining makes vision models more robust. Because it averages over a large and heterogeneous corruption set, it can conceal failures that matter in deployment. This paper reports a controlled comparison in which weight initialisation is the only factor that differs between two otherwise identical training pipelines, applied to MobileNetV3-Small, ShuffleNetV2 and MobileViT-XXS on CIFAR-10 and CIFAR-10-C, with ten training seeds per configuration and one statistical protocol for all three architectures. Pretraining lowers mean Corruption Error in every architecture, to 0.62, 0.65 and 0.67 of the scratch value, and improves out-of-distribution detection. The same models lose 18.7, 38.0 and 34.4 accuracy points relative to scratch training under JPEG compression at quality 5. The quality below which scratch training wins is 7.6, 16.9 and 12.0 with narrow bootstrap intervals, but it moves to between 15.8 and 42.5 when images are compressed at their native resolution and it differs between encoders, so it is a property of the pipeline rather than a universal threshold. Once sensor noise is added, the large low-light advantage of pretraining disappears and significantly reverses in 6, 20 and 13 of 30 brightness and noise conditions. Pretrained models are more confidently wrong in all 75 corrupted conditions for every architecture. Accuracy-matched comparisons show that the compression deficit is not explained by clean accuracy, the frozen ImageNet features already carry it, and re-initialising the first two or three stages removes it. Pretrained models are more sensitive to high-frequency perturbation, but low-pass augmentation does not remove the deficit and a texture-based explanation fails validation, so the frequency link is an association. Targeted photometric augmentation fixes the deficit without being a better general method. We conclude with a conditional recommendation rather than a blanket one.+}
+
+#1 Introduction {#intro}
+
+P Vision models are increasingly deployed on devices that have little memory, a constrained power budget and no reliable connection to a remote server. Traffic cameras, agricultural monitors, consumer handsets and inspection robots all run classifiers locally, and the architectures that make this practical are small by design. MobileNetV3-Small, ShuffleNetV2 and MobileViT-XXS each contain fewer than two million parameters, and each achieves that compactness through a specific structural compromise: depthwise separable convolution, channel shuffling, or a hybrid of convolution and attention [@howard2019,ma2018,mehta2022]. Training such a model from random initialisation on a small target dataset usually gives disappointing accuracy, so practitioners almost always begin from ImageNet weights instead. This choice is so routine that it is rarely presented as a decision at all.
+
+P The justification for that habit is not only clean accuracy. A substantial body of work reports that pretraining also improves resilience to the kinds of degradation encountered outside the laboratory, and the standard instrument for measuring this is the corruption benchmark introduced by Hendrycks and Dietterich [@hendrycks2019c], which applies fifteen synthetic corruptions at five severity levels and summarises the result as a mean Corruption Error. That single number has become the field's default answer to the question of whether a model is robust.
+
+P An average over fifteen heterogeneous corruptions is a coarse instrument. It gives equal weight to degradations arising from entirely different physical processes, and it permits a large improvement on most of the set to mask a serious regression on a few. This matters because the corruptions a deployed system actually meets are not drawn uniformly from the benchmark: a camera streaming over a constrained link meets aggressive compression on every frame, and a sensor operating at night meets low illumination together with read noise rather than low illumination alone. A failure confined to those conditions would leave the aggregate looking favourable and go unnoticed.
+
+P A second gap concerns confidence rather than accuracy. Many deployed systems do not simply take the top prediction; they compare its confidence against a threshold and defer to a human, a larger model or a safe default when the threshold is not met. Such a design is only sound if the reported confidence tracks the true probability of correctness. Guo et al. [@guo2017] established that modern networks are poorly calibrated even in distribution, and Ovadia et al. [@ovadia2019] showed that calibration deteriorates further under dataset shift. Whether pretraining helps or harms the calibration of very small models under corruption has received far less attention than its effect on accuracy, even though the consequence of a confidently wrong prediction is more severe than that of an uncertain one.
+
+P This paper addresses both gaps through a comparison designed so that only one factor varies. Two models of the same architecture are trained under an identical recipe, data pipeline, augmentation, optimizer, schedule and evaluation protocol, differing only in whether the weights begin at ImageNet values or random ones. {+The details of the design, including why both regimes share the same input normalisation and how many seeds each configuration uses, are given in {sec:methods}.+}
+
+P Working within that design, we find that the aggregate improvement is real but incomplete. {+Pretraining lowers mean Corruption Error and improves clean accuracy and out-of-distribution detection in all three architectures we test, with ten seeds per configuration. It also produces two photometric failures, a large deficit under heavy compression and a low-light advantage that disappears once sensor noise is present, together with a consistent tendency to be confidently wrong under corruption. Further experiments show that the compression failure comes with the pretrained weights rather than with the lower clean accuracy of scratch models, that replacing the first few stages of the network removes it, and that adding the relevant perturbation to training fixes it.+}
+
+P We also report several results that did not support our own expectations. The texture-bias explanation that motivates the frequency argument was tested against a cue-conflict measurement and failed its own validation criterion. {+Pretrained models are more sensitive to high-frequency perturbation, yet training with low-pass augmentation does not remove the deficit, so the frequency link is an association rather than a demonstrated cause. The compression crossover depends on image resolution and on the encoder, and the absolute deficit is much smaller on larger and class-disjoint datasets than on CIFAR-10.+} These are stated in the main results rather than deferred to an appendix, because a reader assessing the strength of the central claim needs them.
+
+P The specific contributions of this work are as follows.
+
+B {+**A controlled measurement of photometric distribution bias, with its uncertainty.** With ten seeds per configuration, ImageNet pretraining reduces accuracy under JPEG compression at quality 5 by 18.7, 38.0 and 34.4 points while lowering mean Corruption Error, and the crossover quality is reported with intervals for several encoders and two resolutions.+}
+
+B {+**Evidence that the low-light advantage is conditional.** A sweep over brightness and additive noise shows an advantage of up to 49.5, 52.9 and 41.3 points without noise that vanishes or reverses once noise is added, and on real low-light photographs the advantage shrinks as the estimated sensor noise grows.+}
+
+B {+**A calibration analysis on a like-for-like basis.** Pretrained models are more confidently wrong in all 75 corrupted conditions of every architecture, and whether post-hoc correction closes the calibration gap depends on the architecture.+}
+
+B {+**Evidence that the compression failure is learned, with a qualified localisation.** The deficit is not explained by clean accuracy, the frozen ImageNet features already show it, and re-initialising the first two or three stages removes it, although the two regimes differ from the first layer onwards.+}
+
+B {+**A separation of targeted fixes from general robustness.** Photometric augmentation removes the deficit but is worse than AugMix on corruptions it did not see in training, and photometric pretraining on Tiny-ImageNet reduces the deficit by 5.3 points at no measurable cost in clean accuracy.+}
+
+B **A conditional deployment recommendation** derived from these measurements rather than a general endorsement or rejection of pretraining, together with explicit reporting of the results that did not confirm our hypotheses.
+
+P The remainder of the paper is organised as follows. {Sec:rw} reviews prior work on pretraining and robustness transfer, corruption benchmarking, {+frequency and texture accounts, calibration and out-of-distribution detection, and lightweight architectures,+} and states how the present study differs. {Sec:methods} describes the experimental design, the datasets, the fixed training recipe{+, the statistical protocol and the reproducibility details+}. {Sec:results} presents the results without interpretation. {Sec:disc} interprets them and derives the deployment recommendation. {Sec:concl} summarises the findings and states the limitations together with the reasons behind them. {+Secondary analyses are collected in S1 File.+}
+
+#1 Related Work || Related work {#rw}
+
+P The study sits at the intersection of {+five+} lines of research. We review each {+briefly+} and state how the present work relates to it.
+
+#2 {+Pretraining+}, transfer and the fate of robustness {#rw_pre}
+
+P The premise of transfer learning is that representations learned on a large source corpus carry useful structure into a smaller target task. {+He et al. [@he2019] showed that ImageNet pretraining mainly speeds up convergence when target data are plentiful, Kornblith et al. [@kornblith2019transfer] found that better ImageNet models usually transfer better, and Hendrycks et al. [@hendrycks2019pre] reported that pretraining improves robustness and uncertainty estimates on several benchmarks.+} What happens to robustness during transfer is less straightforward than what happens to accuracy. {+Kumar et al. [@kumar2022] showed that full fine-tuning can distort pretrained features badly enough that it underperforms linear probing out of distribution, and Lee et al. [@lee2023] found that tuning only a subset of layers works better, with the useful subset depending on the type of shift. Andreassen et al. [@andreassen2022] observed that out-of-distribution performance often decays late in fine-tuning, Wortsman et al. [@wortsman2022] retained more robustness by interpolating weights, and Bai et al. [@bai2021] found that transformers and convolutional networks differ in how well robustness survives transfer.+}
+
+P This literature is concerned mainly with how to fine-tune. The present study asks a prior question: holding the fine-tuning procedure completely fixed and changing only the starting point, what does pretraining give and what does it take away. Because the recipe is identical across regimes by construction, any difference we observe is attributable to initialisation rather than to a procedural choice. Our layer-wise analysis in {sec:r_learned} connects back to Lee et al. [@lee2023] and Kumar et al. [@kumar2022], {+but it arrives there by intervening on the layers and by measuring each layer directly rather than by comparing tuning strategies.+}
+
+#2 Corruption robustness and its measurement {#rw_corr}
+
+P Hendrycks and Dietterich [@hendrycks2019c] established the benchmarking framework used throughout this area, introducing corrupted variants of standard datasets with fifteen corruption types spanning noise, blur, weather and digital categories, each applied at five severities, and defining the Corruption Error summary that subsequent work adopted. Their central observation was that classifiers with strong clean accuracy could still degrade sharply under mild and entirely natural perturbations.
+
+P Work since then has largely pursued mitigation. Hendrycks et al. [@hendrycks2020] introduced AugMix, which composes chains of simple operations and mixes the results while encouraging consistent predictions across the mixtures{+, and the same group later proposed PixMix [@hendrycks2022], which mixes training images with structurally complex external pictures.+} Mintun et al. [@mintun2021] {+found that apparent robustness gains can reflect overlap between training augmentations and test corruptions rather than genuine invariance, and introduced CIFAR-10-C̄, a set of corruptions chosen to be dissimilar to common augmentations. That finding shaped our augmentation comparison: we test whether a policy that contains the target perturbation removes the deficit separately from how it does on corruptions it never saw ({sec:ext}). Taori et al. [@taori2020] proposed effective robustness, the robustness left over after accounting for clean accuracy, which we use to ask whether the compression deficit is simply a by-product of higher clean accuracy.+}
+
+P Our contribution to this line is diagnostic rather than corrective. Rather than proposing a new augmentation or adaptation method, we disaggregate the summary metric and show what it conceals for a specific and widely used initialisation choice. We do compare against AugMix and PixMix in {sec:r_learned}, but as reference points for the size of the effect rather than as competitors.
+
+#2 Frequency and texture accounts of photometric failure {#rw_freq}
+
+P The most developed explanation for why particular corruptions hurt particular models is spectral. Yin et al. [@yin2019] analysed robustness in the Fourier domain and demonstrated a trade-off in which interventions that improve resilience to high-frequency corruption tend to reduce it for low-frequency corruption, and vice versa. Geirhos et al. [@geirhos2019] provided the complementary representational account, showing that networks trained on ImageNet classify predominantly by local texture rather than global shape, and that training on stylised images shifts the balance towards shape and improves corruption robustness. {+Their later study [@geirhos2021] found that the best models now exceed human feedforward performance on most distortion datasets while their error patterns remain systematically different.+}
+
+P JPEG compression is a natural test case for these accounts because the transform discards high-frequency coefficients by construction, and low-light imaging is another because sensor noise is concentrated at high frequencies. We measure the frequency behaviour directly in {sec:r_photo} {+with Fourier-basis perturbations, band-limited inputs and a low-pass augmentation experiment that tests the account causally,+} and we test the texture explanation using a cue-conflict protocol in the manner of Geirhos et al. [@geirhos2019]. {+We report that a simple texture proxy fails to agree with that measurement and that low-pass augmentation does not remove the compression deficit, which is why the frequency link is presented as an association and the texture account as a hypothesis that our data do not support.+}
+
+#2 {+Calibration and out-of-distribution detection under shift+} {#rw_cal}
+
+P Guo et al. [@guo2017] identified systematic overconfidence in modern networks and introduced the binned Expected Calibration Error together with temperature scaling, a single-parameter post-hoc correction that is effective in distribution. Ovadia et al. [@ovadia2019] {+found that accuracy and calibration both degrade under dataset shift and that post-hoc correction fitted on clean data does not fully transfer to shifted data. Minderer et al. [@minderer2021] concluded that architecture rather than scale or pretraining volume is the dominant factor in the calibration of recent models. Liu et al. [@liu2022margin] penalised overconfident logits near the decision boundary, and Tomani et al. [@tomani2022] predicted an input-dependent temperature. Deep ensembles [@lakshminarayanan2017] and Monte Carlo dropout [@gal2016] are the two most common ways of improving uncertainty without changing the training objective. For out-of-distribution detection, Hendrycks and Gimpel [@hendrycks2017] established the maximum softmax probability baseline and Liu et al. [@liu2020energy] proposed an energy score that is less distorted by softmax overconfidence.+}
+
+P Our calibration analysis differs in the population studied and in the framing. The architectures here are an order of magnitude smaller than those in most calibration studies, {+and+} the comparison is between two initialisations of the same network rather than between architectures. We additionally report confidence conditioned on incorrect predictions, which is the quantity that matters for a system that abstains on low confidence, and we {+compare the remedies on exactly the same corrupted images. Detection is not the object of study here; it is included because a complete account of what pretraining changes should record where it helps as well as where it hurts.+}
+
+#2 {+Lightweight architectures and representation analysis+} {#rw_arch}
+
+P Kornblith et al. [@kornblith2019cka] introduced centred kernel alignment as a similarity measure between representations that is invariant to orthogonal transformation and isotropic scaling, and noted that it can identify correspondences between networks trained from different initialisations, which is precisely the comparison we require. Raghu et al. [@raghu2021] applied it to contrast convolutional and attention-based models and found markedly different layer-wise structure, with attention models maintaining more uniform representations across depth. Paul and Chen [@paul2022] reported that transformers are more resilient than convolutional networks across a range of corruptions.
+
+P On the architecture side, the three models studied here originate in distinct design traditions. MobileNetV3 [@howard2019] combines hardware-aware architecture search with squeeze-and-excitation blocks. ShuffleNetV2 [@ma2018] derives design rules from direct measurement of latency rather than from operation counts alone. MobileViT [@mehta2022] interleaves convolutional and transformer blocks and reports 78.4 percent top-1 accuracy on ImageNet-1k at approximately six million parameters. {+Adversarial robustness is outside the scope of this study, and the single reference measurement we made is reported in S1 File together with its limits.+}
+
+P {+None of these studies varies initialisation alone while holding the rest of the pipeline fixed, and none reports what that choice costs corruption by corruption for models of fewer than two million parameters.+}
+
+#2 Gap analysis {#rw_gap}
+
+P Five specific gaps follow from the review above, and together they define what this study measures.
+
+P {+The first concerns the instrument: robustness is reported almost universally as one average over a heterogeneous corruption set [@hendrycks2019c], which cannot separate moderate improvement everywhere from improvement on most conditions with a serious regression on a few. The second concerns the variable: the transfer literature varies how a model is adapted [@kumar2022,lee2023,wortsman2022] while holding the initialisation fixed. The third concerns population and quantity: calibration under shift is documented for large models [@ovadia2019,minderer2021], and confidence on wrong predictions is rarely reported. The fourth concerns mechanism: frequency and texture accounts [@yin2019,geirhos2019] are usually asserted for a failure rather than measured against it. The fifth concerns remedy: it is rarely established whether such a failure is learned, where it can be removed, or whether it can be avoided during pretraining.+}
+
+
+P This study addresses the five together. It holds every element of the pipeline fixed except initialisation, disaggregates the corruption benchmark rather than reporting its average, measures calibration and confidence on errors alongside accuracy for models between 352,042 and 1,528,106 parameters, tests the frequency account directly {+and causally,+} validates the texture proxy against a cue-conflict measurement, and then {+tests whether the failure is learned, which layers are sufficient to remove it, and whether it can be prevented at source or removed by targeted training.+}
+
+#1 Research Design and Methodology || Materials and methods {#methods}
+
+P This section describes the experimental design in enough detail to reproduce it. We first state the controlled comparison and the reasoning behind its central constraints, then the architectures, datasets and fixed training recipe, and finally the mathematical definition of every quantity reported in {sec:results}.
+
+#2 The controlled comparison {#design}
+
+P The comparison isolates weight initialisation. For each architecture, two models are trained. One begins from weights obtained by supervised training on ImageNet-1k [@deng2009]; the other begins from random initialisation. Every other element of the pipeline is held constant between them: the data split, the augmentation policy, the optimiser and its hyperparameters, the learning-rate schedule, the epoch budget, the batch size, the mixed-precision setting, the checkpoint-selection rule and the entire evaluation protocol. {fig:design} {+sets out+} the resulting design.
+
+FIG|design|fig_design|5.3|The single-variable scratch against pretrained comparison design.|{+Every element of the pipeline is held identical between the two regimes, including the ImageNet channel statistics that normalise both, and each configuration is trained under ten seeds.+}
+
+P One aspect of this design deserves emphasis. Both regimes normalise their inputs using ImageNet channel statistics, with per-channel means of 0.485, 0.456 and 0.406 and standard deviations of 0.229, 0.224 and 0.225. Applying dataset-specific statistics to the randomly initialised model would introduce a second difference between the pipelines, and any robustness gap measured afterwards would then compound the initialisation effect with a preprocessing effect. Holding normalisation fixed costs the scratch model a little clean accuracy and buys an unambiguous attribution. {+The MobileViT-XXS weights were trained on un-normalised input, so for that model the shared normalisation is a mismatch that fine-tuning has to absorb. A control shows that it does: three pretrained MobileViT-XXS models fine-tuned on un-normalised input matched the normalised ones in clean accuracy, mean Corruption Error and calibration (equivalence tests, p ≤ 0.05), and their accuracy at JPEG quality 5 differed by 3.6 points (p = 0.14). Where frozen ImageNet features are used without fine-tuning, MobileViT-XXS is read on its native input ({sec:r_learned}).+}
+
+P A second constraint concerns determinism. Every corruption used at evaluation time is a deterministic function of the input image and the corruption parameters. The additive noise in the low-light model is drawn from a generator keyed on the image index and the parameter values rather than from ambient random state, so repeating an evaluation reproduces the previous result exactly. Without this property, small differences between regimes could not be distinguished from resampling variation.
+
+P Before any new experiment was run, the pipeline was required to reproduce {+the measurements of the 18 models trained in a pilot stage of the study (seeds 42, 123 and 2026 of every architecture and regime). {tab:checks} records that check together with three determinism checks.+} It is reported here not as a result but as evidence that the measurements in {sec:results} come from a pipeline that behaves as intended.
+
+TAB+|checks|Reproduction and determinism checks performed before any new measurement was taken.|0.30,0.24,0.17,0.19,0.10
+R|Check|Basis|Tolerance|Result|Outcome
+R|Re-evaluation of clean and JPEG q = 5 accuracy of the pilot-stage models|18 checkpoints, 3 architectures, both regimes|0.01 points (one test image)|Largest difference 1.4 × 10⁻¹⁴|Pass
+R|Re-training the same configuration twice|MobileNetV3-Small, pretrained, seed 42|Identical weights|Largest weight difference 0|Pass
+R|Repeated evaluation of one checkpoint|10,000 test images|Identical accuracy|Identical|Pass
+R|Seven further seeds against the three pilot seeds|42 models|Within 2 SD of the pilot-stage mean|All within|Pass
+TN {+Values are for the fixed recipe on CIFAR-10; all checks ran on the same hardware type used for the experiments.+}
+
+#2 Architectures {#arch}
+
+P Three architectures are studied, chosen to span the design space of lightweight vision models rather than to be individually optimal. MobileNetV3-Small [@howard2019] is a purely convolutional network built from inverted residual blocks with squeeze-and-excitation attention, produced through hardware-aware architecture search. ShuffleNetV2 with a width multiplier of 0.5 [@ma2018] is also convolutional but follows a different efficiency philosophy, using channel splitting and shuffling and deriving its design rules from measured latency rather than from operation counts. MobileViT-XXS [@mehta2022] is a hybrid that interleaves convolutional blocks with transformer blocks, giving it a global receptive field that neither convolutional model possesses. {+The pretrained weights are the torchvision IMAGENET1K_V1 checkpoints for MobileNetV3-Small and ShuffleNetV2 ×0.5 and the timm checkpoint mobilevit_xxs.cvnets_in1k for MobileViT-XXS.+}
+
+P Parameter counts differ by more than a factor of four across the three, which turns out to matter for the interpretation in {sec:disc}. The classification head of each model is replaced to produce ten outputs, and in the pretrained regime all remaining weights are initialised from the corresponding ImageNet checkpoint. {tab:archs} records the three models and the accuracy each attains in both regimes.
+
+TAB|archs|The three architectures studied and their accuracy in both regimes|0.22,0.20,0.13,0.17,0.17,0.11
+R|Architecture|Family|Parameters|Clean top-1, scratch|Clean top-1, pretrained|Gain
+R|MobileNetV3-Small|Convolutional|1,528,106|{+80.73 ± 0.50+}|{+93.94 ± 0.16+}|{++13.20+}
+R|ShuffleNetV2 ×0.5|Convolutional|352,042|{+62.55 ± 0.69+}|{+89.34 ± 0.19+}|{++26.79+}
+R|MobileViT-XXS|Hybrid CNN and transformer|954,234|{+80.08 ± 0.43+}|{+94.74 ± 0.14+}|{++14.65+}
+TN Parameter counts above are for ten output classes and accuracy is the mean and standard deviation over {+ten+} seeds.
+
+#2 Datasets and their roles {#data}
+
+P {+Thirteen+} data sources are used, each for a specific purpose. {tab:datasets} summarises them and the remainder of this subsection explains the role of each.
+
+TAB+|datasets|The thirteen data sources used and the role each plays|0.30,0.42,0.28
+R|Dataset|Role in this study|Scale used
+R|CIFAR-10 [@krizhevsky2009]|Training and clean evaluation|45,000 / 5,000 / 10,000
+R|CIFAR-10-C [@hendrycks2019c]|Corruption benchmark, 15 types × 5 severities|10,000 per type and severity
+R|CIFAR-10-C̄ [@mintun2021]|Corruptions dissimilar to common augmentations|10 types × 5 severities, 10,000 each
+R|CIFAR-10.1 [@recht2019]|Independently re-collected CIFAR-10 test set|2,000
+R|CIFAR-100 [@krizhevsky2009]|Near-distribution OOD source|10,000
+R|SVHN [@netzer2011]|Far-distribution OOD source|26,032
+R|DTD [@cimpoi2014]|Far-distribution OOD source (textures)|5,640
+R|Tiny-ImageNet-200 [@le2015]|Scale study, class-disjoint split, pretraining corpus|100,000 train
+R|Tiny-ImageNet-C [@hendrycks2019c]|Corruption benchmark at the larger scale|15 types × 5 severities
+R|GTSRB [@stallkamp2012]|Class-disjoint transfer target|39,209 train / 12,630 test
+R|Food-101 [@bossard2014], 90-class subset|Class-disjoint target at native 224 pixels|36,000 / 4,500 / 22,500
+R|STL-10 [@coates2011]|Style images for the cue-conflict test|9 classes shared with CIFAR-10
+R|ExDark [@loh2019]|Real low-light photographs, 4 mapped classes|2,853 images
+
+
+
+P CIFAR-10 [@krizhevsky2009] supplies the training signal {+for the core comparison; GTSRB, Food-101 and Tiny-ImageNet are also used for training in the transfer and prevention experiments+}. The 50,000 training images are split into 45,000 for optimisation and 5,000 for validation under a fixed split seed held constant across all runs, so models trained under different seeds are compared on identical validation and test data. The official 10,000-image test set is used for clean evaluation.
+
+P CIFAR-10-C [@hendrycks2019c] provides the corruption benchmark. It contains the CIFAR-10 test set regenerated under fifteen corruption types at five severity levels each. The corruptions span four families: noise, comprising Gaussian, shot and impulse noise; blur, comprising defocus, glass, motion and zoom blur; weather, comprising snow, frost, fog and brightness; and digital, comprising contrast, elastic transformation, pixelation and JPEG compression. {+All 10,000 images of every corruption and severity are used, so every model is evaluated on the same 750,000 corrupted images.+}
+
+P For out-of-distribution detection, CIFAR-100 [@krizhevsky2009] serves as the near-distribution source, since it shares the low-resolution natural-image domain of CIFAR-10 while containing disjoint categories. SVHN [@netzer2011], which consists of cropped house-number digits, and DTD [@cimpoi2014], which consists of texture photographs organised by describable attributes, serve as far-distribution sources. {+The full sets are used (10,000, 26,032 and 5,640 images), with the 10,000 CIFAR-10 test images as the in-distribution set.+}
+
+P Tiny-ImageNet-200 [@le2015] is used {+three times+}. In the scale study it acts as a larger and harder target task, with 200 classes rather than ten, to test whether the findings are specific to CIFAR-10. In the prevention experiment it acts as the source corpus on which new backbones are pretrained from random initialisation. Its corrupted counterpart, constructed on the same principles as CIFAR-10-C [@hendrycks2019c], provides the corruption measurement at that scale. {+Because its label set is a subset of ImageNet-1k, a model pretrained on ImageNet has already seen these categories. We therefore also built a class-disjoint split. Each class is assigned to its WordNet hypernym at the shallowest depth that gives at least 20 groups, and whole groups are divided between two halves, A and B, of about 100 classes each, so that no class in B shares a hypernym at that depth with any class in A. Backbones pretrained from scratch on A are then transferred to B and compared with scratch training on B.+}
+
+P {+Two further targets avoid class overlap with ImageNet. GTSRB [@stallkamp2012] contains 43 traffic-sign classes, for which ImageNet has only a generic street-sign category; it is trained and evaluated at 128 pixels, and compression is applied at the native image resolution. Food-disjoint is Food-101 [@bossard2014] with every class removed whose WordNet synset equals, contains or is contained in an ImageNet-1k synset, together with a conservative manual list, which removes 11 of the 101 classes. Four hundred training and fifty validation images are drawn per class, so the training set is close to CIFAR-10 in size, and this target is trained and evaluated at its native 224 pixels.+}
+
+P ExDark [@loh2019] supplies real photographs taken in genuinely low illumination, ranging from very dark scenes to twilight. Four of its object categories map onto CIFAR-10 classes, and evaluation is restricted to those four and performed as a masked four-way decision. This provides a check on whether the synthetic low-light findings survive contact with real sensor data, subject to the important qualification that ExDark differs from the synthetic corruption in scene composition, object scale and pose as well as in illumination. {+Each photograph is also placed in a quartile of sensor noise estimated from the image itself, which lets us ask whether the pretraining advantage shrinks as noise grows.+}
+
+#2 The fixed training recipe {#recipe}
+
+P The recipe is treated as an invariant of the study. It was fixed before the experiments reported here were designed and was not altered afterwards, so that results remain comparable across every experiment. Models are trained for twelve epochs at a resolution of 128 by 128 pixels with a batch size of 256, optimised using AdamW [@loshchilov2019] with a weight decay of 1e-4 under a one-cycle schedule [@smith2019] with a peak learning rate of 1e-3 and a warm-up fraction of 0.30, in mixed precision.
+
+P Training augmentation consists of resizing to 128 pixels, a random resized crop with an area scale drawn from the interval 0.8 to 1.0, a random horizontal flip, and colour jitter with brightness, contrast and saturation strengths of 0.4 and a hue strength of 0.1. At evaluation, images are resized to 146 pixels and centre-cropped to 128. The checkpoint retained is the one achieving the highest validation accuracy rather than the final epoch, and every configuration is trained independently under {+ten seeds: 42, 123, 2026 and 0 to 6.+}
+
+P {+The core comparison uses these ten seeds for every architecture and regime, which gives a minimum detectable paired effect size of about d_z = 1.0 at 80 percent power. Seeds 42, 123 and 2026 are the pilot-stage models, re-evaluated with the final pipeline. Secondary experiments that need many additional trainings, such as the layer interventions and the augmentation policies, use three seeds, or five for the extended evaluation conditions; {stab:A} lists the seeds of every block and the design reason for each. All seeds were declared before any result was seen. Raw per-seed values are retained throughout and are listed in {stab:C}.+}
+
+#2 Metric definitions {#metrics}
+
+P This subsection defines every quantity reported in {sec:results}. Let a model be a function f mapping an image x to a vector of logits, let C be the number of classes, and let the predicted label be the index of the largest logit.
+
+#3 Accuracy and corruption error {#m_acc}
+
+P Top-1 accuracy on a set S of labelled images is the fraction of images assigned the correct label, and the corresponding error is its complement.
+
+EQO|1
+
+P For a corruption type c applied at severities s = 1 to 5, the Corruption Error used here is one minus the accuracy averaged across severities, so that a single number summarises performance on that corruption across its full severity range.
+
+EQO|2
+
+P The mean Corruption Error is the unweighted average of CE over the fifteen corruption types, which is the aggregate that {sec:intro} identifies as the instrument of interest.
+
+EQO|3
+
+P Relative mCE compares a model against a reference model, taken here to be the scratch-trained model of the same architecture. The definition used is the mean over corruptions of the per-corruption ratio, not the ratio of the two aggregate mCE values. The distinction matters: a mean of ratios is not equal to a ratio of means, and the two differ by roughly {+0.027+} for MobileNetV3-Small in our measurements. Values below one indicate that pretraining reduces corruption error relative to training from scratch.
+
+EQO|4
+
+P The degradation slope measures how quickly accuracy falls as severity rises. It is the slope of an ordinary least-square fit of accuracy against severity index, expressed in accuracy points lost per severity level. A more negative slope means faster degradation. This quantity separates two different ways of being robust: a model can be resilient because it starts from a higher accuracy, or because it loses accuracy more slowly.
+
+EQO|5
+
+#3 Parametric photometric corruptions {#m_photo}
+
+P Three corruptions are applied directly to raw test tensors in the interval from zero to one, before normalisation. The low-light model scales pixel intensity by a brightness factor b in the interval from zero to one and adds independent Gaussian noise of standard deviation σ, clamping the result back into the valid range.
+
+EQO|6
+
+P The two parameters are varied independently, which is the point of the experiment. Dimming alone reduces the signal; noise alone corrupts it; the combination is what a real sensor produces at night, because reducing exposure forces higher gain and higher gain amplifies read noise. Evaluating only the first of these, as a single low-light corruption entry in a benchmark does, measures a condition that does not occur in isolation on real hardware. {+The grid uses b ∈ {1, 0.6, 0.4, 0.25, 0.15, 0.08} and σ ∈ {0, 0.03, 0.06, 0.10, 0.15}, 30 conditions in all.+}
+
+P As a worked example, consider a pixel of intensity 0.60 under brightness 0.25 and noise standard deviation 0.15. {+The dimmed value is 0.15, the same size as the noise, so a single draw can send it to zero or double it.+} Multiplicative dimming shrinks the signal while additive noise does not shrink with it, so the ordering of two models under dimming alone need not survive the addition of noise. {Sec:r_photo} shows that it does not.
+
+P {+Because additive Gaussian noise is a simplification, we also use a Poisson-Gaussian sensor model [@foi2008]. The image is converted to linear intensity and scaled by b, shot noise is drawn for a sensor that collects a = 1,000, 300 or 100 photons at full-scale white, read noise of standard deviation 0.01 is added, the result is optionally brightened again by 1/b to mimic camera gain, and it is converted back to sRGB. This gives 24 further conditions.+}
+
+P JPEG compression at quality factor q is applied by encoding and decoding each image through the standard JPEG pipeline [@wallace1992], which quantises the discrete cosine transform coefficients of each 8 by 8 block more aggressively as q falls. {+We use the libjpeg-turbo encoder in Pillow with 4:2:0 chroma subsampling, applied to the 128 pixel evaluation image, over 44 quality levels: every integer from 1 to 30, then 35 to 100 in steps of 5. The same grid is repeated with compression at the native 32 by 32 resolution before resizing, which is where a camera or a link would compress an image of that size, and smaller grids repeat it with 4:4:4 subsampling and with the OpenCV encoder. To test other codecs, MJPEG (8 levels), WebP (8 levels) and all-intra H.264 and H.265 (7 levels each) are encoded with FFmpeg and Pillow at both resolutions. Every condition records its achieved bits per pixel and its PSNR against the uncompressed image, so that codecs can be compared on a common axis.+} Motion blur is applied as convolution with a horizontal line kernel of size nine, normalised to unit sum.
+
+EQN|jpeg|x_{\mathrm{jpeg}}=\mathrm{Decode}(\mathrm{Encode}(x,q)),\qquad q\in\{1,2,\ldots,30,35,40,\ldots,100\}
+
+P A band-limiting operator is used to probe frequency dependence directly. The image is transformed to the frequency domain, all coefficients outside a disc of radius r about the zero-frequency component are set to zero in the low-pass case, and the image is transformed back. Sweeping r traces how much of a model's accuracy depends on frequency content above a given cut-off. {+High-pass versions are defined in the same way. Because the two regimes start from different clean accuracies, we summarise each sweep by the retention ρ(r), the accuracy at radius r divided by clean accuracy, and by the area under ρ over log r.+}
+
+EQN|lowpass|x_{\mathrm{low}}(r)=\mathcal{F}^{-1}\left(\mathcal{F}(x)\cdot\mathbf{1}[\|u\|\le r]\right),\qquad r\in\{2,4,6,8,10,12,16,20,24,32,40,48,56,64\}
+
+#3 Calibration {#m_cal}
+
+P Confidence is the maximum softmax probability assigned to any class. Expected Calibration Error partitions the test set into M equal-width confidence bins, measures within each bin the absolute difference between mean confidence and mean accuracy, and averages those differences weighted by bin occupancy. We use M = 15 throughout.
+
+EQO|9
+
+EQO|10
+
+P {+ECE is insensitive to the direction of miscalibration: a model that is underconfident by five points everywhere receives the same score as one that is overconfident by five points,+} which is why we also report confidence conditioned on incorrect predictions separately.
+
+P That second quantity is the mean confidence assigned to predictions that turn out to be wrong. It is the quantity a confidence-thresholded system depends on, because such a system is harmed specifically by errors that arrive with high confidence, and a model can have an acceptable ECE while still concentrating its errors at the confident end of the range.
+
+EQO|11
+
+P {+Five remedies are evaluated, all on exactly the same corrupted images. Temperature scaling [@guo2017] divides the logits by a single positive scalar T fitted by minimising negative log likelihood. It is applied in three variants: fitted on clean validation data, which is what a deployed system could actually do; fitted on the other fourteen corruptions and evaluated on the held-out one, which mimics a system calibrated on known shifts that then meets a new one; and fitted on one half of the images of a corrupted condition and evaluated on the other half, which is not achievable in practice and serves as an upper bound. Deep ensembles [@lakshminarayanan2017] average the predictive distributions of five or ten models trained under different seeds, alone and followed by clean-fitted temperature scaling. Monte Carlo dropout [@gal2016] averages twenty stochastic forward passes with dropout active and is reported for MobileNetV3-Small only, because the other two architectures contain no active dropout layer. Adaptive-bin and debiased [@kumar2019] versions of ECE are also computed and are included in the released tables.+}
+
+EQO|12
+
+#3 Out-of-distribution detection {#m_ood}
+
+P Two scoring functions are used. The maximum softmax probability [@hendrycks2017] is the confidence defined above. The energy score [@liu2020energy] is the negative log of the sum of exponentiated logits, which for a temperature of one reduces to the expression below and is the form used here.
+
+EQO|13
+
+P Detection quality is summarised by the area under the receiver operating characteristic curve, computed with in-distribution images as the positive class, and by the false positive rate at 95 percent true positive rate. {+The threshold for the latter is fixed for each model from its own in-distribution scores and then applied to every out-of-distribution source, so these figures are comparable across models and sources.+}
+
+#3 Representation analysis {#m_repr}
+
+P Linear centred kernel alignment [@kornblith2019cka] measures the similarity of two representations of the same inputs. For centred activation matrices X and Y with n rows of samples, the linear-kernel form used here operates on feature-space covariance and returns a value in the interval from zero to one, invariant to orthogonal transformation and isotropic scaling. {+We compute it with a debiased estimator so that values are not inflated by the finite number of images, and we use pairs of models of the same regime that differ only in seed as controls for how high the similarity is when nothing but the seed changes.+}
+
+EQO|14
+
+P The Davies-Bouldin index [@davies1979] measures cluster separation, with lower values indicating better separated classes. For clusters with centroids μ_i and mean intra-cluster distances S_i, it averages over classes the worst-case ratio of combined scatter to centroid separation. We compute it both on the penultimate embedding directly and on a two-dimensional t-SNE projection [@vandermaaten2008] of the same embedding, and {sec:r_repr} reports that these two views disagree for one architecture.
+
+EQO|15
+
+P The shape-bias proxy {+considered in this study+} is the ratio of accuracy under corruptions that disrupt texture while preserving outline, taken as elastic transformation and pixelation, to accuracy under corruptions that disrupt outline, taken as defocus and motion blur. A value above one was intended to indicate reliance on shape and a value below one reliance on texture.
+
+EQO|16
+
+P Because a proxy of this kind is an assumption rather than a measurement, it was validated against a direct cue-conflict measurement following the protocol of Geirhos et al. [@geirhos2019], in which images carry the shape of one class and the texture of another and the reported quantity is the fraction of decisions that follow shape among those that select one of the two competing classes. {+The stimuli are made with the released AdaIN style-transfer weights [@huang2017]. One hundred CIFAR-10 test images from each of the nine classes shared with STL-10 [@coates2011] are stylised with STL-10 images of a different class at two strengths, giving 3,600 stimuli. Stimuli are normalised exactly like the training images, decisions are restricted to the nine shared classes, and a stimulus counts only if the model classifies its unstylised image correctly.+} The validation criterion was set in advance at a Pearson correlation above 0.8 between proxy and measurement{+, computed over 30 models+}. {Sec:r_photo} reports that the criterion was not met.
+
+EQO|17
+
+#3 Statistical testing {#m_stats}
+
+P {+Comparisons between regimes are paired by seed, since the two regimes share the seed and therefore the data ordering. Every comparison in the paper is reported with one template: the number of seeds, the mean of the seed-wise differences, a paired t-test, an exact Wilcoxon signed-rank test, the paired effect size d_z with a confidence interval from the noncentral t distribution, a bias-corrected and accelerated bootstrap interval over seeds [@efron1987], and a hierarchical bootstrap interval.+}
+
+EQO|18
+
+P {+The hierarchical bootstrap [@field2007] resamples seeds with replacement and, independently, test images with replacement, using the same image indices for both regimes, and recomputes the statistic from the stored logits. It therefore reflects both training variability and the finite test set, and it is the interval we quote unless stated otherwise, with 10,000 resamples for headline results and 2,000 for secondary ones. Multiple comparisons are corrected with the Holm-Bonferroni procedure [@holm1979] within families declared in advance: the 15 corruptions of one architecture, the 75 corruption and severity cells, the headline metrics of one architecture, and the 30 low-light cells. A claim of no difference is made only from an equivalence test [@schuirmann1987] with a margin of one accuracy point or 0.01 in corruption error. For single conditions such as JPEG at quality 5, image-level McNemar tests for each seed are combined with Fisher's method as supporting evidence.+}
+
+P {+With ten seeds the exact Wilcoxon test can reach p = 0.002 and the minimum detectable d_z is about 1.0. With three seeds it cannot fall below p = 0.25 and a bootstrap over seeds is optimistic, so for three-seed blocks the paired t-test is the primary statement and the hierarchical interval is reported beside it. Because the seed-to-seed spread of the core models is small, d_z values are often very large, so we treat intervals on the raw difference as the more useful scale.+}
+
+#2+ Crossover estimation {#m_cross}
+
+P {+The crossover is the point on a quality, bit-rate or PSNR axis below which the scratch model is more accurate than the pretrained one. Let d(x) be the mean accuracy of the pretrained models minus that of the scratch models at grid point x, with x ascending. The crossover x* is the first point at which d changes sign from negative to non-negative, located by linear interpolation between the two bracketing grid points.+}
+
+EQN|cross|x^{*}=x_k+(x_{k+1}-x_k)\,\frac{-d(x_k)}{d(x_{k+1})-d(x_k)},\qquad d(x_k)<0\le d(x_{k+1})
+
+P {+On the quality axis the grid is the 44 levels listed above. The point estimate is the crossover of the seed-mean curve, with the median of the per-seed crossovers as a check. Each of 10,000 hierarchical bootstrap resamples gives a new difference curve and crossover, and their 2.5th and 97.5th percentiles form the 95 percent interval. Curves that never cross inside the grid are reported as censored rather than extrapolated, and resamples with more than one sign change are counted. Bit rate and PSNR are the same for every model, so they are applied after resampling. The crossover is a property of the dataset, resolution, encoder and chroma subsampling used, not a deployment threshold that transfers to other pipelines.+}
+
+#2 Extended experiments {#ext}
+
+P {+Several further experiments extend the core comparison. Their designs are summarised here and their results appear in {sec:results}.+}
+
+P {+The generalisation study trains both regimes on GTSRB and Food-disjoint (three seeds), repeats the Tiny-ImageNet-200 comparison (three seeds, 30 epochs), and runs the class-disjoint Tiny-ImageNet transfer from A to B with backbones pretrained on A, scratch training and ImageNet pretraining (five seeds for MobileNetV3-Small and ShuffleNetV2, three for MobileViT-XXS). Each target is evaluated on clean data, compression at its native resolution, low light and corruptions in the style of CIFAR-10-C. Because absolute accuracies differ between targets, we report relative retention, the accuracy at JPEG quality 5 divided by clean accuracy, beside the absolute deficit.+}
+
+P {+The frequency study has four parts. Fourier-basis sensitivity follows Yin et al. [@yin2019]: a single unit-norm Fourier basis image of magnitude ε = 4 or 8 is added to 1,000 test images for each of 961 frequencies, and the extra error is summarised in low, middle and high frequency bands (three seeds). Band-limited retention uses the low-pass and high-pass operators above on all 60 core models. The association between low-pass sensitivity and the relative drop at JPEG quality 5 is measured across models, with and without controlling for clean accuracy and regime. Finally, a causal test trains pretrained models with low-pass filtering as augmentation (probability 0.5, radius between 8 and 48) and no compression at all: if reliance on high frequencies causes the deficit, this should reduce it.+}
+
+P {+The augmentation study separates two questions that a single comparison would mix: whether training on the target perturbation removes the deficit, and whether such a policy is a better general method. Every policy in {tab:policies} is added on top of the base recipe with the same best-validation selection; AugMix and PixMix follow their published procedures, with PixMix mixing in procedurally generated fractal images. General robustness is measured on corruptions that no policy contains: mCE-disjoint is the mean corruption error over the nine CIFAR-10-C corruptions that overlap no policy (all except JPEG, brightness, contrast and the three noise types), with CIFAR-10-C̄ [@mintun2021] and CIFAR-10.1 [@recht2019] beside it.+}
+
+TAB+|policies|Augmentation policies, each added on top of the base recipe|0.22,0.58,0.20
+R|Policy|Definition|Contains the JPEG test condition
+R|None|Base recipe only|No
+R|AugMix [@hendrycks2020]|Width 3, depth 1 to 3, severity 3; autocontrast, equalise, posterise, rotate, solarise, shear and translate; consistency loss weight 12|No
+R|PixMix [@hendrycks2022]|k = 4, β = 3, mixing with fractal images|No
+R|Photometric|p = 0.5 JPEG with q from 5 to 95; p = 0.5 brightness b from 0.1 to 1 with noise σ from 0 to 0.2|Yes
+R|Photometric, held out|p = 0.5 JPEG with q from 30 to 95; p = 0.5 brightness b from 0.3 to 1 with σ from 0 to 0.05|No
+R|WebP only|p = 0.5 WebP with quality 0 to 95|No (other codec)
+R|Brightness only|p = 0.5 brightness b from 0.1 to 1, no noise|No
+R|AugMix with photometric operations|AugMix pool plus JPEG, brightness and Gaussian noise|Yes
+R|Low-pass|p = 0.5 low-pass filter with radius 8 to 48|No
+TN Three seeds per policy and architecture (42, 123 and 2026). The held-out, WebP-only, brightness-only and matched AugMix policies were run for MobileNetV3-Small and ShuffleNetV2.
+
+P {+The accuracy-matched control asks whether the compression deficit is simply what any model with higher clean accuracy would show. Clean and JPEG accuracy were logged after every epoch for every core model, and eight additional scratch models were trained for 60 epochs to extend the scratch range. Following Taori et al. [@taori2020], a straight line with intercept α and slope β is fitted to all scratch checkpoints on probit-transformed axes, and the effective robustness of a pretrained checkpoint is the difference between its JPEG accuracy and the value that line predicts at the same clean accuracy, where Φ is the standard normal distribution function. Only pretrained checkpoints inside the clean-accuracy range of the scratch checkpoints enter the main estimate, so nothing is extrapolated.+}
+
+EQN|er|\mathrm{ER}(f)=\mathrm{Acc}_{\mathrm{JPEG}}(f)-\Phi\left(\alpha+\beta\,\Phi^{-1}\left(\mathrm{Acc}_{\mathrm{clean}}(f)\right)\right)
+
+P {+The layer study, shown in {fig:layerdesign}, starts from the fine-tuned pretrained model of each seed and changes it before re-fine-tuning with the base recipe. Re-initialising the first k stages copies in the weights of a freshly built scratch model, and k = 0 repeats the fine-tuning without re-initialisation as the control for extra training. Freezing the first k stages and re-initialising the last k stages control for depth. For MobileNetV3-Small, single stages are also re-initialised one at a time (two seeds), and the first five stages receive three plasticity controls: a ten-fold learning rate, shrink-and-perturb [@ash2020], and transplanting the same stages from the scratch model of the same seed. Model stitching [@bansal2021] joins the front of one model to the back of another through a trained 1 by 1 convolution, so it shows whether the JPEG behaviour follows the front. Finally, the relative change of each layer's representation under compression is measured on 2,000 test images for five seeds, and the first layer at which the regimes differ is found with paired tests corrected across layers.+}
+
+FIG|layerdesign|fig_layer_design|5.3|{+Interventions used to test whether the compression deficit is learned and which layers are sufficient to remove it+}|{+Every variant is re-fine-tuned or stitched under the same budget and evaluated under the same conditions, with three seeds per variant unless stated.+}
+
+P {+The calibration study evaluates the remedies of {sec:m_cal} on all 75 corrupted cells, four JPEG levels and four low-light cells. The probe study trains a linear classifier on frozen features from four sources: the raw ImageNet backbone before any CIFAR-10 training, a randomly initialised backbone, and the two CIFAR-10-trained backbones. The probe is then evaluated on clean and compressed test images, which shows whether the raw features already carry the weakness. The data-efficiency study trains both regimes on 500, 2,250 and 10,000 images with the number of optimiser steps fixed at 2,112, the number used by the full recipe, so that small subsets are not also given fewer updates.+}
+
+P {+The prevention study, shown in {fig:prevdesign}, pretrains MobileNetV3-Small from random initialisation on all 200 Tiny-ImageNet classes for 30 epochs under three branches that share the base augmentation and differ only by the added policy: none, photometric, and held-out photometric. The first two use two pretraining seeds and the third one. Every backbone is transferred to CIFAR-10 under the base recipe with three fine-tuning seeds, and is also trained on 2,250 images with matched steps. The effect of photometric pretraining is the difference between the photometric and standard branches, which share the corpus and pipeline; random initialisation and ImageNet pretraining are references, not the baseline for costs.+}
+
+FIG|prevdesign|fig_prevention_design|5.3|The prevention-at-source {+pretraining design with its matched branches and references+}|{+Branches differ only in the policy added to the shared pipeline, and costs are quoted against the standard branch.+}
+
+#2+ Reproducibility {#repro}
+
+P {+All experiments ran as self-contained notebooks on Kaggle: on NVIDIA Tesla T4 GPUs for training and evaluation, and on CPU machines for building the cached corrupted test sets and for the statistical analyses, all under Ubuntu 24.04. Each notebook embeds the complete source code of the pipeline together with a hash of it, records its software environment, and stores the logits of every model on every condition, so every metric in this paper can be recomputed offline from the stored logits. The platform image was updated between sessions, so the environments differ slightly; {tab:env} lists them, {stab:B} shows which runs used each environment, and the code hash of every notebook is in the released repository.+}
+
+TAB+|env|Software, hardware and settings used for all experiments|0.28,0.72
+R|Component|Version or setting
+R|Python|3.13.15 to 3.13.18
+R|PyTorch / torchvision|2.11.0 / 0.26.0 (CUDA 12.8 or 13.0 builds; cuDNN 9.19 or 9.27)
+R|timm|1.0.29 and 1.0.30
+R|NumPy / SciPy / pandas|2.1.3 / 1.16.3 / 2.3.3
+R|Pillow (JPEG and WebP)|12.3.0 and 13.0.0, both with libjpeg-turbo 6.2 and libwebp 1.6.0
+R|FFmpeg (MJPEG, H.264, H.265)|6.1.1
+R|GPU and driver|NVIDIA Tesla T4, driver 580.178.04
+R|Pretrained weights|torchvision IMAGENET1K_V1 (MobileNetV3-Small, ShuffleNetV2 ×0.5); timm mobilevit_xxs.cvnets_in1k
+R|Seeding|Python, NumPy and PyTorch seeded per run; cudnn.deterministic = True; cudnn.benchmark = False; deterministic algorithms requested
+R|Corruption noise|Drawn from a generator keyed on image index and corruption parameters
+R|Mixed precision|Autocast with gradient scaling during training; all evaluation in 32-bit floating point
+R|Batch normalisation|Training mode during training; evaluation mode for every evaluation and for every frozen part
+TN Versions as recorded by each notebook at run time.
+
+P {+The compressed test sets were encoded once with Pillow 12.3.0 and libjpeg-turbo 6.2 and stored, so evaluation does not depend on the Pillow version of a given session. The photometric training augmentation, which encodes images on the fly, used the Pillow of its own session, with libjpeg-turbo 6.2 in all of them. The code, configuration files, seeds and all result tables are available at https://github.com/ManavSharma2707/TL-CNN, which also lists the identity and checksum of every trained checkpoint.+}
+
+#1 Results {#results}
+
+P {+Unless stated otherwise, values are means over ten seeds, uncertainties after ± are standard deviations across seeds, and intervals in parentheses are 95 percent hierarchical bootstrap intervals.+} Interpretation of these findings is deferred to {sec:disc}.
+
+#2 Headline comparison {#r_head}
+
+P Pretraining improves clean accuracy for all three architectures, and the size of the improvement is inversely related to model capacity. {fig:cleanmce} and {tab:headline} report the comparison. MobileNetV3-Small gains {+13.20+} points, MobileViT-XXS gains {+14.65+} points, and ShuffleNetV2, the smallest model at 352,042 parameters, gains {+26.79+} points. {+All three improvements are significant (Holm-adjusted p < 10⁻¹², exact Wilcoxon p = 0.002 in each case).+}
+
+FIG|cleanmce|fig_clean_mce|5.4|Clean CIFAR-10 top-1 accuracy {+and mean Corruption Error+} by architecture and initialisation regime|{+Bars are means over ten seeds with one standard deviation as error bars, on axes beginning at zero; dots are individual seeds. Lower mean Corruption Error is better.+}
+
+TAB|headline|Clean accuracy, aggregate corruption error {+and detection+} for both regimes|0.16,0.12,0.12,0.12,0.12,0.08,0.14,0.14
+R|Architecture|Clean, scratch|Clean, pretrained|mCE, scratch|mCE, pretrained|rel-mCE|MSP AUROC, scratch|MSP AUROC, pretrained
+R|MobileNetV3-Small|{+80.73 ± 0.50+}|{+93.94 ± 0.16+}|{+0.336 ± 0.007+}|{+0.216 ± 0.003+}|{+0.616+}|{+0.742+}|{+0.916+}
+R|ShuffleNetV2 ×0.5|{+62.55 ± 0.69+}|{+89.34 ± 0.19+}|{+0.449 ± 0.006+}|{+0.291 ± 0.003+}|{+0.648+}|{+0.607+}|{+0.871+}
+R|MobileViT-XXS|{+80.08 ± 0.43+}|{+94.74 ± 0.14+}|{+0.342 ± 0.008+}|{+0.245 ± 0.003+}|{+0.673+}|{+0.730+}|{+0.907+}
+TN Lower mean Corruption Error is better above, and relative mCE below one means pretraining reduces corruption error. {+Ten seeds per cell; detection values average the three out-of-distribution sources, with higher being better.+}
+
+P The aggregate corruption metric moves in the direction the literature predicts. {fig:cleanmce} shows mean Corruption Error falling from {+0.336 to 0.216 for MobileNetV3-Small, from 0.449 to 0.291 for ShuffleNetV2 and from 0.342 to 0.245 for MobileViT-XXS. The differences are −0.120 (−0.125 to −0.115), −0.158 (−0.165 to −0.152) and −0.097 (−0.104 to −0.090), all with Holm-adjusted p < 10⁻⁹. Expressed as relative mCE, pretraining reduces corruption error to 0.62, 0.65 and 0.67 of the scratch value.+} On this evidence alone, pretraining improves corruption robustness by roughly a third in relative terms.
+
+P {+The aggregate is not uniform across corruptions ({fig:forest}). After Holm correction across the 15 corruptions of each architecture, pretraining lowers corruption error significantly for 13 corruptions in MobileNetV3-Small, 13 in ShuffleNetV2 and 10 in MobileViT-XXS. It raises it significantly for none in MobileNetV3-Small, for two in ShuffleNetV2 (Gaussian noise, from 0.489 to 0.546, and glass blur, from 0.416 to 0.432) and for three in MobileViT-XXS (Gaussian noise, from 0.509 to 0.591, shot noise, from 0.440 to 0.473, and pixelation, from 0.277 to 0.366). Pixelation shows no significant difference for MobileNetV3-Small, but an equivalence test cannot confirm that the two regimes are the same either. Across the 75 corruption and severity cells, 68, 72 and 65 differences are significant after correction. {stab:D} gives every comparison.+}
+
+FIG|forest|fig_forest|5.7|{+Per-corruption difference in corruption error between regimes+}|{+Negative values favour pretraining. Filled markers are significant after Holm correction across the 15 corruptions of an architecture, and orange markers show where pretraining is significantly worse. Bars are 95 percent hierarchical bootstrap intervals over ten seeds and 10,000 images.+}
+
+P {+A reference measurement of adversarial accuracy, made on one seed with undefended models, is not part of the photometric question studied here. It is reported in {stab:E} together with its limits and supports no robustness claim.+}
+
+P Out-of-distribution detection improves substantially with pretraining. Averaged across the three sources, the area under the receiver operating characteristic curve using maximum softmax probability rises from {+0.742 to 0.916 for MobileNetV3-Small, from 0.607 to 0.871 for ShuffleNetV2 and from 0.730 to 0.907 for MobileViT-XXS, with differences of +0.174 (0.165 to 0.183), +0.263 (0.239 to 0.289) and +0.177 (0.166 to 0.188). The energy score gives differences of +0.193, +0.290 and +0.215. Every improvement is significant (Holm-adjusted p < 10⁻⁸) and holds for each source separately ({sfig:A}).+}
+
+#2 Photometric distribution bias {#r_photo}
+
+P The aggregate result of {sec:r_head} does not hold uniformly across corruptions. Under JPEG compression at quality 5, the ordering of the two regimes reverses for every architecture. {fig:jpeg} and {tab:jpeg} report the effect. Pretrained MobileNetV3-Small reaches {+50.01 percent against 68.74 percent for the scratch model, a deficit of 18.73 points (16.69 to 20.78). For ShuffleNetV2 the deficit is 38.03 points (36.66 to 39.40) and for MobileViT-XXS it is 34.39 points (31.15 to 37.37), all with Holm-adjusted p < 10⁻⁷, and combined image-level McNemar tests agree.+} These are the same models and the same seeds that produced the clean-accuracy gains reported above.
+
+FIG|jpeg|fig_jpeg_curves|5.7|Accuracy {+against JPEG quality, with the crossover and its interval+}|{+Solid lines compress the 128 pixel evaluation image (ten seeds) and dashed lines compress at the native 32 pixels (five seeds). Shaded bands around the 128 pixel curves are 95 percent hierarchical intervals; vertical lines mark the crossover for each variant, with its interval shaded grey.+}
+
+TAB|jpeg|The compression deficit {+and the crossover quality, with intervals+}|0.16,0.12,0.12,0.16,0.15,0.16,0.13
+R|Architecture|JPEG q = 5, scratch|JPEG q = 5, pretrained|Deficit (95% CI)|Crossover q*, 128 px (95% CI)|Crossover q*, native 32 px (95% CI)|Crossover, bits per pixel (128 px)
+R|MobileNetV3-Small|{+68.74 ± 2.25+}|{+50.01 ± 2.72+}|{+−18.73 (−20.78 to −16.69)+}|{+7.65 (7.35 to 7.91)+}|{+32.23 (28.88 to 34.97)+}|{+0.530+}
+R|ShuffleNetV2 ×0.5|{+56.34 ± 1.53+}|{+18.31 ± 1.42+}|{+−38.03 (−39.40 to −36.66)+}|{+16.87 (16.33 to 17.42)+}|{+15.81 (14.96 to 16.57)+}|{+0.633+}
+R|MobileViT-XXS|{+65.98 ± 3.96+}|{+31.59 ± 1.90+}|{+−34.39 (−37.37 to −31.15)+}|{+12.04 (11.55 to 12.54)+}|{+42.45 (39.39 to 45.74)+}|{+0.582+}
+TN {+Ten seeds for the 128 pixel values and five for the native-resolution curve; intervals are 95 percent hierarchical bootstrap intervals with 10,000 resamples. The crossover is the quality below which scratch training is more accurate. It is specific to this dataset, resolution and encoder.+}
+
+P The reversal is not confined to a single quality setting. {+Over the 44-level quality grid, the crossover estimated as in {sec:m_cross} is 7.65 (7.35 to 7.91) for MobileNetV3-Small, 16.87 (16.33 to 17.42) for ShuffleNetV2 and 12.04 (11.55 to 12.54) for MobileViT-XXS. No bootstrap resample produced more than one sign change at 128 pixels, and the median of the per-seed crossovers agrees with the estimate from the mean curve (7.59, 16.80 and 11.76). Changing the chroma subsampling to 4:4:4 or the encoder to OpenCV moves the estimate by less than 0.7. Compressing the image at its native 32 by 32 pixels instead of after resizing moves it a long way: to 32.2 (28.9 to 35.0) for MobileNetV3-Small and 42.5 (39.4 to 45.7) for MobileViT-XXS, with intervals that do not overlap those at 128 pixels, while ShuffleNetV2 stays at 15.8 (15.0 to 16.6). The quality at which scratch training starts to win therefore depends on where in the pipeline compression happens.+}
+
+P {+Pillow's JPEG encoder is itself the standard libjpeg-turbo codec, so the question raised by a video codec is one of operating point rather than of synthetic against real compression. {fig:codecs} plots the accuracy difference between regimes against bit rate for five encoders, and {tab:codecs} gives the crossovers on the PSNR axis. Pillow JPEG, H.264 and H.265 produce a crossover for every architecture, MJPEG for two of the three and WebP for one. MJPEG from FFmpeg at its coarsest standard setting (q:v 31) gives 0.35 bits per pixel and 32.1 dB, against 0.50 bits per pixel and 26.3 dB for Pillow JPEG at quality 5: a lower bit rate but much less distortion. At that setting pretrained ShuffleNetV2 and MobileViT-XXS are 27.1 and 7.8 points below scratch (33.8 against 60.9 percent and 67.3 against 75.1 percent), because q:v 31 lies below their MJPEG crossovers of 35.3 and 33.2 dB, while pretrained MobileNetV3-Small is 8.0 points above scratch (84.0 against 76.0 percent), because its MJPEG curve does not cross within the range this encoder reaches. At matched bit rates of 0.5 and 1.0 bits per pixel MJPEG favours pretraining in all three architectures although Pillow JPEG at 0.5 does not, so bit rate alone does not decide the sign: the deficit holds below each codec's crossover and nowhere else.+}
+
+FIG|codecs|fig_codecs|5.7|{+Accuracy difference between regimes against bit rate for five encoders+}|{+Positive values favour pretraining. Circles mark Pillow JPEG at quality 5 and MJPEG at q:v 31. Five seeds and 10,000 test images per point.+}
+
+TAB+|codecs|Crossover on the PSNR axis for five encoders at 128 pixels (dB, 95% CI)|0.20,0.16,0.16,0.16,0.16,0.16
+R|Architecture|Pillow JPEG|MJPEG (FFmpeg)|WebP|H.264, all intra|H.265, all intra
+R|MobileNetV3-Small|28.8 (28.6 to 29.0)|Not reached|Not reached|28.9 (28.7 to 29.0)|28.2 (27.9 to 28.5)
+R|ShuffleNetV2 ×0.5|33.4 (33.2 to 33.5)|35.3 (35.2 to 35.5)|Not reached|27.7 (27.4 to 27.9)|26.8 (26.5 to 27.0)
+R|MobileViT-XXS|31.4 (31.2 to 31.7)|33.2 (32.9 to 33.4)|31.0 (30.8 to 31.1)|30.0 (29.9 to 30.1)|29.6 (29.4 to 29.9)
+TN Above the crossover pretraining is more accurate. "Not reached" means the pretrained model is better at every level the encoder produced. Five seeds; crossovers on the bit-rate axis and at native resolution are in {stab:F}.
+
+P The second photometric failure concerns low light, and it is visible only when brightness and sensor noise are varied together. {fig:lowlight} and {tab:lowlight} report the joint sweep {+for all three architectures. Without added noise, pretraining is strongly advantageous at every brightness level, peaking at 49.5, 52.9 and 41.3 points at a brightness of 0.15. Adding noise removes this advantage almost at once. With σ = 0.03 a clear advantage remains only at the highest brightness levels for MobileNetV3-Small and MobileViT-XXS, and from σ = 0.06 upwards no cell favours pretraining by more than half a point. After Holm correction over the 30 cells, pretraining is significantly worse in 6, 20 and 13 cells. Because many of the noisiest cells leave both regimes near the 10 percent chance level, a cell counts as a reversal only when the difference is significant and at least one model is above 15 percent. The Poisson-Gaussian sensor model gives the same picture, with significant reversals in 16, 24 and 15 of its 24 cells.+}
+
+FIG|lowlight|fig_lowlight|5.7|Joint brightness and sensor-noise sweep {+for all three architectures+}|{+Each cell is the accuracy of the pretrained model minus that of the scratch model, averaged over ten seeds on 10,000 images; asterisks mark Holm-significant differences. The advantage is confined to the noise-free top row.+}
+
+TAB+|lowlight|The low-light advantage and its reversal as sensor noise increases|0.40,0.20,0.20,0.20
+R|Quantity|MobileNetV3-Small|ShuffleNetV2 ×0.5|MobileViT-XXS
+R|Mean advantage without noise (6 brightness levels)|+26.8|+35.0|+24.3
+R|Largest advantage without noise|+49.5 (b = 0.15)|+52.9 (b = 0.15)|+41.3 (b = 0.15)
+R|Additive grid: cells significantly better / significantly worse (of 30)|10 / 6|6 / 20|7 / 13
+R|Poisson-Gaussian model: significant reversals (of 24)|16|24|15
+R|ExDark, four classes: accuracy, scratch / pretrained|13.7 / 34.7|12.2 / 23.4|11.6 / 36.9
+R|ExDark: advantage in the least / most noisy quartile|+23.1 / +18.7|+11.7 / +10.8|+29.5 / +20.7
+R|ExDark: Spearman ρ between advantage and noise quartile|−0.78 (p < 10⁻⁵)|−0.10 (p = 0.61)|−0.90 (p < 10⁻⁸)
+TN Positive values favour pretraining; accuracy points, ten seeds. The ExDark trend is the mean per-seed Spearman correlation between the pretraining advantage and the estimated-noise quartile, tested across seeds.
+
+P {+On ExDark photographs pretraining is better for all three architectures and in nearly every lighting type, but both regimes are far below their clean accuracy, and the scratch models fall below the 25 percent chance level of the four-way decision. For MobileNetV3-Small and MobileViT-XXS the advantage shrinks steadily as the estimated sensor noise of the photograph increases ({tab:lowlight} and {sfig:B}), which is the real-data counterpart of the synthetic result. For ShuffleNetV2 there is no clear trend.+}
+
+P For contrast, motion blur behaves as the aggregate metric would suggest. The corruption error for motion blur falls from {+0.349 to 0.181 for MobileNetV3-Small, from 0.428 to 0.278 for ShuffleNetV2 and from 0.347 to 0.167 for MobileViT-XXS+}. Motion blur is reported here as a corruption error rather than as a raw accuracy because the corruption benchmark records it in that form.
+
+P {+Frequency measurements show that pretrained models depend more on high-frequency content, but they do not show that this dependence causes the compression deficit ({fig:freq}). With Fourier-basis perturbations of magnitude 8, the extra error caused by high-frequency perturbations is larger for pretrained models by 0.120 for MobileNetV3-Small (Holm-adjusted p = 0.017) and 0.343 for ShuffleNetV2 (p = 0.015); the difference for MobileViT-XXS, 0.032, is not significant (p = 0.15), and low-frequency perturbations show no consistent difference ({sfig:C}). Under low-pass filtering, pretrained models keep a smaller share of their clean accuracy: the retention area is 0.722 against 0.763, 0.687 against 0.879 and 0.694 against 0.757, all with p < 0.001 over ten seeds. Across the 60 core models, low-pass sensitivity and the relative drop at JPEG quality 5 are strongly correlated (Spearman ρ = 0.94), but once clean accuracy and regime are controlled for, the partial correlation within each architecture is close to zero (−0.10, 0.24 and 0.09, all p > 0.3). The association is carried by the regime rather than by a model-level link. The causal test points the same way. Training pretrained models with low-pass augmentation, which removes high frequencies without ever showing them compressed images, raises their accuracy at JPEG quality 5 by only 3.6, 4.6 and 2.7 points, of which only the ShuffleNetV2 gain is significant, against deficits of 18 to 38 points.+}
+
+FIG|freq|fig_frequency|5.7|{+Frequency sensitivity and the causal low-pass test+}|{+(A) Low-pass retention area per model over ten seeds; lines are means. (B) Low-pass sensitivity against the relative accuracy drop at JPEG quality 5 for the 60 core models; the two regimes form separate groups. (C) Accuracy at JPEG quality 5 with and without low-pass augmentation, and for scratch models of the same three seeds. MNv3, MobileNetV3-Small; Shuf, ShuffleNetV2 ×0.5; MViT, MobileViT-XXS.+}
+
+P The texture explanation that motivates this spectral account was tested directly and did not survive the test. {+{fig:proxy} compares the proxy defined in {sec:m_repr} with the cue-conflict measurement across 30 models, five seeds per architecture and regime. The proxy places every pretrained model below every scratch model of its architecture, apparently confirming that pretraining increases texture reliance. The cue-conflict measurement says the opposite: pretrained models are more shape-biased than their scratch counterparts, at 0.879 against 0.840 for MobileNetV3-Small, 0.839 against 0.796 for ShuffleNetV2 and 0.883 against 0.834 for MobileViT-XXS (Holm-adjusted p ≤ 0.007). The two measures are negatively correlated, with a Pearson coefficient of −0.70 (p < 0.001) against a validation criterion of +0.8 set in advance. Within each architecture the correlation is −0.91 to −0.97, and within the scratch models alone it is +0.66, so the proxy tracks the training regime rather than shape bias. {tab:measured} separates what these experiments measured from what they did not establish.+}
+
+FIG|proxy|fig_proxy|3.6|The shape-bias proxy against the direct cue-conflict measurement|{+Thirty models, five seeds per architecture and regime. The proxy fails its validation criterion of a correlation above +0.8, set in advance.+}
+
+TAB|measured|{+What the frequency and shape experiments measured, and what they did not establish+}|0.36,0.40,0.24
+R|Statement|Evidence|Status
+R|{+Pretrained models are more sensitive to high-frequency Fourier perturbations+}|{+Extra high-band error +0.120, +0.343 and +0.032+}|{+Measured; significant for two of three architectures+}
+R|{+Pretrained models lose more accuracy under low-pass filtering+}|{+Retention area 0.722 vs 0.763, 0.687 vs 0.879, 0.694 vs 0.757+}|{+Measured in all three+}
+R|{+Low-pass sensitivity and the JPEG drop are associated across models+}|{+Spearman 0.94 pooled; partial correlation within architecture −0.10, 0.24, 0.09+}|{+Association carried by the regime+}
+R|{+Removing high frequencies during training removes the deficit+}|{++3.6, +4.6 and +2.7 points against deficits of 18 to 38+}|{+Not supported+}
+R|{+Pretrained models are more texture-reliant+}|{+Cue-conflict shape bias higher for pretrained models in all three+}|{+Not supported; the opposite is measured+}
+R|{+The proxy measures shape bias+}|{+r = −0.70 over 30 models against a criterion of +0.8+}|{+Not validated+}
+R|{+The deficit is caused by reliance on high-frequency or texture cues+}|{+No experiment supports it+}|{+Hypothesis, not established+}
+TN {+Values are pretrained against scratch for MobileNetV3-Small, ShuffleNetV2 and MobileViT-XXS in that order.+}
+
+#2+ The failure is learned, and early stages are sufficient to remove it {#r_learned}
+
+P {+Four kinds of evidence address whether the compression deficit is a property of the architecture, a side effect of higher clean accuracy, or something the network inherits with its pretrained weights.+}
+
+P {+The first is the accuracy-matched control in {fig:er}. Scratch checkpoints from every epoch, including the 60-epoch runs, lie close to one line on probit axes (R² = 0.94, 0.99 and 0.86). Pretrained checkpoints whose clean accuracy falls inside the scratch range lie far below it: their effective robustness at JPEG quality 5 is −11.6 points (−16.3 to −9.2) for MobileNetV3-Small, −47.7 (−48.8 to −46.4) for ShuffleNetV2 and −36.9 (−42.9 to −34.0) for MobileViT-XXS. A scratch model with the same clean accuracy would be much more robust to compression, so the deficit is not explained by accuracy level. For mean Corruption Error the same analysis gives small values (−1.3, −6.5 and −5.5 points, the first not significant): most of the aggregate benefit of pretraining is what its higher clean accuracy predicts, while the compression deficit is not.+}
+
+FIG|er|fig_er|5.7|{+Accuracy-matched comparison of JPEG robustness+}|{+Each point is one checkpoint after one epoch of training; the line is the fit to all scratch checkpoints, including 60-epoch runs. Both axes use a probit scale.+}
+
+P {+The second is a linear probe on frozen features. Frozen ImageNet features, before any CIFAR-10 training, support 85.2, 84.0 and 84.0 percent clean accuracy, with MobileViT-XXS read on its native input. Under JPEG quality 5 these probes keep only 0.41, 0.32 and 0.35 of their clean accuracy, whereas probes on randomly initialised backbones keep 0.95, 0.94 and 0.94. The raw ImageNet representation already carries the weakness before any fine-tuning ({sec:r_repr}).+}
+
+P {+The third is the set of interventions in {fig:ladder} ({stab:G} gives every value). Re-fine-tuning the pretrained model without changing it (k = 0) leaves JPEG accuracy where it was (49.1 against 48.8 percent for MobileNetV3-Small), so extra training alone does not help. Re-initialising the first stages does. For MobileNetV3-Small, re-initialising the first one, two, three and five stages gives 58.4, 63.9, 78.7 and 77.3 percent, all significantly above the k = 0 control after Holm correction and, from three stages, above the scratch model's 66.6 percent, at a clean-accuracy cost of 0.8, 2.0, 3.5 and 6.2 points. ShuffleNetV2 reaches 55.9 and 70.4 percent after one and two stages, against 21.0 for the control and 56.6 for scratch, and MobileViT-XXS reaches 54.7, 59.8, 66.1 and 73.2 percent after one to four units, against 35.5 and 64.4. Freezing the first stages changes nothing, and re-initialising the last stages of MobileNetV3-Small makes compression accuracy worse (45.0 and 31.9 percent for three and eight stages). Re-initialising single stages one at a time (two seeds) shows that stage 2 alone gives 73.2 percent, stages 0, 1, 3 and 4 give 57 to 64 percent, and stages from 5 onwards give no benefit ({sfig:D}).+}
+
+
+FIG|ladder|fig_ladder|5.7|{+JPEG accuracy after re-initialising, freezing or replacing stages, with clean accuracy+}|{+Means and standard deviations over three seeds. The dashed black line (right axis) is clean accuracy after re-initialising the first k stages; k = 0 is the re-fine-tuning control.+}
+
+P {+Plasticity controls on the first five stages of MobileNetV3-Small separate what is in those stages from how freely they can change. A ten-fold learning rate recovers 61.8 percent (not significant after correction) and shrink-and-perturb 55.9 percent, while transplanting the same stages from the scratch model of the same seed recovers 71.0 percent (Holm-adjusted p = 0.007) and re-initialising them 77.3 percent. Making the stages easier to change helps a little; replacing what they contain helps much more.+}
+
+P {+The fourth is stitching and per-layer measurement. When the front of a scratch model is joined to the back of a pretrained one at a cut after the second stage or later, the stitched model keeps a larger share of its clean accuracy under JPEG compression than with a pretrained front, in all 14 such comparisons (by 0.07 to 0.33; {sfig:E}). A front taken directly from the raw ImageNet model, never trained on CIFAR-10, is more fragile than a scratch front for MobileNetV3-Small and ShuffleNetV2, and for MobileViT-XXS, read on its native input, it is as fragile as the pretrained models: the weakness comes in with the ImageNet features. Per layer, however, the two regimes already respond differently to compression at the first layer of every architecture, and the difference is significant in 44 of the 65 MobileNetV3-Small layers, all 5 ShuffleNetV2 stages and 5 of the 7 MobileViT-XXS units ({sfig:F}). Under JPEG fine-tuning, the MobileNetV3-Small layers that change most lie in the middle of the network rather than in one early component. The early stages are therefore sufficient to remove the deficit, but the two regimes differ throughout the network.+}
+
+P Training-time interventions {+separate two claims+}. {fig:aug} and {tab:aug} compare {+the policies of {tab:policies}+} applied to the pretrained model. {+The first claim is that training on the relevant perturbation removes the deficit, and it holds. The photometric policy raises accuracy at JPEG quality 5 to 84.6, 76.6 and 83.7 percent, above the scratch models, at a clean-accuracy cost of 0.7, 1.9 and 0.9 points. Under the same policy, pretrained models now beat scratch models trained with it by 12.2, 22.8 and 11.2 points. The held-out version, which never sees quality 10 or below, recovers 14.3 and 24.1 points of the deficit for MobileNetV3-Small and ShuffleNetV2, and WebP-only training recovers 24.7 and 10.7 points, so part of the benefit transfers to unseen qualities and to another codec. Brightness-only training does nothing for compression. AugMix and PixMix also help, by 11 to 24 points, but leave pretrained models below scratch models trained with the same policy (by 6.4, 15.8 and 20.8 points for AugMix).+}
+
+FIG|aug|fig_aug|5.7|{+Targeted and general robustness of augmentation policies applied to pretrained models+}|{+(A) Accuracy at JPEG quality 5; dotted lines mark scratch models without a policy. (B) Mean corruption error on CIFAR-10-C̄, whose corruptions no policy contains; lower is better (MNv3, MobileNetV3-Small; Shuf, ShuffleNetV2 ×0.5; MViT, MobileViT-XXS). Three seeds; error bars are standard deviations.+}
+
+P {+The second claim, that the photometric policy is a better general method, does not hold. On corruptions that no policy contains it is worse than AugMix: its corruption error on CIFAR-10-C̄ is higher by 0.021, 0.027 and 0.032 (Holm-adjusted p = 0.024, 0.006 and 0.010), and its mCE-disjoint is higher by 0.018, 0.021 and 0.011 (significant for ShuffleNetV2 and MobileViT-XXS). By the rule set in advance, photometric augmentation is a targeted fix for the condition it trains on, not a general robustness method.+}
+
+TAB|aug|{+Targeted and general robustness of augmentation policies (pretrained models)+}|0.22,0.11,0.11,0.11,0.12,0.11,0.11,0.11
+R|Policy|JPEG q = 5, MNv3|JPEG q = 5, Shuf|JPEG q = 5, MViT|CIFAR-10-C̄ error, MNv3|CIFAR-10-C̄ error, Shuf|CIFAR-10-C̄ error, MViT|Clean, MNv3
+R|{+None+}|{+48.8+}|{+19.1+}|{+33.1+}|{+0.227+}|{+0.295+}|{+0.236+}|{+94.0+}
+R|{+AugMix+}|{+67.6+}|{+42.9+}|{+53.3+}|{+0.180+}|{+0.241+}|{+0.178+}|{+93.8+}
+R|{+PixMix+}|{+60.1+}|{+39.4+}|{+45.3+}|{+0.177+}|{+0.257+}|{+0.187+}|{+93.7+}
+R|{+Photometric+}|{+84.6+}|{+76.6+}|{+83.7+}|{+0.202+}|{+0.268+}|{+0.210+}|{+93.3+}
+R|{+Photometric, held out+}|{+63.1+}|{+43.2+}|{+Not run+}|{+0.216+}|{+0.278+}|{+Not run+}|{+93.8+}
+R|{+WebP only+}|{+73.5+}|{+29.8+}|{+Not run+}|{+0.211+}|{+0.280+}|{+Not run+}|{+93.9+}
+R|{+Brightness only+}|{+50.3+}|{+18.1+}|{+Not run+}|{+0.225+}|{+0.292+}|{+Not run+}|{+93.9+}
+R|{+AugMix with photometric operations+}|{+79.6+}|{+70.8+}|{+Not run+}|{+0.179+}|{+0.243+}|{+Not run+}|{+93.7+}
+R|{+Scratch, no policy+}|{+66.6+}|{+56.7+}|{+64.4+}|{+0.351+}|{+0.471+}|{+0.360+}|{+80.9+}
+TN {+MNv3, MobileNetV3-Small; Shuf, ShuffleNetV2 ×0.5; MViT, MobileViT-XXS. Three seeds per entry; accuracy in percent. Lower CIFAR-10-C̄ error is better.+}
+
+P The prevention experiment tests whether the deficit can be avoided at source rather than repaired afterwards. {fig:prev} and {tab:prev} report the {+five source conditions. Against standard Tiny-ImageNet pretraining with the same corpus and pipeline, photometric pretraining raises accuracy at JPEG quality 5 from 62.7 to 68.0 percent (+5.3, Holm-adjusted p = 0.038) and lowers mean Corruption Error, mCE-disjoint and CIFAR-10-C̄ error, while clean accuracy is unchanged (87.3 against 87.5 percent, p = 0.38). With 2,250 images and matched steps the gain is 7.4 points with no significant clean cost. Two cautions apply: the two photometric backbones give 65.9 and 70.1 percent, a spread far larger than between fine-tuning seeds, and the held-out branch, which never sees strong compression, gains only 1.6 points (not significant). Photometric Tiny-ImageNet pretraining thus recovers the compression behaviour of a scratch model (68.0 against 66.6 percent) but keeps only part of the clean-accuracy benefit of ImageNet pretraining (87.3 against 94.0 percent).+}
+
+FIG|prev|fig_prevention|5.7|Clean accuracy, compression accuracy and {+held-out corruption error+} by pretraining source|{+All sources were transferred to CIFAR-10 identically. Error bars are standard deviations over fine-tuning seeds, six models for the two-seed branches and three otherwise.+}
+
+TAB|prev|Prevention at source, with {+costs quoted against the matched standard branch+}|0.24,0.11,0.12,0.11,0.13,0.14,0.15
+R|Pretraining source|Clean|JPEG q = 5|mCE|{+mCE-disjoint+}|{+Clean, 2,250 images+}|{+JPEG q = 5, 2,250 images+}
+R|Random initialisation|{+80.88+}|{+66.64+}|{+0.339+}|{+0.316+}|{+61.78+}|{+55.29+}
+R|Tiny-ImageNet, standard|{+87.46+}|{+62.68+}|{+0.323+}|{+0.292+}|{+74.86+}|{+54.21+}
+R|Tiny-ImageNet, photometric|{+87.26+}|{+67.97+}|{+0.277+}|{+0.272+}|{+74.28+}|{+61.59+}
+R|{+Tiny-ImageNet, held-out photometric+}|{+88.00+}|{+64.32+}|{+0.306+}|{+0.293+}|{+75.28+}|{+56.07+}
+R|ImageNet|{+93.96+}|{+48.80+}|{+0.215+}|{+0.187+}|{+85.37+}|{+44.38+}
+TN {+MobileNetV3-Small, three fine-tuning seeds per pretraining seed. The 2,250-image columns use the same number of optimiser steps as full training. The photometric effect is the photometric row minus the standard row.+}
+
+#2 Calibration under corruption {#r_cal}
+
+P Pretrained models are less well calibrated than scratch models on clean data for all three architectures, and the gap widens under corruption. {+{tab:calib} reports Expected Calibration Error on clean data and averaged over the 75 corrupted cells. Under corruption the difference is +0.038 (0.035 to 0.041), +0.079 (0.072 to 0.081) and +0.059 (0.052 to 0.064), all with Holm-adjusted p < 10⁻⁷. Reliability diagrams ({sfig:G}) show both regimes becoming overconfident under Gaussian noise and compression, with the pretrained curves further below the diagonal.+}
+
+P The quantity that matters most for a system that abstains on low confidence is the confidence attached to predictions that are wrong. {+Pretrained models are more confident when incorrect in all 75 corrupted cells of every architecture, each difference significant after Holm correction. Averaged over those cells, the mean confidence on incorrect predictions is 0.762 against 0.589 for MobileNetV3-Small, 0.667 against 0.476 for ShuffleNetV2 and 0.747 against 0.584 for MobileViT-XXS. The gap is larger still under JPEG compression and is already present on clean data. Low light is the exception: there, pretrained MobileNetV3-Small and ShuffleNetV2 are not more confident when wrong (differences of −0.08 and −0.03, with intervals that include zero), while MobileViT-XXS is (+0.18).+}
+
+TAB|calib|Calibration error {+and confidence on wrong predictions, clean and corrupted+}|0.20,0.18,0.20,0.21,0.21
+R|Architecture|ECE clean, scratch / pretrained|ECE corrupted, scratch / pretrained|Confidence when wrong, corrupted, scratch / pretrained|Confidence when wrong, JPEG, scratch / pretrained
+R|MobileNetV3-Small|{+0.018 / 0.030+}|{+0.085 / 0.124+}|{+0.589 / 0.762+}|{+0.582 / 0.770+}
+R|ShuffleNetV2 ×0.5|{+0.014 / 0.020+}|{+0.040 / 0.119+}|{+0.476 / 0.667+}|{+0.471 / 0.831+}
+R|MobileViT-XXS|{+0.012 / 0.020+}|{+0.083 / 0.141+}|{+0.584 / 0.747+}|{+0.568 / 0.791+}
+TN {+Ten seeds. Corrupted values average the 75 CIFAR-10-C cells and JPEG values the qualities 3, 5, 10 and 20. Pretraining raises confidence on wrong predictions in every one of the 75 cells for every architecture.+}
+
+P {+The remedies were compared on exactly the same corrupted images ({fig:calib} and {tab:remedies}), and whether they close the gap depends on the architecture. For MobileNetV3-Small, temperature scaling fitted on clean validation data is enough, and the pretrained model ends up slightly better calibrated. For ShuffleNetV2 only the oracle variant, fitted on corrupted images of the same condition, brings the gap to zero. For MobileViT-XXS no remedy closes it. Ensembles are neither necessary nor sufficient, and they cost five or ten times the inference. Monte Carlo dropout, available only for MobileNetV3-Small, leaves the gap almost unchanged.+}
+
+FIG|calib|fig_calib|5.7|{+The calibration gap between regimes under each remedy+}|{+Positive values mean the pretrained model remains worse calibrated. Points are means over the 75 corrupted cells with 95 percent hierarchical intervals; orange intervals exclude zero.+}
+
+TAB|remedies|Calibration remedies {+on the 75 corrupted cells: gap in ECE, pretrained minus scratch+}|0.31,0.23,0.23,0.23
+R|Remedy|MobileNetV3-Small|ShuffleNetV2 ×0.5|MobileViT-XXS
+R|None|{++0.038 (0.035 to 0.041)+}|{++0.079 (0.072 to 0.081)+}|{++0.059 (0.052 to 0.064)+}
+R|{+Temperature scaling, clean fit+}|{+−0.008 (−0.013 to −0.005)+}|{++0.048 (0.042 to 0.052)+}|{++0.021 (0.015 to 0.027)+}
+R|{+Temperature scaling, leave one corruption out+}|{+−0.014 (−0.019 to −0.010)+}|{++0.023 (0.017 to 0.027)+}|{++0.016 (0.008 to 0.023)+}
+R|{+Temperature scaling, oracle on held-out half+}|{+−0.004 (−0.006 to −0.003)+}|{++0.003 (−0.001 to 0.003)+}|{++0.007 (0.003 to 0.007)+}
+R|{+Ten-seed ensemble+}|{++0.007 (0.002 to 0.011)+}|{+−0.008 (−0.014 to −0.001)+}|{++0.025 (0.021 to 0.029)+}
+R|{+Five-seed ensemble with temperature scaling+}|{+−0.024 (−0.026 to −0.020)+}|{++0.001 (−0.004 to 0.006)+}|{++0.010 (0.007 to 0.013)+}
+R|{+Monte Carlo dropout (30 cells)+}|{++0.034+}|{+No dropout layers+}|{+No dropout layers+}
+R|{+Remedies that close the gap+}|{+Temperature scaling, every variant+}|{+Oracle scaling, ensembles+}|{+None+}
+TN {+Means over the 75 CIFAR-10-C cells with 95 percent hierarchical intervals. A remedy closes the gap when the interval includes zero or lies below it. Ensembles multiply inference cost by five or ten.+}
+
+#2 Representation-level analysis {#r_repr}
+
+P Four measurements characterise what pretraining changes in the learned representation. {+A linear probe was trained on frozen backbones ({stab:H}). A frozen ImageNet backbone, before any CIFAR-10 training, supports 85.2, 84.0 and 84.0 percent accuracy with only a linear head, against 33.0, 35.1 and 30.6 percent for a frozen randomly initialised backbone.+} The {+ImageNet+} features are therefore close to linearly separable for this task before any adaptation of the backbone itself. {+For MobileViT-XXS these features must be read on the un-normalised input the weights were trained on; with ImageNet normalisation the same probe reaches only 41.6 percent.+}
+
+P {+Data efficiency shows the same asymmetry, but less starkly than a short training budget suggests. With the number of optimiser steps fixed at 2,112, scratch MobileNetV3-Small reaches 45.5 percent on 500 images, 61.8 on 2,250 and 75.0 on 10,000, against 75.9, 85.4 and 90.2 for the pretrained model ({sfig:H}). If the 2,250-image subset is instead trained for only 8 epochs, about 64 optimiser steps, all three scratch MobileNetV3-Small models collapse to constant predictions at 10 percent; that outcome reflects too few updates, not an inability to learn. The compression deficit is present from 2,250 images upwards in every architecture and grows with the amount of data, from −10.9, −23.6 and −20.3 points at 2,250 images to −17.8, −37.5 and −31.3 at 45,000.+}
+
+P Representational similarity between the two regimes remains low throughout the network. {+With the debiased estimator, the mean alignment across layers between a pretrained and a scratch model is 0.57, 0.65 and 0.65 for MobileNetV3-Small, ShuffleNetV2 and MobileViT-XXS, against 0.94, 0.98 and 0.95 between two pretrained models and 0.76, 0.83 and 0.89 between two scratch models that differ only in seed ({sfig:I}). The two initialisations converge to systematically different internal representations, and the difference is larger than seed-to-seed variation.+}
+
+P Cluster separation gives a less consistent picture, and the inconsistency is reported here rather than resolved. {+On a two-dimensional t-SNE projection of the penultimate embedding, pretraining improves separation for all three architectures, from 1.58 to 0.91, from 4.96 to 0.93 and from 1.51 to 0.63. Computed on the high-dimensional embedding directly, the improvement holds for ShuffleNetV2 (3.85 to 1.41) and MobileViT-XXS (1.75 to 0.80) but reverses for MobileNetV3-Small, where the pretrained value of 2.39 is worse than the scratch value of 1.63.+} The two views of the same embedding therefore disagree for one of the three architectures, and we draw no conclusion about cluster geometry from the projected view alone.
+
+
+P Finally, the degradation slope defined in {sec:m_acc} shows that the robustness advantage of pretraining does not come from degrading more slowly. {+Averaged across all 15 corruptions and ten seeds, the pretrained models lose 5.37, 6.05 and 5.92 accuracy points per severity level against 5.19, 2.78 and 5.14 points for the scratch models (Holm-adjusted p ≤ 0.031). In all three architectures the pretrained model degrades faster than its scratch counterpart, and for ShuffleNetV2 more than twice as fast.+} The advantage visible at any given severity comes from starting higher, not from falling more slowly.
+
+#2+ Generalisation beyond CIFAR-10 {#r_gen}
+
+P {+{fig:gen} and {tab:gen} report the comparison on larger and class-disjoint targets. The absolute deficit at JPEG quality 5 is much smaller than on CIFAR-10 and is not significant everywhere, but the relative retention, the share of clean accuracy kept under compression, is lower for pretrained models in every target and architecture, significantly so in 13 of the 15 comparisons.+}
+
+P {+On Tiny-ImageNet-200 pretraining raises clean accuracy by 19 to 23 points and lowers mean Corruption Error by 0.10 to 0.14, while accuracy at JPEG quality 5 is low for both regimes and falls by 1.9 to 5.1 points with pretraining. Because the classes of this dataset lie inside ImageNet-1k, it is reported as a scale study and not as an independent test.+}
+
+P {+The class-disjoint targets address that overlap. On GTSRB, pretrained models are 5.5 to 10.0 points worse at JPEG quality 5 (significant for MobileNetV3-Small). On Food-disjoint at its native 224 pixels, pretraining raises clean accuracy by 38 to 43 points; MobileViT-XXS is 8.8 points worse under compression while the two convolutional models are better, yet retention is lower by 0.30 to 0.54 for all three. In the controlled Tiny-ImageNet A to B transfer, backbones pretrained only on the disjoint half A show the same pattern as ImageNet pretraining, with retention lower by 0.16 to 0.23. A loss of relative robustness to compression therefore does not require class overlap with the pretraining corpus, while a large absolute deficit, as on CIFAR-10, appears only on some targets.+}
+
+FIG|gen|fig_generalisation|5.7|{+JPEG deficit and relative retention on class-disjoint and larger targets+}|{+Bars are pretrained minus scratch; open bars are not significant after Holm correction. TIN, Tiny-ImageNet; IN, ImageNet initialisation; A, initialisation pretrained on the disjoint half A.+}
+
+TAB|gen|{+Generalisation beyond CIFAR-10: pretrained minus scratch+}|0.27,0.09,0.22,0.22,0.20
+R|Target|Seeds|Clean accuracy|JPEG q = 5|Retention
+R|{+CIFAR-10+}|{+10+}|{++13.2* / +26.8* / +14.7*+}|{+−18.7* / −38.0* / −34.4*+}|{+−0.32 / −0.70 / −0.49+}
+R|{+GTSRB+}|{+3+}|{++1.7 / +9.0 / +2.2+}|{+−10.0* / −5.5 / −7.0+}|{+−0.11* / −0.10 / −0.08+}
+R|{+Food-disjoint, 224 px+}|{+3+}|{++37.5* / +42.9* / +42.8*+}|{++7.2* / +2.6* / −8.8*+}|{+−0.30* / −0.53* / −0.54*+}
+R|{+Tiny-ImageNet A to B, ImageNet initialisation+}|{+5 / 5 / 3+}|{++31.7* / +32.2* / +34.0*+}|{+−0.3 / −4.5* / −8.1*+}|{+−0.25* / −0.44* / −0.39*+}
+R|{+Tiny-ImageNet A to B, pretrained on A+}|{+5 / 5 / 3+}|{++9.9* / +14.4* / +10.0*+}|{+−2.1 / +0.3* / −4.3*+}|{+−0.16* / −0.23* / −0.23*+}
+R|{+Tiny-ImageNet-200+}|{+3+}|{++20.8* / +18.6* / +22.5*+}|{+−1.9 / −5.1* / −4.1*+}|{+−0.12* / −0.21* / −0.15*+}
+TN {+Values for MobileNetV3-Small / ShuffleNetV2 ×0.5 / MobileViT-XXS, in accuracy points and in retention (accuracy at JPEG quality 5 divided by clean accuracy). An asterisk marks Holm-adjusted p < 0.05 from paired t-tests over seeds; the CIFAR-10 retention differences are computed from the ten-seed means. GTSRB and Food-disjoint are compressed at native resolution.+}
+
+P {+Calibration on the transfer targets follows the CIFAR-10 pattern in most cases: across the corruptions of each target, pretrained models have higher calibration error in 9 of the 12 dataset and architecture combinations and are more confident when wrong in 11 of 12 ({sfig:J}).+}
+
+#1 Discussion {#disc}
+
+#2 What the aggregate metric conceals {#d_agg}
+
+P The results in {sec:r_head} and {sec:r_photo} are not in conflict; they are two views of the same models. Pretraining reduces mean Corruption Error to roughly {+0.62, 0.65 and 0.67+} of the scratch value, and simultaneously costs between {+18.7 and 38.0+} accuracy points under heavy compression. Both statements are true because the aggregate is an unweighted mean over fifteen corruption types, so a large and consistent improvement on {+ten to thirteen+} of them can absorb a severe regression on the remainder without changing the headline number appreciably. {+The JPEG corruption inside CIFAR-10-C does not reveal the problem either: its five severities are milder than quality 5, and pretraining lowers its error in all three architectures.+}
+
+P This is a property of the summary rather than a fault in it. The difficulty arises when a broad picture is used to support a narrow decision. A practitioner choosing an initialisation for a system that will meet aggressive compression on every frame is not served by a metric that averages compression together with fourteen other conditions, most of which that system will never encounter. The per-corruption evidence in {sec:r_head} makes the same point from the other direction: {+for ShuffleNetV2 and MobileViT-XXS, two and three corruption errors rise significantly under pretraining, with Gaussian noise moving from 0.489 to 0.546 and from 0.509 to 0.591, and none of these movements+} is visible in the aggregate.
+
+#2 A frequency account, and why we do not claim it as established {#d_freq}
+
+P The most economical explanation for the compression deficit is spectral. JPEG discards high-frequency detail by quantising transform coefficients, and the measurements in {sec:r_photo} show that pretrained models depend on {+that content more than scratch models do: they are more disturbed by high-frequency perturbations and keep less of their accuracy under low-pass filtering.+} A model that has learned to rely on fine detail present in clean photographic data will suffer disproportionately when that detail is removed{+, and the accuracy-matched control shows that this is not simply a matter of higher clean accuracy.+}
+
+P {+We tested this account in two ways, and it did not pass either test as a causal explanation. Across models, low-pass sensitivity and the JPEG drop are correlated only because both differ between regimes; within a regime and at fixed clean accuracy they are unrelated. And removing high frequencies during training, which should reduce reliance on them, barely changes the deficit. A model can be made robust to compression by showing it compressed images, but not by teaching it to cope without high frequencies. What compression does to these models therefore seems to involve more than the loss of high-frequency content, for example the blocking and ringing artefacts that JPEG adds and a low-pass filter does not. We present the frequency dependence as a measured property that accompanies the deficit, not as its cause.+}
+
+P The natural next step is to attribute this dependence to texture bias, since ImageNet-trained networks are known to classify substantially by local texture [@geirhos2019]. We tested that attribution rather than assuming it, and it did not hold up. The proxy defined in {sec:m_repr} gave the expected answer, placing every pretrained model on the texture-reliant side{+.+} The cue-conflict measurement gave the opposite answer, {+with pretrained models more shape-biased in all three architectures, and the correlation between the two across 30 models was −0.70+} against a criterion of +0.8 fixed in advance.
+
+P There are at least two readings of this. The proxy may simply be invalid, in which case the texture story is neither supported nor refuted by our data and remains open. Alternatively both measurements may be capturing something real but different, with the cue-conflict protocol probing global shape against global texture while the compression failure concerns fine local detail that is not the same thing as texture in the cue-conflict sense. {+The proxy's correlation changes sign between the scratch and the pretrained models, which favours the first reading. {tab:measured} lists which statements are measured and which remain hypotheses.+} Reporting the frequency result while suppressing the failed validation would have made the mechanistic story look considerably firmer than the evidence warrants.
+
+#2 The low-light advantage is real but conditional {#d_low}
+
+P {Sec:r_photo} shows an advantage for pretraining under dimming that is large, reaching {+41 to 53 points+}, and that disappears once noise is present. The two parameters interact in the way {sec:m_photo} anticipates, so the effective signal-to-noise ratio degrades faster than either factor alone would suggest. {+For ShuffleNetV2 and MobileViT-XXS the pretrained model is already worse at the mildest noise level, and the Poisson-Gaussian sensor model gives the same result. In the noisiest cells both regimes are close to chance, so the practical message is less that scratch models do well there than that the large advantage measured without noise does not survive.+}
+
+P A benchmark that contains a brightness corruption but does not pair it with sensor noise will report the first of these behaviours and not the second. That matters because the unpaired condition is the one that does not occur in practice. Reducing exposure on real hardware forces higher sensor gain, and higher gain amplifies read noise, so darkness and noise arrive together.
+
+P The ExDark result in {sec:r_photo} {+might seem to contradict this, since pretraining is advantageous on all three architectures for real low-light photographs. Much of ExDark is moderately dimmed rather than at the extreme corner of our grid, which is where our measurements also favour pretraining, and within ExDark the advantage shrinks as the estimated sensor noise rises, which is the direction the synthetic sweep predicts. ExDark also differs from our synthetic corruption in scene composition, object scale and pose, so the honest reading is that pretraining helps on this dataset, that its advantage erodes with noise there as well, and that how often the fully reversed regime occurs in practice requires data we do not have.+}
+
+#2 Confidence, and why it matters more than accuracy here {#d_conf}
+
+P A system that always acts on its top prediction is affected only by accuracy. Many deployed systems do not work that way: they compare confidence against a threshold and defer when it is not met. For such a system the relevant failure is not an error but a confident error, because a confident error passes the threshold and is acted upon.
+
+P {Sec:r_cal} shows that pretraining makes this specific failure more likely {+in every corrupted cell of every architecture. Averaged over the 75 cells, the mean confidence on incorrect predictions rises by 0.17, 0.19 and 0.16.+} The practical consequence is that a threshold calibrated on clean validation data will admit more errors under corruption for a pretrained model than for a scratch model of the same architecture. The system does not merely become less accurate; it becomes less able to recognise that it has become less accurate.
+
+P {+The remedies behave in a way that is useful to know in advance, and they depend on the architecture. For MobileNetV3-Small, ordinary temperature scaling fitted on clean data closes the gap at almost no cost. For ShuffleNetV2 only a temperature fitted on the shifted data itself works, which a deployed system cannot do, and for MobileViT-XXS nothing we tested closes it. Ensembles do not help MobileViT-XXS either and multiply inference cost, which is the cost a lightweight architecture was chosen to avoid. This is consistent with Ovadia et al. [@ovadia2019], who found that post-hoc scaling does not transfer reliably across shift, and with Minderer et al. [@minderer2021], who found architecture to matter more than pretraining for calibration. Temperature scaling also leaves pretrained models more confident when wrong, by 0.07 to 0.14 after clean-fitted scaling.+}
+
+#2 Smaller models depend on pretraining more, and pay more for it {#d_small}
+
+P The magnitude of {+most+} effects we measure scales with how much the architecture depends on pretraining in the first place. ShuffleNetV2, the smallest model at 352,042 parameters, gains the {+most clean accuracy, at 26.8 points, and suffers the largest compression deficit, at 38.0 points. MobileNetV3-Small and MobileViT-XXS, both larger, gain 13.2 and 14.7 points and lose 18.7 and 34.4 points.+}
+
+P The representation analysis in {sec:r_repr} suggests why. {+A frozen ImageNet backbone already supports about 84 percent accuracy with only a linear head, while a frozen random backbone supports about a third of that, and the frozen ImageNet features are already fragile under compression. A model with very limited capacity trained on a small dataset builds less of its own representation, so when pretrained weights are supplied it may keep more of what it inherits, including the blind spots of the source task.+} The low representational similarity between regimes, {+0.57 to 0.65 against 0.76 to 0.98 for models of the same regime,+} indicates that these are genuinely different solutions rather than the same solution reached from different starting points.
+
+P The degradation slopes point the same way. Whatever advantage pretraining confers under corruption comes from beginning at a higher accuracy rather than from resisting degradation, so it erodes as conditions worsen and can vanish entirely in the regimes identified in {sec:r_photo}.
+
+#2+ The failure is learned, and targeted training can address it {#d_learned}
+
+P {+{Sec:r_learned} gives four independent reasons to treat the compression deficit as learned rather than architectural: accuracy-matched scratch models are far more robust, the frozen ImageNet features carry the weakness, re-initialising the first stages removes it while re-fine-tuning, freezing or replacing late stages does not, and a scratch front carries its robustness into a pretrained back. These interventions are not a clean localisation. Re-initialising early stages also changes how every later layer is trained, and the per-layer measurements show that the two regimes differ from the first layer to the last. The defensible statement is that the early stages are sufficient to remove the deficit, not that the deficit lives only there.+}
+
+P This is {+still+} the most actionable finding in the paper, because a deficit that {+can be removed by replacing a few early stages+} can be treated without abandoning pretraining. It also connects directly to the surgical fine-tuning result of Lee et al. [@lee2023], who found that adapting early layers is the appropriate response to low-level photometric shift, and to the feature-distortion analysis of Kumar et al. [@kumar2022]. Our contribution here is to show that for this particular failure the correct intervention is replacement rather than adaptation: freezing the early stages, which preserves the pretrained filters, leaves the deficit intact{+, and making them more plastic with a higher learning rate recovers less than replacing them.+}
+
+P {+Prevention at source works, but more modestly than repair. Photometric pretraining on Tiny-ImageNet gains 5.3 points at JPEG quality 5 over matched standard pretraining with no measurable cost in clean accuracy, and it also lowers error on corruptions it never trained on. The gain varies between pretraining runs and largely disappears when the pretraining policy excludes strong compression, so it is targeted in the same way as the fine-tuning policy. Adding the perturbation during fine-tuning is the cheaper and larger fix, but, as {sec:r_learned} shows, it is a fix for the perturbation it contains rather than a better general method.+}
+
+#2 A conditional recommendation {#d_rec}
+
+P These results do not support a general instruction either to use or to avoid ImageNet pretraining for lightweight models. They support a conditional one, and the condition is the photometric character of the deployment pipeline.
+
+P Where training data is scarce, pretraining is close to mandatory. {+With 2,250 images and the same number of updates, the pretrained model reaches 85.4 percent against 61.8 percent for scratch training, and+} no other consideration in this paper outweighs that difference. Where the input pipeline is lossless or lightly compressed and reasonably well lit, pretraining is straightforwardly beneficial: clean accuracy, aggregate corruption error and out-of-distribution detection all improve substantially, and the failure modes identified here are not exercised.
+
+P Where the pipeline applies aggressive compression, {+the crossover tells a practitioner what to measure rather than giving a ready-made threshold. In our setting scratch training wins below a JPEG quality of about 8, 17 and 12 when the 128 pixel image is compressed, but below about 32, 16 and 42 when compression happens at the native resolution, and other encoders cross at their own operating points. The crossover should therefore be measured on the deployment pipeline itself, ideally on the PSNR or bit-rate axis of the actual encoder. A practitioner unwilling to give up the other benefits of pretraining has two measured alternatives: include the expected compression in the fine-tuning augmentation, which raised accuracy at quality 5 to between 77 and 85 percent at a clean-accuracy cost of 0.7 to 1.9 points, or re-initialise the first two or three stages of the backbone, which raised it above the scratch level at a clean-accuracy cost of 2.4 to 11.0 points.+}
+
+P Where the system operates at night or under low illumination with a noisy sensor, the advantage of pretraining should be verified on data that includes the noise rather than assumed from a brightness benchmark alone. Where the system uses confidence thresholding to decide when to defer, the calibration results should be treated as a first-order design constraint: the threshold should be set on corrupted rather than clean validation data, {+and whether temperature scaling is enough must be checked for the architecture at hand, since it closed the gap for one of our three models and not for the other two.+}
+
+#1 Conclusion, Limitations and Future Scope || Conclusions {#concl}
+
+P This paper examined what ImageNet pretraining does to three lightweight vision models under a comparison in which initialisation was the only factor allowed to vary{+, with ten seeds per configuration and one statistical protocol for all three. Pretraining improved clean accuracy, aggregate corruption error and out-of-distribution detection in every architecture, but cost 18.7 to 38.0 points under heavy JPEG compression, lost its large low-light advantage once noise was added, and made models more confidently wrong in every corrupted condition. The compression crossover has narrow intervals for a given pipeline but moves with resolution and encoder.+}
+
+P {+The compression deficit is learned: it is not explained by clean accuracy, it is present in the frozen ImageNet features, and re-initialising the first two or three stages removes it, although the two regimes differ throughout the network. Targeted training removes it without being a better general method. Several results did not support our expectations and are reported as measured: the texture proxy failed its validation, pretrained models were more shape-biased, low-pass augmentation did not remove the deficit, and pretrained models degraded faster per severity level.+}
+
+P Several limitations bound these conclusions. {+The primary measurements are at CIFAR-10 scale and 128 pixel resolution. On larger and class-disjoint targets the loss of relative robustness persisted, but the absolute deficit was much smaller and significant only on some of them, so the size of the effect in a given high-resolution application cannot be read from our CIFAR-10 numbers. The core comparison has ten seeds, but the secondary experiments have three, or five for some conditions, which limits their power; we report hierarchical intervals beside the per-seed tests, but the per-seed test remains the primary statement for them. The prevention result rests on two pretraining runs that differ noticeably. The frequency evidence is an association, and its causal test was negative. The layer interventions show sufficiency, not exclusive localisation. ExDark uses four mapped categories on which both regimes perform poorly. The notebooks ran in five closely related software environments, and the photometric training augmentation used two Pillow versions with the same JPEG library. Adversarial robustness was not studied.+}
+
+P {+Three directions follow. Repeating the controlled comparison at full ImageNet scale on high-resolution, class-disjoint targets would show how large the absolute deficit is where these models are actually deployed. Testing other explanations of the deficit, such as sensitivity to blocking artefacts rather than to missing high frequencies, would replace the failed texture account with a tested one. A calibration remedy with the effectiveness of an oracle temperature and the cost of a post-hoc scaler would be directly useful, and the input-dependent scaling of Tomani et al. [@tomani2022] is a plausible starting point.+}
+
+DATA {+All datasets used in this study are publicly available from their original providers: CIFAR-10 and CIFAR-100 (https://www.cs.toronto.edu/~kriz/cifar.html), CIFAR-10-C (https://zenodo.org/records/2535967), Tiny-ImageNet-C (https://zenodo.org/records/2536630), CIFAR-10-C̄ (generated with the code at https://github.com/facebookresearch/augmentation-corruption), CIFAR-10.1 version 6 (https://github.com/modestyachts/CIFAR-10.1), SVHN (http://ufldl.stanford.edu/housenumbers/), DTD (https://www.robots.ox.ac.uk/~vgg/data/dtd/), Tiny-ImageNet-200 (http://cs231n.stanford.edu/tiny-imagenet-200.zip), GTSRB (https://benchmark.ini.rub.de/), Food-101 (https://data.vision.ee.ethz.ch/cvl/datasets_extra/food-101/), STL-10 (https://cs.stanford.edu/~acoates/stl10/) and ExDark (https://github.com/cs-chan/Exclusively-Dark-Image-Dataset). No dataset is redistributed. The complete code is available at https://github.com/ManavSharma2707/TL-CNN: the pipeline package, every self-contained notebook, the job manifests with all seeds and settings, the corruption and codec generation, training, evaluation and analysis scripts, the code that derives the Food-disjoint class list and the Tiny-ImageNet A and B split, the per-seed and per-condition result tables, the data behind every figure, and an environment record for every run, together with step-by-step instructions to rebuild every table and figure.+}
+
+SI {+**S1 File. Supporting information.** Seed counts of every experimental block (Table A), the software environments and the runs that used each (Table B), per-seed results of the core comparison (Table C), per-corruption statistics (Table D), the adversarial reference measurement (Table E), codec crossovers on the bit-rate axis and at native resolution (Table F), out-of-distribution detection per source (Fig A), the ExDark noise trend (Fig B), Fourier sensitivity by frequency (Fig C), single-stage re-initialisation (Fig D), stitching (Fig E), per-layer response to compression (Fig F), reliability diagrams (Fig G), data efficiency (Fig H), representation similarity by depth (Fig I) calibration on the transfer targets (Fig J), every intervention result (Table G) and the representation summary (Table H).+}
