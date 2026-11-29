@@ -1,0 +1,24 @@
+PLOS ONE PONE-D-26-41109, revised submission: what to upload in Editorial Manager
+
+File in this zip                                                  Editorial Manager item type
+---------------------------------------------------------------   ------------------------------------------
+1_Manuscript/4_Revised_Manuscript_PLOS_template_CLEAN.docx        Manuscript
+1_Manuscript/3_Revised_Manuscript_PLOS_template_HIGHLIGHTED.docx  Revised Manuscript with Track Changes
+2_Response_to_Reviewers/Rebuttal_PONE-D-26-41109.docx             Response to Reviewers
+3_Figures/Fig1.tif ... Fig16.tif                                  Figure (one item per file, in order)
+4_Supporting_Information/S1_File.docx                             Supporting Information (label: S1 File)
+
+Not uploaded as files:
+5_Submission_form_statements/Submission_form_statements.docx
+    Copy each statement (Data Availability, Funding, Competing Interests,
+    Author Contributions) into the matching box of the submission form.
+
+Kept for reference only:
+1_Manuscript/1_Revised_Manuscript_original_format_HIGHLIGHTED.docx
+1_Manuscript/2_Revised_Manuscript_original_format_CLEAN.docx
+    The same text in the layout of the first submission.
+6_PDF_previews/
+    PDF renderings of every document, for reading and checking.
+
+Before submitting: make https://github.com/ManavSharma2707/TL-CNN public,
+because the manuscript and the Data Availability Statement link to it.
